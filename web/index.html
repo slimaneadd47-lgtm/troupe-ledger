@@ -5,7 +5,7 @@
 <title>دفتر الفرقة</title>
 <script src="config.js"></script>
 <script>try{var __t=localStorage.getItem('troupe_theme');if(__t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Cairo:wght@700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
@@ -639,7 +639,7 @@ let WIN=TABS.some(t=>t[0]===(location.hash||'').slice(1)),winPrev=false;
 {const rs=history.replaceState.bind(history);history.replaceState=function(st,ti,u){if(typeof u==='string'&&u.charAt(0)==='#'&&TABS.some(t=>t[0]===u.slice(1)))WIN=true;return rs(st,ti,u)}}
 function winClose(){try{history.replaceState(null,'','#')}catch(e){}WIN=false;render()}
 
-const cfg=()=>{const s=S.settings||{};return{...DEF,...s,logo:s.logo||'logo.png',weights:{...DEF.weights,...s.weights},factors:{...DEF.factors,...s.factors},pools:{...(s.pools||{})}}};
+const cfg=()=>{const s=S.settings||{};return{...DEF,...s,logo:s.logo||'logo.png?v=4',weights:{...DEF.weights,...s.weights},factors:{...DEF.factors,...s.factors},pools:{...(s.pools||{})}}};
 /* ---------- الاتصال بخادم Supabase ---------- */
 const GS=null,API_URL=(window.TROUPE&&TROUPE.apiUrl)||'';
 let SYN=0,synT=0;
@@ -686,7 +686,7 @@ async function pull(force){if(!auth)return;
     verCur=r.ver;let ch=!r.st;
     for(const c of COLS){if(r.st){if(c in r.data){S[c]=r.data[c];HAVE[c]=r.st[c];ch=true}}else S[c]=r.data[c]||[]}
     S.settings=r.settings||{};const sg=JSON.stringify([r.settings,r.mgrs,r.me]);if(sg!==pSig){pSig=sg;ch=true}
-    if(BOOT){BOOT.name=S.settings.name||'';BOOT.logo=S.settings.logo||'logo.png'}
+    if(BOOT){BOOT.name=S.settings.name||'';BOOT.logo=S.settings.logo||'logo.png?v=4'}
     S.mgrs=r.mgrs||[];if(auth.kind==='user')auth.user=r.me;ready=COLS.length+1;
     if(ch||dirtyR){if(typing())dirtyR=true;else{dirtyR=false;render()}}}
   catch(e){}}
@@ -2991,7 +2991,7 @@ setTimeout(()=>{if(!BOOT&&!HP){BOOT={err:'لم يستجب الخادم. تحقق
   const mtk=await memTok();if(mtk){await memRun(mtk);return}
   SPACE=await spaceMode();if(SPACE){tab='community';document.body.classList.add('spacemode')}
   try{render()}catch(e){document.body.insertAdjacentHTML('afterbegin','<pre style="padding:16px;direction:ltr">'+esc(e.stack||e.message)+'</pre>')}
-  try{BOOT=await srv('boot');if(!BOOT.logo)BOOT.logo='logo.png';adminLvl=!!BOOT.owner;S.settings={name:BOOT.name,logo:BOOT.logo,appTitle:BOOT.appTitle||'',appSub:BOOT.appSub||''};await restoreAuth()}
+  try{BOOT=await srv('boot');if(!BOOT.logo)BOOT.logo='logo.png?v=4';adminLvl=!!BOOT.owner;S.settings={name:BOOT.name,logo:BOOT.logo,appTitle:BOOT.appTitle||'',appSub:BOOT.appSub||''};await restoreAuth()}
   catch(e){BOOT={err:e.message||'خطأ'}}
   landSig='';render();
 })();
