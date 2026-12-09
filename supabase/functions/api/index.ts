@@ -18,7 +18,7 @@ const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpa
 const SECOF: any = {camps:'camp',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
 const SOSUB = ['so_requests','so_planning','so_appointments','so_execution'];
 const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','analytics','members','meetings','repertoire','gear','forms','archive']);
-const TOKEN_TTL = 21600; // 6 ساعات
+const TOKEN_TTL = 2592000; // 30 يومًا (تبقى الجلسة حتى الخروج أو انتهاء المدة)
 const TZ = 'Africa/Algiers';
 const TRAIN_KINDS = ['rehearsal', 'camp'];
 

@@ -703,7 +703,7 @@ function rtStart(){
 async function startSync(){stopSync();verCur=0;HAVE={};pSig='';await pull(true);rtStart();pollT=setInterval(()=>{if(!document.hidden)pull()},30000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth&&pollT)pull()});
 function wipe(){HAVE={};pSig='';for(const c of COLS)S[c]=[];S.settings=BOOT?{name:BOOT.name,logo:BOOT.logo}:{};S.mgrs=[]}
-const SESS=(()=>{try{return sessionStorage}catch(e){return null}})();
+const SESS=(()=>{try{sessionStorage.removeItem('troupe_auth');return localStorage}catch(e){return null}})();
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
 async function derive(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
