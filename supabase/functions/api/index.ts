@@ -320,7 +320,13 @@ function hostStatus(r: any, so: any[]) {
   if (s) { const st = s.st || 'done'; return st === 'request' ? 'قيد الدراسة' : st === 'accepted' ? (s.planned ? 'مقبولة ومؤكدة' : 'مقبولة') : st === 'rejected' ? 'مرفوضة' : st === 'cancelled' ? 'ملغاة' : 'أُقيمت'; }
   return r.st === 'rejected' ? 'مرفوضة' : (r.st === 'review' || r.st === 'converted') ? 'قيد الدراسة' : 'تم استلام الطلب';
 }
+const PUBTOK = 'OpenRequestForm'; // الرابط العام لطلب السهرة (يُفعَّل من إعدادات المدير)
 async function hostBoot(c: Ctx, t: any) {
+  if (t === PUBTOK) {
+    const st0 = await getSettings(c);
+    if (st0.hostPublic !== true) return { ok: false, msg: 'الرابط العام متوقف حاليًا. تواصل مع الفرقة للحصول على رابط.' };
+    return { ok: true, org: { name: st0.name || '', logo: st0.logo || '' }, portal: st0.hostPortal || null, host: { name: '' }, reqs: [], pub: true };
+  }
   const h = await findByTok(c, 'hosts', t);
   if (!h) return { ok: false, msg: 'الرابط غير صالح أو موقوف. تواصل مع الفرقة للحصول على رابط جديد.' };
   const st = await getSettings(c), so = await readCol(c, 'soirees');
@@ -329,18 +335,32 @@ async function hostBoot(c: Ctx, t: any) {
   return { ok: true, org: { name: st.name || '', logo: st.logo || '' }, portal: st.hostPortal || null, host: { name: h.name || '' }, reqs };
 }
 async function hostSubmit(c0: Ctx, t: any, f: any) {
-  const h = await findByTok(c0, 'hosts', t);
+  const isPub = t === PUBTOK;
+  let h: any;
+  if (isPub) {
+    const st0 = await getSettings(c0);
+    if (st0.hostPublic !== true) return { ok: false, msg: 'الرابط العام متوقف حاليًا.' };
+    h = { id: 'open', name: 'رابط عام' };
+  } else h = await findByTok(c0, 'hosts', t);
   if (!h) return { ok: false, msg: 'الرابط غير صالح أو موقوف.' };
   f = f || {};
   const s = (x: any, n: number) => String(x == null ? '' : x).replace(CTRL, '').trim().slice(0, n);
   const k = 'hs_' + h.id, n = await rlHit(c0, k, 3600);
-  if (n > 6) return { ok: false, msg: 'عدد كبير من الطلبات خلال وقت قصير. حاول لاحقًا.' };
+  if (n > (isPub ? 20 : 6)) return { ok: false, msg: 'عدد كبير من الطلبات خلال وقت قصير. حاول لاحقًا.' };
   const d: any = { name: s(f.name, 120), occ: s(f.occ, 80), occx: s(f.occx, 120), phone: s(f.phone, 30), hon: s(f.hon, 160), rel: s(f.rel, 120),
     date: s(f.date, 10), time: s(f.time, 5), venue: s(f.venue, 200), style: f.style === 'plain' ? 'plain' : 'rhythm',
     how: (Array.isArray(f.how) ? f.how : []).slice(0, 8).map((x: any) => s(x, 60)).filter(Boolean), howx: s(f.howx, 120), msg: s(f.msg, 1500) };
   if (!d.name || !d.occ || !d.hon || !d.rel || !d.venue || !d.how.length || f.agree !== true || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !/^\d{8,15}$/.test(d.phone.replace(/[\s\-+]/g, '')))
     return { ok: false, msg: 'بيانات الاستمارة غير مكتملة.' };
   if (d.occ === 'أخرى' && !d.occx) return { ok: false, msg: 'اكتب المناسبة.' };
+  if (isPub) {
+    await withLock(async (c) => {
+      const list = await readCol(c, 'hreq');
+      d.id = uid20(); d.hostId = 'open'; d.hostName = 'رابط عام'; d.createdAt = Date.now(); d.st = 'new'; d.agree = true;
+      list.push(d); await saveCol(c, 'hreq', list); await bump(c);
+    });
+    return { ok: true };
+  }
   await withLock(async (c) => {
     const list = await readCol(c, 'hreq');
     d.id = uid20(); d.hostId = h.id; d.hostName = h.name || ''; d.createdAt = Date.now(); d.st = 'new'; d.agree = true;
