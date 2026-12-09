@@ -539,6 +539,22 @@ button,[data-act],.tile,a,select,label,summary{touch-action:manipulation;-webkit
 .wbar{background:var(--surface)!important}
 body.win #view{contain:paint;-webkit-overflow-scrolling:touch}
 .wbody{min-height:60vh}
+
+/* v64 — بطاقات زاهية بأيقونات ثلاثية الأبعاد + نافذة التربص الفاتحة */
+.tile{background:linear-gradient(170deg,color-mix(in srgb,var(--tc) 20%,#fff) 0,color-mix(in srgb,var(--tc) 7%,var(--surface)) 55%,var(--surface) 100%);border-color:color-mix(in srgb,var(--tc) 22%,var(--line));border-radius:20px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+:root[data-theme="dark"] .tile{background:linear-gradient(170deg,color-mix(in srgb,var(--tc) 26%,var(--surface)) 0,var(--surface) 80%)}
+.tile .tic{width:78px;height:78px;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center}
+.tile .tic i{display:block;filter:none;line-height:0;width:100%;height:100%}
+.tile .tic img,.wbar .wic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--tc) 35%,rgba(0,0,0,.25)))}
+.tile:hover .tic{transform:translateY(-4px) scale(1.08) rotate(-3deg)}
+.wbar .wic{width:44px;height:44px;border-radius:0;background:none;box-shadow:none}.wbar .wic i{display:block;filter:none;line-height:0;width:100%;height:100%}
+@media(max-width:700px){.tile .tic{width:68px;height:68px}}
+#view.lt{--bg:#EEF1F6;--surface:#FFFFFF;--surface2:#F5F7FA;--ink:#1B2433;--muted:#667085;--line:#E3E7EE;--accent:#2A78D6;--accent-ink:#FFFFFF;--accent-soft:#E3EEFC;--good:#0B7A32;--good-soft:#D9F3E2;--warn:#8A5700;--warn-soft:#FFEFC2;--bad:#C42F2E;--bad-soft:#FDE2E0;--shadow:0 1px 2px rgba(20,30,50,.05),0 6px 18px rgba(20,30,50,.06);color-scheme:light;background:var(--bg)!important;color:var(--ink)}
+#view.lt .panel,#view.lt .card{border-radius:16px}
+#cstyle{position:fixed;z-index:95;top:70px;inset-inline-start:16px;width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:#1B2433;border:1px solid #E3E7EE;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.28);padding:14px 16px;font:14px/1.6 var(--f-body)}
+#cstyle h4{margin:0 0 8px;font-size:16px}#cstyle label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-weight:600}
+#cstyle select,#cstyle input[type=range]{max-width:150px;font:inherit}#cstyle select{background:#fff;color:#1B2433;border:1px solid #D0D5DD;border-radius:8px;padding:5px 8px}#cstyle input[type=range]{accent-color:#2A78D6;background:none}#cstyle input[type=color]{width:46px;height:30px;border:1px solid #D0D5DD;border-radius:8px;padding:2px;background:#fff}
+#cstyle .row{display:flex;gap:8px;margin-top:12px}#cstyle button{flex:1;padding:8px;border-radius:10px;border:1px solid #D0D5DD;background:#F5F7FA;cursor:pointer;font:inherit;font-weight:600;color:#1B2433}#cstyle button.p{background:#2A78D6;border-color:#2A78D6;color:#fff}
 </style>
 </head>
 <body>
@@ -842,20 +858,47 @@ function render(){
   launchRender(ords,cnt);
   document.body.classList.toggle('win',!!WIN);document.body.classList.toggle('wmax',!!WMAX);
   const V=$('#view'),vst=winPrev&&WIN?V.scrollTop:0;
-  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${EMO[tab]||''}</i></span><h2>${esc(TABFULL[tab]||'')}</h2><button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,forms:vForms}[tab])()+'</div>';
+  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,forms:vForms}[tab])()+'</div>';
     V.scrollTop=vst;if(!winPrev){const x=V.querySelector('.wx');if(x)x.focus({preventScroll:true})}}
   else V.innerHTML='';
   winPrev=!!WIN;
+  campSkin(WIN&&tab==='camp');if(!(WIN&&tab==='camp')){const cp=$('#cstyle');if(cp)cp.remove()}
   if(WIN)repaintWin();
   window.scrollTo(0,y)}
+
+const CSK='troupe_campstyle',CFONTS=[['Tajawal','تجوال'],['IBM Plex Sans Arabic','IBM Plex'],['Cairo','القاهرة'],['Amiri','أميري (نسخ)'],['Tahoma','تاهوما']];
+const campStyleGet=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return{}}};
+function campSkin(on){const V=$('#view');if(!V)return;V.classList.toggle('lt',!!on);
+  for(const p of ['--bg','--surface','--ink','--accent','--f-body','--f-display'])V.style.removeProperty(p);V.style.fontSize='';
+  if(!on)return;const o=campStyleGet();
+  if(o.bg)V.style.setProperty('--bg',o.bg);if(o.card)V.style.setProperty('--surface',o.card);if(o.ink)V.style.setProperty('--ink',o.ink);
+  if(o.accent)V.style.setProperty('--accent',o.accent);
+  if(o.font){const f="'"+o.font+"',Tahoma,sans-serif";V.style.setProperty('--f-body',f);V.style.setProperty('--f-display',f)}
+  if(o.size)V.style.fontSize=o.size+'px'}
+function campStyleOpen(){let P=$('#cstyle');if(P){P.remove();return}
+  const o=campStyleGet();P=document.createElement('div');P.id='cstyle';
+  P.innerHTML=`<h4>🎨 تخصيص مظهر التربص</h4>
+  <label>الخط<select data-k="font"><option value="">الافتراضي</option>${CFONTS.map(f=>`<option value="${f[0]}"${o.font===f[0]?' selected':''}>${f[1]}</option>`).join('')}</select></label>
+  <label>حجم الخط<input type="range" data-k="size" min="12" max="22" step="1" value="${o.size||15}"></label>
+  <label>لون الخلفية<input type="color" data-k="bg" value="${o.bg||'#eef1f6'}"></label>
+  <label>لون البطاقات<input type="color" data-k="card" value="${o.card||'#ffffff'}"></label>
+  <label>لون النص<input type="color" data-k="ink" value="${o.ink||'#1b2433'}"></label>
+  <label>اللون الرئيسي (الأزرار)<input type="color" data-k="accent" value="${o.accent||'#2a78d6'}"></label>
+  <div class="row"><button type="button" data-r="1">إعادة الضبط</button><button type="button" class="p" data-x="1">تم</button></div>
+  <p style="margin:8px 0 0;font-size:12px;color:#667085">تُحفظ الإعدادات على هذا الجهاز فقط.</p>`;
+  document.body.appendChild(P);
+  const save=(k,v)=>{const c=campStyleGet();if(v===''||v==null)delete c[k];else c[k]=v;try{localStorage.setItem(CSK,JSON.stringify(c))}catch(e){}campSkin(WIN&&tab==='camp')};
+  P.addEventListener('input',e=>{const k=e.target.dataset.k;if(k)save(k,e.target.value)});
+  P.addEventListener('click',e=>{if(e.target.dataset.x)P.remove();if(e.target.dataset.r){try{localStorage.removeItem(CSK)}catch(x){}campSkin(WIN&&tab==='camp');P.remove();campStyleOpen()}})}
 function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>{V.style.transform='translateZ(0)';requestAnimationFrame(()=>{V.style.transform=''})})}
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
+const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f1',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=5" alt="" width="64" height="64" decoding="async">`;
 const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
   const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
-  const tile=([id,l])=>`<button type="button" class="tile" style="--tc:${TC[id]}" data-act="tab" data-id="${id}" aria-label="${esc(TABFULL[id]||l)}"><span class="tic" aria-hidden="true"><i>${EMO[id]||'\u{1F4C1}'}</i></span><b>${esc(l)}</b><small>${esc(TD[id]||'')}</small>${cnt[id]?`<span class="tn num">${cnt[id]}</span>`:''}${NEWTABS[id]&&!TSEEN[id]?'<span class="tw">جديد</span>':''}</button>`;
+  const tile=([id,l])=>`<button type="button" class="tile" style="--tc:${TC[id]}" data-act="tab" data-id="${id}" aria-label="${esc(TABFULL[id]||l)}"><span class="tic" aria-hidden="true"><i>${emoImg(id)}</i></span><b>${esc(l)}</b><small>${esc(TD[id]||'')}</small>${cnt[id]?`<span class="tn num">${cnt[id]}</span>`:''}${NEWTABS[id]&&!TSEEN[id]?'<span class="tw">جديد</span>':''}</button>`;
   const seg=`<div class="lseg" role="tablist" aria-label="طريقة العرض"><button type="button" role="tab" data-act="lmode" data-id="smart" aria-selected="${LMODE==='smart'}">✨ العرض الذكي</button><button type="button" role="tab" data-act="lmode" data-id="all" aria-selected="${LMODE==='all'}">▦ عرض جميع الأقسام</button></div>`;
   let body='';
   if(LMODE==='smart'){
@@ -1904,6 +1947,7 @@ document.addEventListener('click',async ev=>{
   if(ev.target.closest&&ev.target.closest('[data-lq]')){const q=$('#gq');if(q){q.focus();q.select()}return}
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a==='winmax'){WMAX=!WMAX;try{localStorage.setItem('wmax',WMAX?'1':'0')}catch(e){}return render()}
+   if(a==='cstyle'){return campStyleOpen()}
    if(a==='lmode'){LMODE=id==='all'?'all':'smart';try{localStorage.setItem('lmode',LMODE)}catch(e){}return render()}
    if(a==='tab'){TUSE[id]=(TUSE[id]||0)+1;try{localStorage.setItem('tuse',JSON.stringify(TUSE))}catch(e){}tab=id;WIN=true;history.replaceState(null,'','#'+id);return render()}
    if(a==='winclose')return winClose();
