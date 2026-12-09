@@ -19,7 +19,7 @@ jobs:
     # يعمل فقط إذا أنشأت متغيرًا DEPLOY_FUNCTION=true وأضفت السر SUPABASE_ACCESS_TOKEN
     if: ${{ vars.DEPLOY_FUNCTION == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: supabase/setup-cli@v1
         with: { version: latest }
       - run: supabase functions deploy api --project-ref bpydstkjjycospnxndoh --no-verify-jwt
@@ -32,8 +32,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with: { path: web }
       - id: deployment
         uses: actions/deploy-pages@v4
