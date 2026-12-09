@@ -16,7 +16,8 @@ concurrency:
 jobs:
   function:
     runs-on: ubuntu-latest
-    # يعمل فقط إذا أضفت السر SUPABASE_ACCESS_TOKEN
+    # يعمل فقط إذا أنشأت متغيرًا DEPLOY_FUNCTION=true وأضفت السر SUPABASE_ACCESS_TOKEN
+    if: ${{ vars.DEPLOY_FUNCTION == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
