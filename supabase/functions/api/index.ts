@@ -529,6 +529,38 @@ async function mySpace(c: Ctx, token: any) {
   return { ok: true, linked: true, today: td, tasks, soirees: so, events: evs };
 }
 
+
+/* ---------- ملف العضو (يعدّله صاحبه فقط) ---------- */
+async function myProfile(c: Ctx, token: any) {
+  const a = await auth(c, token); if (!a || !a.user) return { ok: false };
+  const mid = a.user.mid; if (!mid) return { ok: true, linked: false };
+  const m = (await readCol(c, 'members')).find((x) => x.id === mid); if (!m) return { ok: true, linked: false };
+  const p: any = { done: !!m.pdone, role: m.role || '', name: m.name || '' };
+  ['ln', 'fn', 'fa', 'gf', 'sx', 'phone', 'birth', 'addr', 'mnote', 'photo'].forEach((k) => { p[k] = m[k] || ''; });
+  return { ok: true, linked: true, p };
+}
+async function mySave(c0: Ctx, token: any, f: any) {
+  const a = await auth(c0, token); if (!a || !a.user || !a.user.mid) return { ok: false, msg: 'انتهت الجلسة.' };
+  f = f || {}; const me = a.user.id, mid = a.user.mid;
+  if ((await rlHit(c0, 'mp_' + me, 60)) > 12) return { ok: false, msg: 'محاولات كثيرة. تمهّل قليلًا.' };
+  const t = (x: any, n: number) => String(x == null ? '' : x).replace(CTRL, '').trim().slice(0, n);
+  const o: any = { ln: t(f.ln, 40), fn: t(f.fn, 40), fa: t(f.fa, 40), gf: t(f.gf, 40), sx: f.sx === 'f' ? 'f' : 'm', phone: t(f.phone, 24), birth: t(f.birth, 10), addr: t(f.addr, 160), mnote: t(f.mnote, 300) };
+  if (o.phone && !/^[0-9+\s().-]+$/.test(o.phone)) return { ok: false, msg: 'رقم الهاتف غير صالح.' };
+  if (o.birth && !/^\d{4}-\d{2}-\d{2}$/.test(o.birth)) return { ok: false, msg: 'تاريخ الميلاد غير صالح.' };
+  let ph: any; if (f.photo !== undefined) { ph = String(f.photo || ''); if (ph && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ph) || ph.length > 60000)) return { ok: false, msg: 'الصورة غير صالحة أو كبيرة جدًا.' }; }
+  return await withLock(async (c) => {
+    const list = await readCol(c, 'members'), i = list.findIndex((x) => x.id === mid);
+    if (i < 0) return { ok: false, msg: 'العضو غير موجود.' };
+    const m = list[i]; Object.assign(m, o); m.pdone = true;
+    if (o.fn || o.ln) { const lk = o.sx === 'f' ? 'بنت' : 'بن'; let r = [o.ln, o.fn].filter(Boolean).join(' '); if (o.fa) r += (r ? ' ' + lk + ' ' : '') + o.fa; if (o.gf) r += (r ? ' بن ' : '') + o.gf; m.name = r.slice(0, 80); }
+    if (ph !== undefined) { if (ph) m.photo = ph; else delete m.photo; }
+    await saveCol(c, 'members', list);
+    const users = await readCol(c, 'users'), u = users.find((x) => x.id === me); if (u && m.name) { u.name = m.name; await saveCol(c, 'users', users); }
+    await bump(c); await chatBump(c);
+    return { ok: true, name: m.name || '' };
+  });
+}
+
 /* ---------- حسابات الأعضاء ---------- */
 async function register(c0: Ctx, mid: any) {
   mid = String(mid || '');
@@ -600,7 +632,7 @@ async function chatPull(c: Ctx, token: any, v0: any) {
   const mems = await readCol(c, 'members'), photo: any = {}; mems.forEach((m) => { if (m.photo) photo[m.id] = String(m.photo).length; });
   const users = (await readCol(c, 'users')).filter((u) => u.active !== false).map((u) => ({ id: u.id, name: u.name, admin: u.role === 'admin', pv: (u.mid && photo[u.mid]) || 0 }));
   const me = a.user ? a.user.id : 'owner', grps = await readCol(c, 'cgrp');
-  const vis = grps.filter((g) => a.admin || (g.members || []).indexOf(me) >= 0).map((g) => ({ id: g.id, name: g.name, members: g.members || [], by: g.by || '' }));
+  const vis = grps.filter((g) => a.admin || (g.members || []).indexOf(me) >= 0).map((g) => ({ id: g.id, name: g.name, members: g.members || [], by: g.by || '', pv: g.photo ? String(g.photo).length : 0 }));
   const msgs = (await readCol(c, 'chat')).filter((m) => chatSees(a, m.ch, grps)).sort((x, y) => Number(x.at) - Number(y.at)).slice(-600).map((m) => {
     const o: any = { id: m.id, ch: m.ch, from: m.from, fn: m.fn || '', adm: m.adm === true, text: m.text || '', at: m.at };
     if (m.ed) o.ed = 1;
@@ -614,7 +646,8 @@ async function chatAvs(c: Ctx, token: any) {
   const a = await auth(c, token); if (!a) return { ok: false };
   const ph: any = {}; (await readCol(c, 'members')).forEach((m) => { if (m.photo) ph[m.id] = m.photo; });
   const out: any = {}; (await readCol(c, 'users')).forEach((u) => { if (u.active !== false && u.mid && ph[u.mid]) out[u.id] = ph[u.mid]; });
-  return { ok: true, av: out };
+  const gav: any = {}; (await readCol(c, 'cgrp')).forEach((g) => { if (g.photo) gav['c:' + g.id] = g.photo; });
+  return { ok: true, av: out, gav };
 }
 async function chatSend(c0: Ctx, token: any, ch: any, text: any, img: any) {
   const a = await auth(c0, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
@@ -674,6 +707,7 @@ async function grpSave(c0: Ctx, token: any, g: any) {
   if (!(a.admin || a.flag('groups'))) return { ok: false, msg: 'لا تملك صلاحية إدارة المجموعات.' };
   g = g || {}; const name = String(g.name || '').replace(/[\u0000-\u001F]/g, '').trim().slice(0, 60);
   if (!name) return { ok: false, msg: 'اكتب عنوان المجموعة.' };
+  let gp: any; if (g.photo !== undefined) { gp = String(g.photo || ''); if (gp && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(gp) || gp.length > 60000)) return { ok: false, msg: 'صورة المجموعة غير صالحة أو كبيرة جدًا.' }; }
   const me = a.user ? a.user.id : 'owner', users = await readCol(c0, 'users');
   const act = (id: string) => users.some((u) => u.id === id && u.active !== false);
   const mem = (Array.isArray(g.members) ? g.members : []).map(String).filter((id: string, i: number, arr: string[]) => arr.indexOf(id) === i && act(id)).slice(0, 300);
@@ -685,9 +719,10 @@ async function grpSave(c0: Ctx, token: any, g: any) {
       if (i < 0) return { ok: false, msg: 'المجموعة غير موجودة.' };
       if (!a.admin && list[i].by !== me) return { ok: false, msg: 'يمكنك تعديل المجموعات التي أنشأتها فقط.' };
       list[i].name = name; list[i].members = mem;
+      if (gp !== undefined) { if (gp) list[i].photo = gp; else delete list[i].photo; }
     } else {
       if (list.length >= 200) return { ok: false, msg: 'بلغت الحد الأقصى للمجموعات.' };
-      id = 'g' + crypto.randomUUID().replace(/-/g, '').slice(0, 10); list.push({ id, name, members: mem, by: me, at: Date.now() });
+      id = 'g' + crypto.randomUUID().replace(/-/g, '').slice(0, 10); list.push({ id, name, members: mem, by: me, at: Date.now(), ...(gp ? { photo: gp } : {}) });
     }
     await saveCol(c, 'cgrp', list); await chatBump(c);
     return { ok: true, id };
@@ -796,7 +831,7 @@ async function ownerKeySet(c: Ctx, token: any, nk: any) {
 }
 
 const API: any = { boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
-  chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, importAll, exportAll, ownerKeySet,
+  chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
 Deno.serve(async (req: Request) => {

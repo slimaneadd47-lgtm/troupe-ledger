@@ -655,6 +655,14 @@ body.win #view{contain:paint;-webkit-overflow-scrolling:touch}
 .cm-ib,.ms-ib{color:var(--wa-sub)}
 /* الأزرار فوق المحادثات */
 #view .cm-bar .btn:not(.ghost){background:var(--wa-g);border-color:var(--wa-g);color:#fff}
+
+img.cm-av{object-fit:cover}
+.gpick{display:flex;gap:14px;align-items:center;margin-bottom:12px}.gpick #g_pv{width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--surface2);display:grid;place-items:center;font-size:30px;flex:none}.gpick #g_pv img{width:100%;height:100%;object-fit:cover}.gpick i{font-style:normal}
+.pf{padding:14px 14px 22px;max-width:640px;margin:0 auto;color:var(--wa-ink)}
+.pf-hi{background:linear-gradient(135deg,#00a884,#25d366);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:2px}.pf-hi b{font-size:17px}.pf-hi span{font-size:13.5px;opacity:.95}
+.pf-ph{display:flex;gap:16px;align-items:center;margin-bottom:14px}.pf-av{width:92px;height:92px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#00a884,#53bdeb);color:#fff;display:grid;place-items:center;font-size:36px;font-weight:700;flex:none;box-shadow:0 6px 16px -6px rgba(0,168,132,.6)}.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.pf-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--wa-sub)}.pf-f input,.pf-f select,.pf-f textarea{background:var(--wa-head);color:var(--wa-ink);border:1px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}.pf-f input:focus,.pf-f select:focus,.pf-f textarea:focus{outline:0;border-color:var(--wa-g);background:var(--wa-panel)}
+.pf>.pf-f{margin-top:10px}.pf-b{display:flex;gap:10px;margin-top:16px}.pf-b .btn:not(.ghost){background:var(--wa-g);border-color:var(--wa-g);color:#fff;flex:1}
 </style>
 </head>
 <body>
@@ -2105,7 +2113,7 @@ document.addEventListener('click',async ev=>{
   if(a==='login')return doLogin();
   if(a==='setup')return doSetup();
   if(a==='ownerin'){try{const ok_=prompt('مفتاح المالك:');if(!ok_)return;const r=await srv('ownerLogin',ok_.trim());if(!r.ok)return toast(r.msg||'هذا الحساب ليس مالك المنصة.');auth={kind:'owner',token:r.token,user:null};saveAuth();landSig='';await startSync();render()}catch(e){toast(e.message||'تعذّر الدخول')}return}
-  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};AVSIG='';IMGC={};PR=null;try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
+  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};GAV={};AVSIG='';IMGC={};PR=null;try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
   if(a==='wagrp'){waGrp=id;const R=waRecipientsSel();waSel=new Set(R.filter(r=>r.n).map(r=>r.k));return render()}
   if(a==='waall'){waRecipientsSel().forEach(r=>r.n&&waSel.add(r.k));return render()}
   if(a==='wanone'){waSel=new Set();return render()}
@@ -2294,6 +2302,8 @@ document.addEventListener('change',async e=>{
   if(t.id==='u_role'){applyPreset(t.value);return}
   if(t.dataset.mins){const d=attDrafts[selEv];if(d&&d.map[t.dataset.mins])d.map[t.dataset.mins].mins=Math.max(0,Math.round(num(t.value)));return}
   if(t.dataset.reason){const d=attDrafts[selEv];if(d&&d.map[t.dataset.reason])d.map[t.dataset.reason].reason=t.value;return}
+  if(t.id==='g_photo'){readPhoto(t.files[0]).then(u=>{if(u){gpDraft=u;const pv=$('#g_pv');if(pv)pv.innerHTML=`<img src="${u}" alt="">`}}).catch(()=>merr('تعذّرت قراءة الصورة.'));return}
+  if(t.id==='p_photo'){readPhoto(t.files[0]).then(u=>{if(u){MS.pph=u;const pv=$('#p_pv');if(pv)pv.innerHTML=`<img src="${u}" alt="">`}}).catch(()=>toast('تعذّرت قراءة الصورة.'));return}
   if(t.id==='f_photo'){readPhoto(t.files[0]).then(u=>{if(u){photoDraft=u;const p=$('#photoprev');if(p){p.src=u;p.hidden=false}}}).catch(()=>merr('تعذّرت قراءة الصورة.'));return}
   if(t.id==='f_logo'){readLogo(t.files[0]).then(u=>{if(u){logoDraft=u;const p=$('#logoprev');if(p){p.src=u;p.hidden=false}}}).catch(()=>merr('تعذّرت قراءة الصورة.'));return}
   if(!SF)return;
@@ -2852,7 +2862,7 @@ function cmMark(ch){const m=cmSeen(),L=CM.msgs.filter(x=>x.ch===ch);m[ch]=L.leng
 function cmCount(){const sn=cmSeen();CM.unread=CM.msgs.filter(x=>x.from!==CM.me&&x.at>(sn[x.ch]||0)&&!(CM.admin&&x.ch.startsWith('d:'))).length}
 const cmUName=id=>{const u=CM.users.find(x=>x.id===id);return u?u.name:id};
 const cmDM=(a,b)=>'d:'+[a,b].sort().join('|');
-let AV={},AVSIG='',IMGC={},IMGQ={},PR=null;
+let AV={},GAV={},AVSIG='',IMGC={},IMGQ={},PR=null;const avPic=id=>{const s=String(id);if(s.startsWith('c:'))return GAV[s]||'';let u='';if(s.startsWith('d:'))u=s.slice(2).split('|').find(x=>x!==CM.me)||'';else if(s.startsWith('a:'))u=s.slice(2);return u&&u!==CM.me&&AV[u]||''};
 const cmRedraw=()=>msgrOn()?msgrDraw():cmDraw();
 const uAv=(uid,name,sz)=>AV[uid]?`<img class="av-xs" src="${AV[uid]}" alt=""${sz?` style="width:${sz}px;height:${sz}px"`:''}>`:`<span class="av-xs" style="background:${msCol(uid)}${sz?`;width:${sz}px;height:${sz}px`:''}">${esc(String(name||'؟').trim().charAt(0))}</span>`;
 const plSig=ms=>ms.filter(x=>x.ed).map(x=>x.id+x.text.length).join(',')+ms.filter(m=>m.poll).map(m=>m.id+':'+JSON.stringify(m.votes||{}).length).join(',')+(PR?PR.id+PR.text.length:'')+'|'+Object.keys(AV).length;
@@ -2873,13 +2883,14 @@ async function postPoll(kind,ref,quiet){try{const r=await srv('pollPost',auth.to
 function msgEditModal(id){const m=CM.msgs.find(x=>x.id===id);if(!m||m.poll)return;
   openModal({title:'تعديل الرسالة',label:'حفظ',html:`<div class="field"><label for="me_t">النص</label><textarea id="me_t" rows="4" maxlength="1500" style="width:100%">${esc(m.text||'')}</textarea></div>`,
   save:async()=>{const t=v('me_t');if(!t&&!m.img)return merr('اكتب نصًا.');try{const r=await srv('chatEdit',auth.token,id,t);if(!r||!r.ok)return merr((r&&r.msg)||'تعذّر الحفظ.');closeModal();await cmPoll(true);cmRedraw()}catch(e){merr(e.message||'تعذّر')}}})}
-function grpModal(id){const g=id?CM.groups.find(x=>x.id===id):null,cand=CM.users.filter(u=>u.id!==CM.me),sl=new Set(g?g.members:[]);
-  openModal({title:g?'تعديل المجموعة':'مجموعة محادثة جديدة',label:'حفظ',html:`${fld('عنوان المجموعة','g_n','text',g?g.name:'','maxlength="60" placeholder="مثال: فريق الإيقاع"')}<div class="rowact" style="margin:8px 0"><button class="btn ghost sm" type="button" data-gr="all">تحديد الكل</button><button class="btn ghost sm" type="button" data-gr="none">إلغاء التحديد</button></div><div style="max-height:44vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px">${cand.map(u=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="g_m" value="${esc(u.id)}"${sl.has(u.id)?' checked':''}>${esc(u.name)}${u.admin?' (إدارة)':''}</label>`).join('')||'<span class="hint">لا حسابات أخرى بعد.</span>'}</div>${g?`<div class="rowact" style="margin-top:12px"><button class="btn danger sm" type="button" data-gr="del" data-id="${esc(g.id)}">حذف المجموعة</button></div>`:''}`,
+let gpDraft;
+function grpModal(id){gpDraft=undefined;const g=id?CM.groups.find(x=>x.id===id):null,cand=CM.users.filter(u=>u.id!==CM.me),sl=new Set(g?g.members:[]);
+  openModal({title:g?'تعديل المجموعة':'مجموعة محادثة جديدة',label:'حفظ',html:`<div class="gpick"><span id="g_pv">${g&&GAV['c:'+g.id]?`<img src="${GAV['c:'+g.id]}" alt="">`:'<i>\u{1F465}</i>'}</span><div><label class="btn ghost sm" for="g_photo">\u{1F4F7} صورة المجموعة</label><input type="file" id="g_photo" accept="image/*" hidden>${g?' <button class="btn ghost sm" type="button" data-gr="rmph">إزالة</button>':''}<div class="hint">تظهر لكل أعضاء المجموعة.</div></div></div>${fld('عنوان المجموعة','g_n','text',g?g.name:'','maxlength="60" placeholder="مثال: فريق الإيقاع"')}<div class="rowact" style="margin:8px 0"><button class="btn ghost sm" type="button" data-gr="all">تحديد الكل</button><button class="btn ghost sm" type="button" data-gr="none">إلغاء التحديد</button></div><div style="max-height:44vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px">${cand.map(u=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="g_m" value="${esc(u.id)}"${sl.has(u.id)?' checked':''}>${esc(u.name)}${u.admin?' (إدارة)':''}</label>`).join('')||'<span class="hint">لا حسابات أخرى بعد.</span>'}</div>${g?`<div class="rowact" style="margin-top:12px"><button class="btn danger sm" type="button" data-gr="del" data-id="${esc(g.id)}">حذف المجموعة</button></div>`:''}`,
   save:async()=>{const name=v('g_n');if(!name)return merr('اكتب عنوان المجموعة.');const mem=[...document.querySelectorAll('.g_m:checked')].map(x=>x.value);merr('جارٍ الحفظ…');
-    try{const r=await srv('grpSave',auth.token,{id:g?g.id:'',name,members:mem});if(!r||!r.ok)return merr((r&&r.msg)||'تعذّر الحفظ.');closeModal();if(!g){CM.ch='c:'+r.id;CM.conv=true}await cmPoll(true);cmRedraw();toast('حُفظت المجموعة')}catch(e){merr(e.message||'تعذّر الحفظ.')}}})}
+    try{const r=await srv('grpSave',auth.token,{id:g?g.id:'',name,members:mem,...(gpDraft!==undefined?{photo:gpDraft}:{})});if(!r||!r.ok)return merr((r&&r.msg)||'تعذّر الحفظ.');closeModal();if(!g){CM.ch='c:'+r.id;CM.conv=true}await cmPoll(true);cmRedraw();toast('حُفظت المجموعة')}catch(e){merr(e.message||'تعذّر الحفظ.')}}})}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gr],[data-pl],.cm-img');if(!b)return;
   if(b.classList.contains('cm-img')){if(!b.src)return;const lb=document.createElement('div');lb.id='lightbox';lb.innerHTML=`<img src="${b.src}" alt="">`;lb.onclick=()=>lb.remove();document.body.appendChild(lb);return}
-  if(b.dataset.gr){const a=b.dataset.gr;if(a==='new')return grpModal('');if(a==='edit')return grpModal(CM.ch.slice(2));if(a==='all'||a==='none'){document.querySelectorAll('.g_m').forEach(x=>x.checked=a==='all');return}
+  if(b.dataset.gr){const a=b.dataset.gr;if(a==='new')return grpModal('');if(a==='edit')return grpModal(CM.ch.slice(2));if(a==='rmph'){gpDraft='';const pv=$('#g_pv');if(pv)pv.innerHTML='<i>\u{1F465}</i>';return}if(a==='all'||a==='none'){document.querySelectorAll('.g_m').forEach(x=>x.checked=a==='all');return}
     if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='حذف المجموعة'}},3000);return}
       try{const r=await srv('grpDel',auth.token,b.dataset.id);if(!r||!r.ok)return toast((r&&r.msg)||'تعذّر');closeModal();CM.ch='g';CM.conv=false;await cmPoll(true);cmRedraw();toast('حُذفت المجموعة')}catch(er){toast(er.message||'تعذّر')}}return}
   const a=b.dataset.pl,id=b.dataset.id,m=CM.msgs.find(x=>x.id===id);if(!m||!m.poll)return;
@@ -2904,7 +2915,7 @@ function vCommunity(){
   if(CM.view==='mine')return bar+'<div id="cm_mine"></div>';
   return bar+`<div class="cm ${CM.conv?'conv':''}" id="cm"><div class="cm-side"><div class="cm-sh"><b>المحادثات</b></div><div class="cm-sq"><input id="cm_q" type="search" placeholder="\u{1F50E} ابحث أو ابدأ محادثة" autocomplete="off" value="${esc(cmQ)}"></div><div class="cm-chips" id="cm_chips"></div><div class="cm-list" id="cm_list"></div></div><div class="cm-conv"><div class="cm-head" id="cm_head"></div><div class="cm-msgs" id="cm_msgs" aria-live="polite"></div><div class="cm-comp" id="cm_comp"><textarea id="cm_in" rows="1" placeholder="اكتب رسالة… (Enter للإرسال، Shift+Enter لسطر جديد)" maxlength="1500">${esc(CM.draft)}</textarea><input type="file" id="cm_file" accept="image/*" hidden><button class="cm-ib" data-act="cmimg" aria-label="إرفاق صورة" title="صورة">\u{1F4CE}</button><button class="cm-send" data-act="cmsend" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button></div></div></div>`}
 let cmQ='',cmF='all';
-const cmAvi=(name,ch,sz)=>{const g=ch==='g'||String(ch).startsWith('c:');return `<span class="cm-av" style="background:${msCol(ch)}${sz?`;width:${sz}px;height:${sz}px`:''}">${g?'\u{1F465}':esc(String(name||'؟').replace(/^الإدارة ← /,'').trim().charAt(0))}</span>`};
+const cmAvi=(name,ch,sz)=>{const pic=avPic(ch);if(pic)return `<img class="cm-av" src="${pic}" alt=""${sz?` style="width:${sz}px;height:${sz}px"`:''}>`;const g=ch==='g'||String(ch).startsWith('c:');return `<span class="cm-av" style="background:${msCol(ch)}${sz?`;width:${sz}px;height:${sz}px`:''}">${g?'\u{1F465}':esc(String(name||'؟').replace(/^الإدارة ← /,'').trim().charAt(0))}</span>`};
 const cmPrev=ch=>{const L=CM.msgs.filter(x=>x.ch===ch);const m=L[L.length-1];if(!m)return{t:'',tm:''};const d=new Date(m.at),td=new Date(),same=d.toDateString()===td.toDateString();
   const tx=m.poll?'\u{1F4CA} استطلاع':m.img&&!m.text?'\u{1F4F7} صورة':String(m.text||'').replace(/\s+/g,' ').slice(0,60),pre=(m.from===CM.me?'أنت: ':(ch==='g'||ch.startsWith('c:'))?(m.fn||'')+': ':'');
   return{t:pre+tx,tm:same?d.toLocaleTimeString('ar-DZ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'numeric'})}};
@@ -2955,10 +2966,17 @@ function cmMine(){const el=$('#cm_mine');if(!el)return;
   <section class="panel"><header><h3>سهراتي القادمة</h3></header>${r.soirees.length?r.soirees.map(x=>row(x.title,[fdate(x.date),x.time,x.venue].filter(Boolean).join(' · '),`<span class="chip warn">${mpDays(x.date,td)}</span>`)).join(''):'<div class="empty" style="padding:18px"><b>لا سهرات</b>لا سهرات مؤكدة مسندة إليك.</div>'}</section></div>
   <section class="panel"><header><h3>الحصص القادمة</h3></header>${r.events.length?r.events.map(x=>row(x.title,[fdate(x.date),x.time,x.place].filter(Boolean).join(' · '),`<span class="chip">${mpDays(x.date,td)}</span>`)).join(''):'<div class="empty" style="padding:18px"><b>لا حصص</b>لا حصص مجدولة بعد.</div>'}</section>`}
 /* ---------- فضاء الأعضاء بنمط المسنجر ---------- */
-let MS={view:'chats',q:'',up:''};
+let MS={view:'chats',q:'',up:'',prof:null,pr:0,pph:undefined};
+function msLoadProf(){srv('myProfile',auth.token).then(r=>{if(r&&r.ok&&r.linked){MS.prof=r.p;MS.pph=undefined;MS.pr++;let sk=false;try{sk=!!sessionStorage.getItem('ms_skip')}catch(e){}if(!r.p.done&&!sk){MS.view='me';CM.conv=false}msgrDraw()}}).catch(()=>{})}
+function msProfHtml(){const p=MS.prof;if(!p)return '<div class="ms-note">جارٍ التحميل…</div>';const f=(l,id,t,v,x='')=>`<label class="pf-f"><span>${l}</span><input id="${id}" type="${t}" value="${esc(v||'')}" ${x}></label>`,pic=MS.pph!==undefined?MS.pph:p.photo;
+  return `<div class="pf">${!p.done?'<div class="pf-hi"><b>أهلًا بك \u{1F44B}</b><span>أكمل ملفك الشخصي ليعرفك زملاؤك في الفرقة.</span></div>':''}<div class="pf-ph"><span id="p_pv" class="pf-av">${pic?`<img src="${pic}" alt="">`:esc(String(p.name||'؟').trim().charAt(0))}</span><div><label class="btn sm" for="p_photo">\u{1F4F7} ${pic?'تغيير الصورة':'إضافة صورة'}</label><input type="file" id="p_photo" accept="image/*" hidden>${pic?' <button class="btn ghost sm" type="button" data-ms="prm">إزالة</button>':''}<div class="hint">${esc(p.role||'عضو في الفرقة')}</div></div></div>
+  <div class="pf-g">${f('اللقب','p_ln','text',p.ln)}${f('الاسم','p_fn','text',p.fn)}${f('اسم الأب','p_fa','text',p.fa)}${f('اسم الجد','p_gf','text',p.gf)}<label class="pf-f"><span>الجنس</span><select id="p_sx"><option value="m"${p.sx!=='f'?' selected':''}>ذكر (بن)</option><option value="f"${p.sx==='f'?' selected':''}>أنثى (بنت)</option></select></label>${f('رقم الهاتف','p_phone','tel',p.phone,'dir="ltr" inputmode="tel"')}${f('تاريخ الميلاد','p_birth','date',p.birth)}${f('العنوان','p_addr','text',p.addr)}</div>
+  <label class="pf-f"><span>نبذة أو ملاحظة</span><textarea id="p_note" rows="3" maxlength="300">${esc(p.mnote||'')}</textarea></label><div class="pf-b"><button class="btn" data-ms="psave">حفظ ملفي</button>${!p.done?'<button class="btn ghost" data-ms="pskip">لاحقًا</button>':''}</div></div>`}
+async function msProfSave(){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''},p=MS.prof;if(!g('p_fn')&&!g('p_ln'))return toast('اكتب اسمك أو لقبك.');const o={ln:g('p_ln'),fn:g('p_fn'),fa:g('p_fa'),gf:g('p_gf'),sx:g('p_sx'),phone:g('p_phone'),birth:g('p_birth'),addr:g('p_addr'),mnote:g('p_note')};if(MS.pph!==undefined)o.photo=MS.pph;
+  try{const r=await srv('mySave',auth.token,o);if(!r||!r.ok)return toast((r&&r.msg)||'تعذّر الحفظ');toast('تم حفظ ملفك \u2713');MS.view='chats';MS.pph=undefined;try{sessionStorage.removeItem('ms_skip')}catch(e){}await cmPoll(true);const q=await srv('myProfile',auth.token);if(q&&q.ok&&q.linked)MS.prof=q.p;MS.pr++;msgrDraw()}catch(e){toast(e.message||'تعذّر الحفظ')}}
 const msgrOn=()=>!!auth&&SPACE&&!isAdminU();
 const msCol=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return 'var(--s'+(h%8+1)+')'};
-const msAv=(name,id,sz)=>{const sid=String(id),st=sz?`width:${sz}px;height:${sz}px`:'',u=sid.startsWith('d:')?(sid.slice(2).split('|').find(x=>x!==CM.me)||''):'';if(u&&AV[u])return `<img class="ms-av" src="${AV[u]}" alt="" style="${st}">`;return `<span class="ms-av" style="background:${msCol(id)};${st}">${sid==='g'||sid.startsWith('c:')?'\u{1F465}':sid.startsWith('a:')?'\u{1F6E1}\u{FE0F}':esc(String(name||'؟').trim().charAt(0))}</span>`};
+const msAv=(name,id,sz)=>{const sid=String(id),st=sz?`width:${sz}px;height:${sz}px`:'',pic=avPic(sid);if(pic)return `<img class="ms-av" src="${pic}" alt="" style="${st}">`;return `<span class="ms-av" style="background:${msCol(id)};${st}">${sid==='g'||sid.startsWith('c:')?'\u{1F465}':sid.startsWith('a:')?'\u{1F6E1}\u{FE0F}':esc(String(name||'؟').trim().charAt(0))}</span>`};
 const msTime=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('ar-DZ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'short'})};
 function msMine(kind){const el=$('#cm_mine');if(!el)return;
   if(!CM.mine){el.innerHTML='<div class="ms-note">جارٍ التحميل…</div>';return}
@@ -2969,19 +2987,20 @@ function msMine(kind){const el=$('#cm_mine');if(!el)return;
 function msgrRender(){let el=$('#msgr');if(!el){el=document.createElement('div');el.id='msgr';document.body.appendChild(el)}
   if(!el.dataset.init){el.dataset.init='1';const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
     el.innerHTML=`<aside class="ms-side"><header class="ms-top"><div style="flex:1"><b id="ms_t"></b><small id="ms_s"></small></div><button class="btn sm" id="ms_newg" data-gr="new" hidden>+ مجموعة</button><button class="btn ghost sm" data-act="logout" aria-label="تسجيل الخروج">خروج</button></header><div class="ms-search" id="ms_sr"><input id="ms_q" type="search" placeholder="بحث في المحادثات…" aria-label="بحث"></div><div class="ms-body" id="ms_body"></div>
-    <nav class="ms-nav"><button data-ms="v" data-id="chats">${ic('<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}<span>الدردشات</span><span class="ms-un" id="ms_nb" hidden></span></button><button data-ms="v" data-id="appts">${ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>مواعيدي</span></button><button data-ms="v" data-id="tasks">${ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>')}<span>مهامي</span></button></nav></aside>
+    <nav class="ms-nav"><button data-ms="v" data-id="chats">${ic('<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}<span>الدردشات</span><span class="ms-un" id="ms_nb" hidden></span></button><button data-ms="v" data-id="appts">${ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>مواعيدي</span></button><button data-ms="v" data-id="tasks">${ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>')}<span>مهامي</span></button><button data-ms="v" data-id="me">${ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}<span>ملفي</span></button></nav></aside>
     <section class="ms-conv"><header class="ms-chead" id="ms_head"></header><div class="ms-msgs" id="ms_msgs" aria-live="polite"></div><div class="ms-comp"><input type="file" id="ms_file" accept="image/*" hidden><button class="ms-send" style="background:var(--surface2);color:var(--ink)" data-ms="img" aria-label="إرفاق صورة">\u{1F4F7}</button><textarea id="ms_in" rows="1" maxlength="1500" placeholder="اكتب رسالة…" aria-label="رسالة"></textarea><button class="ms-send" data-ms="send" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div></section>`}
-  if(MS.up!==auth.token){MS.up=auth.token;MS.view='chats';cmPoll(true)}
+  if(MS.up!==auth.token){MS.up=auth.token;MS.view='chats';cmPoll(true);msLoadProf()}
   msgrDraw()}
 function msgrDraw(){const el=$('#msgr');if(!el||!msgrOn()||!el.dataset.init)return;
   const desk=matchMedia('(min-width:900px)').matches,chats=MS.view==='chats',o=cfg();
   el.classList.toggle('conv',!!CM.conv&&chats);
-  $('#ms_t').textContent=chats?'الدردشات':MS.view==='tasks'?'مهامي':'مواعيدي';$('#ms_s').textContent=(o.appTitle||o.name||'دفتر الفرقة')+' — فضاء الأعضاء';$('#ms_sr').hidden=!chats;
+  $('#ms_t').textContent=chats?'الدردشات':MS.view==='tasks'?'مهامي':MS.view==='me'?'ملفي':'مواعيدي';$('#ms_s').textContent=(o.appTitle||o.name||'دفتر الفرقة')+' — فضاء الأعضاء';$('#ms_sr').hidden=!chats;
   el.querySelectorAll('.ms-nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.id===MS.view)));const nb=$('#ms_nb');nb.textContent=CM.unread||'';nb.hidden=!CM.unread;
   $('#ms_newg').hidden=!(CM.can&&chats);const B=$('#ms_body'),LM={};CM.msgs.forEach(m=>{if(!LM[m.ch]||m.at>=LM[m.ch].at)LM[m.ch]=m});
   if(chats){const C=cmChannels(),q=nrm(MS.q),all=[...C.top,...C.grp,...C.adm,...C.dm].filter(c=>!q||nrm(c.name).includes(q)).sort((a,b)=>(b.last-a.last)||a.name.localeCompare(b.name,'ar'));
     const h=all.map(c=>{const L=LM[c.ch];return `<button class="ms-row" data-ms="sel" data-id="${esc(c.ch)}" aria-current="${desk&&c.ch===CM.ch}">${msAv(c.name,c.ch)}<span class="ms-mid"><b>${esc(c.name)}</b><small>${L?esc((L.from===CM.me?'أنت: ':(c.ch==='g'||c.ch.startsWith('c:'))?L.fn+': ':'')+(L.poll?'\u{1F4CA} '+L.poll.title:L.img&&!L.text?'\u{1F4F7} صورة':L.text)):'ابدأ المحادثة'}</small></span><span class="ms-meta"><span>${msTime(L&&L.at)}</span>${c.un?`<span class="ms-un">${c.un}</span>`:''}</span></button>`}).join('')||'<div class="ms-note">لا نتائج</div>';
     if(B.dataset.v!=='c'+h){B.innerHTML=h;B.dataset.v='c'+h}}
+  else if(MS.view==='me'){const k='me'+MS.pr;if(B.dataset.v!==k){B.innerHTML=msProfHtml();B.dataset.v=k}}
   else{if(B.dataset.v!==MS.view){B.innerHTML='<div id="cm_mine" style="padding:6px 12px 14px"></div>';B.dataset.v=MS.view}msMine(MS.view)}
   const H=$('#ms_head'),M=$('#ms_msgs'),nm=cmChName(CM.ch),hh=`<button class="ms-back" data-ms="back" aria-label="رجوع">→</button>${msAv(nm,CM.ch)}<span class="ms-mid"><b>${esc(nm)}</b><small>${CM.ch==='g'?'يراها كل الأعضاء والإدارة':CM.ch.startsWith('c:')?'مجموعة · '+((CM.groups.find(x=>'c:'+x.id===CM.ch)||{members:[]}).members.length)+' عضو':CM.ch.startsWith('a:')?'محادثة مع الإدارة':'محادثة خاصة'}</small></span>${CM.ch.startsWith('c:')&&(CM.admin||(CM.groups.find(x=>'c:'+x.id===CM.ch)||{}).by===CM.me)?'<button class="btn ghost sm" data-gr="edit">\u{270F}\u{FE0F}</button>':''}`;
   if(H.dataset.h!==hh){H.innerHTML=hh;H.dataset.h=hh}
@@ -2993,7 +3012,10 @@ function msgrDraw(){const el=$('#msgr');if(!el||!msgrOn()||!el.dataset.init)retu
 async function msSend(){const ta=$('#ms_in'),t=ta?(ta.value||'').trim():'';if(!t||!auth)return;const ch=CM.ch;ta.value='';ta.style.height='auto';
   try{const r=await srv('chatSend',auth.token,ch,t);if(!r||!r.ok){ta.value=t;return toast((r&&r.msg)||'تعذّر الإرسال')}await cmPoll(true)}catch(e){ta.value=t;toast(e.message||'تعذّر الإرسال')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ms]');if(!b)return;const a=b.dataset.ms,id=b.dataset.id;
-  if(a==='v'){MS.view=id;CM.conv=false;if(id==='tasks'||id==='appts'){CM.mine=null;srv('mySpace',auth.token).then(r=>{CM.mine=r&&r.ok?r:{linked:false};msgrDraw()}).catch(()=>{})}return msgrDraw()}
+  if(a==='psave')return msProfSave();
+  if(a==='pskip'){try{sessionStorage.setItem('ms_skip','1')}catch(er){}MS.view='chats';return msgrDraw()}
+  if(a==='prm'){MS.pph='';MS.pr++;return msgrDraw()}
+  if(a==='v'){if(id==='me'&&MS.view!=='me'){MS.pph=undefined;MS.pr++}MS.view=id;CM.conv=false;if(id==='tasks'||id==='appts'){CM.mine=null;srv('mySpace',auth.token).then(r=>{CM.mine=r&&r.ok?r:{linked:false};msgrDraw()}).catch(()=>{})}return msgrDraw()}
   if(a==='sel'){CM.ch=id;CM.conv=true;const M=$('#ms_msgs');if(M)M.dataset.sig='';cmMark(id);msgrDraw();setTimeout(()=>{const t=$('#ms_in');if(t&&matchMedia('(min-width:900px)').matches)t.focus()},60);return}
   if(a==='back'){CM.conv=false;return msgrDraw()}
   if(a==='medit'){e.preventDefault();return msgEditModal(id)}
@@ -3008,7 +3030,7 @@ async function cmPoll(force){if(!auth||cmBusy)return;cmBusy=true;
     else if(CM.view==='mine'&&tab==='community'){const r=await srv('mySpace',auth.token);CM.mine=r&&r.ok?r:{linked:false};cmMine()}
     const r=await srv('chatPull',auth.token,force?0:CM.ver);
     if(r&&r.ok){CM.ver=r.ver;CM.me=r.me;CM.admin=!!r.admin;CM.users=r.users;CM.msgs=r.msgs;CM.groups=r.groups||[];CM.can=!!r.canGroup;if(CM.ch.startsWith('c:')&&!CM.groups.some(g=>'c:'+g.id===CM.ch)){CM.ch='g';CM.conv=false}
-      {const sg=CM.users.map(u=>u.id+':'+(u.pv||0)).join();if(sg!==AVSIG){AVSIG=sg;if(CM.users.some(u=>u.pv))srv('chatAvs',auth.token).then(x=>{if(x&&x.ok){AV=x.av||{};cmRedraw()}}).catch(()=>{});else AV={}}}
+      {const sg=CM.users.map(u=>u.id+':'+(u.pv||0)).join()+'|'+CM.groups.map(g=>g.id+':'+(g.pv||0)).join();if(sg!==AVSIG){AVSIG=sg;if(CM.users.some(u=>u.pv)||CM.groups.some(g=>g.pv))srv('chatAvs',auth.token).then(x=>{if(x&&x.ok){AV=x.av||{};GAV=x.gav||{};cmRedraw()}}).catch(()=>{});else{AV={};GAV={}}}}
       const old=CM.unread;cmCount();if(!CM.users.some(u=>u.id===CM.ch)&&!CM.msgs.length&&false){}
       if(tab==='community')cmDraw();else if(old!==CM.unread)render()}
     else if(r&&r.auth===false){}}
