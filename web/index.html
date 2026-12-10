@@ -570,6 +570,11 @@ body.win #view{contain:paint;-webkit-overflow-scrolling:touch}
 .ctab{flex:1 1 170px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:start;transition:background .15s,border-color .15s}
 .ctab span{flex:1}.ctab b{min-width:28px;text-align:center;padding:1px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px}.ctab i{font-style:normal;color:var(--muted)}
 .ctab:hover{border-color:var(--accent)}.ctab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.ctab.on i{color:inherit}.ctab.on b{color:var(--ink)}
+
+#emobtn{position:fixed;z-index:96;width:30px;height:28px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18)}#emobtn[hidden]{display:none}
+#emopick{position:fixed;z-index:97;width:290px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:8px}
+#emopick .et{display:flex;gap:4px;margin-bottom:6px}#emopick .et button{flex:1;padding:5px;border-radius:8px;border:1px solid transparent;background:none;cursor:pointer;font-size:18px}#emopick .et button.on{background:var(--accent-soft);border-color:var(--accent)}
+#emopick .eg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:200px;overflow:auto}#emopick .eg button{padding:5px 0;border:0;background:none;border-radius:8px;cursor:pointer;font-size:21px;line-height:1.2}#emopick .eg button:hover{background:var(--surface2)}
 </style>
 </head>
 <body>
@@ -907,10 +912,32 @@ function campStyleOpen(){let P=$('#cstyle');if(P){P.remove();return}
   P.addEventListener('click',e=>{if(e.target.dataset.x)P.remove();if(e.target.dataset.r){try{localStorage.removeItem(CSK)}catch(x){}campSkin(WIN&&tab==='camp');P.remove();campStyleOpen()}})}
 document.addEventListener('input',e=>{if(e.target.id!=='cq')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#view .dr').forEach(r=>{let any=false;r.querySelectorAll('.cit').forEach(x=>{const m=!q||x.textContent.toLowerCase().includes(q);x.hidden=!m;if(m)any=true});r.hidden=!!q&&!any;if(q&&any)r.classList.add('open')})});
 document.addEventListener('change',e=>{if(e.target.id!=='cjump'||!e.target.value)return;const k=e.target.value;CO.add(k);render();setTimeout(()=>{const r=document.querySelector('#view .dr[data-dk="'+k+'"]');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+
+const EMO_CATS=[['\u{1F60A}',['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','😉','😍','🥰','😘','😋','😎','🤩','🥳','🤗','🤔','😌','😴','😢','😭','😮','🤝','🙏','🤲','👍','👏','🙌','💪','👋','✌️','👌','🫶','❤️','🧡','💛','💚','💙','💜','🤍','💖','✨','🌟','⭐','🔥','💯','✅','❌','⚠️','❗','❓']],
+ ['\u{1F319}',['🌙','☪️','🕌','📿','🤲','🕋','🌹','🌸','🌷','🌼','🌿','🍃','☀️','🌤️','⛅','🌧️','🌈','🌴','🏕️','⛺','🏞️','🌄','🐪','🕊️','🦋']],
+ ['\u{1F3A4}',['🎤','🎶','🎵','🎼','🎧','🥁','🎻','🎹','🪘','📣','📢','🔔','🎉','🎊','🎁','🎂','🏆','🥇','🏅','🎭','🎬','📸','📷','🎙️']],
+ ['\u{1F4C5}',['📅','📆','🗓️','⏰','⏱️','🕐','📍','📌','📎','📝','📋','📂','🗂️','📊','📈','💰','💵','💳','🧾','🏦','📞','☎️','📱','💬','📩','✉️','🔗','🚌','🚗','✈️','🏠','🏢','🏟️']],
+ ['\u{1F37D}️',['🍽️','🍲','🍛','🍗','🥘','🍞','🥖','🧀','🍎','🍊','🍇','🍉','🍌','🥤','☕','🍵','💧','🍰','🍪','🍬','🍫','🍯','🥜','🌰']]];
+let emoT=null,emoCat=0;
+function emoShow(el){let b=$('#emobtn');if(!b){b=document.createElement('button');b.id='emobtn';b.type='button';b.textContent='😊';b.title='إدراج إيموجي';b.setAttribute('aria-label','إدراج إيموجي');b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();emoPick()});document.body.appendChild(b)}
+  const r=el.getBoundingClientRect();b.style.top=Math.max(6,r.top-30)+'px';b.style.left=Math.max(6,r.left)+'px';b.hidden=false;emoT=el}
+function emoHide(){const b=$('#emobtn');if(b)b.hidden=true}
+function emoPick(){let P=$('#emopick');if(P){P.remove();return}
+  P=document.createElement('div');P.id='emopick';P.addEventListener('mousedown',e=>e.preventDefault());
+  const draw=()=>{P.innerHTML=`<div class="et">${EMO_CATS.map((c,i)=>`<button type="button" data-ec="${i}" class="${i===emoCat?'on':''}">${c[0]}</button>`).join('')}<button type="button" data-ex="1" aria-label="إغلاق">✕</button></div><div class="eg">${EMO_CATS[emoCat][1].map(x=>`<button type="button" data-e="${x}">${x}</button>`).join('')}</div>`};
+  draw();document.body.appendChild(P);
+  const b=$('#emobtn').getBoundingClientRect();P.style.top=Math.min(innerHeight-300,b.bottom+6)+'px';P.style.left=Math.max(6,Math.min(innerWidth-300,b.left))+'px';
+  P.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.ec!==undefined){emoCat=+t.dataset.ec;draw();return}if(t.dataset.ex){P.remove();return}
+    if(t.dataset.e&&emoT){const el=emoT,x=t.dataset.e,st=el.selectionStart==null?el.value.length:el.selectionStart,en=el.selectionEnd==null?st:el.selectionEnd;el.value=el.value.slice(0,st)+x+el.value.slice(en);const p=st+x.length;try{el.setSelectionRange(p,p)}catch(_){}el.focus();el.dispatchEvent(new Event('input',{bubbles:true}))}})}
+const emoOk=el=>el&&((el.tagName==='TEXTAREA'&&!el.readOnly)||(el.tagName==='INPUT'&&(!el.type||el.type==='text')&&!el.readOnly&&!el.dataset.noemo&&!/^(wa_cc|cq|f_(u|code)|login)/.test(el.id||'')));
+document.addEventListener('focusin',e=>{if(emoOk(e.target))emoShow(e.target);else if(!e.target.closest||!e.target.closest('#emopick,#emobtn')){emoHide();const p=$('#emopick');if(p)p.remove()}});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#emopick,#emobtn')&&!emoOk(e.target)){const p=$('#emopick');if(p)p.remove()}});
+addEventListener('scroll',()=>{if(emoT&&document.activeElement===emoT)emoShow(emoT)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#emopick');if(p)p.remove()}});
 function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>{V.style.transform='translateZ(0)';requestAnimationFrame(()=>{V.style.transform=''})})}
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
-const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f1',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=5" alt="" width="64" height="64" decoding="async">`;
+const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=5" alt="" width="64" height="64" decoding="async">`;
 const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
@@ -1328,7 +1355,7 @@ async function campAct(a,id,b){
   if(a==='campall'){const c=campCur();if(c){const n=cDays(c);for(let i=0;i<n;i++){const k='d'+c.id+'_'+i;if(id==='open')CO.add(k);else CO.delete(k)}}return render()}
   if(a==='campopen'){const k=b.dataset.k;if(CO.has(k))CO.delete(k);else CO.add(k);return render()}
   if(a==='camppdf'){toast('جارٍ تجهيز PDF…');try{await exportPdf((cfg().name||'الفرقة')+' — '+c.title,[],'برنامج '+c.title+'.pdf',campDocHtml(c))}catch(e){toast('تعذّر إنشاء PDF: '+(e.message||''))}return}
-  if(a==='campwa'){waTpl='camp';waCamp=id;waText='';waSel=null;waGrp='camp';waSent={};tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
+  if(a==='campwa'){waSec='general';waTpl='camp';waCamp=id;waText='';waSel=null;waGrp='camp';waSent={};tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
   if(!perms.edit)return;
   if(a==='campsave')return campSave(id);
   if(a==='campdiscard'){if(!arm())return;delete CD[id];toast('أُلغيت التعديلات غير المحفوظة');return render()}
@@ -1463,14 +1490,14 @@ function waTemplate(){const so=S.soirees.find(x=>x.id===waSo),ev=S.events.find(x
   return waTpl==='free'?waText:''}
 function waRecipientsSel(){const R=waRecips();if(waSel===null)waSel=new Set(R.filter(r=>r.n).map(r=>r.k));
   const so=S.soirees.find(x=>x.id===waSo),cp=campGet(waCamp);return R.filter(r=>waGrp==='all'||(waGrp==='plan'&&so&&r.mid&&(so.plan||{})[r.mid])||(waGrp==='camp'&&cp&&r.mid&&(cp.ppl||{})[r.mid])||waGrp===r.cat)}
-function vWhatsapp(){
+function vWhatsappAll(){
   const R=waRecipientsSel(),sos=[...S.soirees].filter(x=>['request','accepted','done'].includes(stOf(x))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,40),evs=[...S.events].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
   const msg=waTpl==='free'?waText:(waText||waTemplate());
   const pr=waRecips().find(x=>x.k===waPrev&&x.n)||(R.filter(r=>r.n&&waSel.has(r.k))[0])||R.find(r=>r.n),prTxt=pr?waBody(pr):'';
   const chosen=R.filter(r=>r.n&&waSel.has(r.k)),nophone=R.filter(r=>!r.n).length;
   const grp=[['all','الكل'],['primary','الأساسيون'],['secondary','الثانويون'],['external','الخارجيون'],['user','المستخدمون']].concat(waSo?[['plan','المشاركون في السهرة المختارة']]:[]).concat(waTpl==='camp'&&waCamp?[['camp','المشاركون في التربص المختار']]:[]);
   return`<div class="bar-row"><p>${S.settings.waDirect?'الإرسال المباشر مفعَّل عبر واجهة واتساب للأعمال. يبقى الإرسال اليدوي متاحًا.':'تُفتح محادثة واتساب خاصة لكل شخص والرسالة جاهزة، وتضغط «إرسال» في واتساب. الإرسال المباشر بلا تدخل يتطلب ربط حساب واتساب للأعمال (للمدير، أسفل الصفحة).'}</p></div>
-  ${vWaReply()}<section class="panel"><header><h3>الرسالة</h3></header><div class="body">
+  <!--H-->${vWaReply()}<!--/H--><section class="panel"><header><h3>الرسالة</h3></header><div class="body">
    <div class="grid2">${sel('نوع الرسالة','wa_tpl',[['free','رسالة حرة'],['mysoirees','برنامج سهرات كل عضو (تقرير شخصي)'],['mytasks','تذكير بمهام المتابعة لكل عضو'],['mine','مهامي ومواعيدي مع رابط فضائي الخاص'],['soiree','تذكير بسهرة'],['event','تذكير بتدريب'],['camp','برنامج تربص (مع مهام كل عضو)'],['ann','إعلان عام']],waTpl)}
    ${waTpl==='mysoirees'?sel('طريقة الإرسال','wa_fmt',[['msg','رسالة واتساب'],['pdf','ملف PDF (يُحفظ ثم تُرفقه في المحادثة)']],waFmt):''}${waTpl==='soiree'?sel('السهرة','wa_so',[['','اختر السهرة…'],...sos.map(x=>[x.id,(x.title||'سهرة')+' — '+fdate(x.date)])],waSo):waTpl==='event'?sel('الحصة','wa_ev',[['','اختر الحصة…'],...evs.map(x=>[x.id,(x.title||'حصة')+' — '+fdate(x.date)])],waEv):waTpl==='camp'?sel('التربص','wa_camp',[['','اختر التربص…'],...campsSorted().map(x=>[x.id,x.title+' — '+fdate(x.start)])],waCamp):''}
    <div class="field"><label for="wa_mode">طريقة فتح المحادثة</label><select id="wa_mode"><option value="app" ${waMode()==='app'?'selected':''}>تطبيق واتساب مباشرة (حاسوب/هاتف)</option><option value="web" ${waMode()==='web'?'selected':''}>واتساب ويب</option></select></div>${perms.admin?fld('رمز الدولة للأرقام المحلية','wa_cc','tel',waCode(),'dir="ltr" style="max-width:110px"'):''}</div>
@@ -1482,6 +1509,15 @@ function vWhatsapp(){
    ${R.length?`<div class="tablewrap"><table><thead><tr><th></th><th>الاسم</th><th>النوع</th><th>الرقم</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td><input type="checkbox" data-wa="${esc(r.k)}" aria-label="${esc(r.name)}" ${r.n?'':'disabled'} ${r.n&&waSel.has(r.k)?'checked':''}></td><td>${esc(r.name)}</td><td><small>${r.kind}</small></td><td dir="ltr" style="text-align:right">${r.n?'+'+r.n:'<small style="color:var(--bad,#c33)">لا رقم</small>'}</td><td>${r.n?`<button class="btn ${waSent[r.k]?'ghost':''} sm" data-act="wasend" data-id="${esc(r.k)}">${waSent[r.k]?'\u{2713} تم — أعد':(waTpl==='mysoirees'&&waFmt==='pdf'?'PDF + محادثة':'إرسال')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><b>لا مستلمين</b>أضف أرقام الهواتف في بطاقات الأعضاء.</div>'}
     <div class="rowact" style="margin-top:12px">${waTpl==='mysoirees'&&waFmt==='pdf'?`<button class="btn" data-act="wapdfall" ${chosen.length?'':'disabled'}>PDF موحَّد لـ ${chosen.length} (صفحة لكل عضو)</button>`:`<button class="btn" data-act="waopenall" ${chosen.length?'':'disabled'}>${waMode()==='app'?'ابدأ الإرسال لـ '+chosen.length+' (محادثة تلو الأخرى)':'إرسال جماعي لـ '+chosen.length+' (فتح كل المحادثات)'}</button>`}<button class="btn ghost" data-act="wanext" ${chosen.length?'':'disabled'}>فتح التالي (${chosen.filter(r=>!waSent[r.k]).length} متبقٍ)</button>${S.settings.waDirect&&flag('wa')?`<button class="btn" data-act="wadirect" ${chosen.length?'':'disabled'}>\u{26A1} إرسال مباشر لـ ${chosen.length} بلا فتح واتساب</button>`:''}<button class="btn ghost" data-act="wacopy">نسخ الرسالة (لمجموعة)</button><button class="btn ghost" data-act="waclear">تصفير علامات الإرسال</button></div></div></section>
   ${perms.admin?`<section class="panel"><header><h3>الإرسال المباشر (واتساب للأعمال)</h3><small>${S.settings.waDirect?'مفعَّل':'غير مفعَّل'}</small></header><div class="body"><p class="hint">يرسل من رقم الفرقة التجاري مباشرة دون فتح واتساب. يلزم حساب Meta للأعمال ورقم مسجَّل في واجهة WhatsApp Cloud API. الرسالة النصية الحرة تصل فقط لمن راسل رقمكم خلال آخر 24 ساعة، وخارج ذلك تلزم قوالب معتمدة من Meta (غير مدعومة هنا). يُحفظ المفتاح في خادم Supabase ولا يُعرض بعد الحفظ.</p><div class="grid2">${fld('Phone Number ID','wa_pid','text','','dir="ltr" autocomplete="off"')}${fld('Access Token','wa_tok','password','','dir="ltr" autocomplete="off"')}</div><div class="rowact"><button class="btn sm" data-act="wacfg">حفظ وتفعيل</button>${S.settings.waDirect?'<button class="btn danger sm" data-act="wacfgoff">إيقاف الإرسال المباشر</button>':''}</div></div></section>`:''}`}
+let waSec='';
+function vWhatsapp(){
+  const all=vWhatsappAll(),a=all.indexOf('<!--H-->'),b=all.indexOf('<!--/H-->'),hosts=all.slice(a+8,b),general=all.slice(0,a)+all.slice(b+9);
+  const nNew=S.hreq.filter(r=>(r.st||'new')==='new').length;
+  if(waSec==='hosts'&&lvl('forms')>=1)return waBack('الرد على أصحاب السهرات (من الاستمارات)')+hosts;
+  if(waSec==='general')return waBack('المراسلات العامة')+general;
+  const t=(k,tc,img,ttl,desc,n)=>`<button type="button" class="tile" style="--tc:${tc}" data-act="wasec" data-id="${k}"><span class="tic" aria-hidden="true"><i>${emoImg(img)}</i></span><b>${ttl}</b><small>${desc}</small>${n?`<span class="tn num">${n}</span>`:''}</button>`;
+  return `<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));max-width:620px;margin:8px 0">${lvl('forms')>=1?t('hosts','#0e9f8e','waHosts','الرد على أصحاب السهرات','ردّ على طلبات الاستمارات وحدّد التوقيت',nNew):''}${t('general','#2a78d6','waGen','المراسلات العامة','تذكيرات الأعضاء، البرامج، الإعلانات والرسائل الحرة',0)}</div>`}
+const waBack=t=>`<div class="rowact" style="margin:0 0 12px;align-items:center"><button class="btn ghost sm" data-act="wasec" data-id="">↩ الأقسام</button><b style="font-size:16px">${t}</b></div>`;
 function waMine(mid){const td=today();return S.soirees.filter(x=>stOf(x)==='accepted'&&x.planned&&x.date>=td&&mid&&(x.plan||{})[mid]).sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 const waTasks=mid=>S.tasks.filter(k=>!k.done&&mid&&k.owner===mid).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
 const waListS=mid=>waMine(mid).map((x,i)=>`${i+1}\u{FE0F}\u{20E3} ${x.title||'سهرة'}\n   \u{1F4C5} ${fdate(x.date)}${x.time?'\n   \u{23F0} '+x.time:''}${x.venue?'\n   \u{1F4CD} '+x.venue:''}${x.hn?'\n   \u{1F464} صاحب السهرة: '+x.hn:''}${x.ha?'\n   \u{1F3E0} عنوانه: '+x.ha:''}${x.style?'\n   \u{1F3B6} '+(STYLE[x.style]||''):''}`).join('\n\n');
@@ -1978,7 +2014,7 @@ document.addEventListener('click',async ev=>{
    if(a==='cstyle'){return campStyleOpen()}
    if(a==='sprices'){const p=cfg().prices||{};return openModal({title:'جدول أسعار السهرات',label:'حفظ الجدول',html:`<p class="hint">الثمن المعتمد لكل نوع. يُستعمل تلقائيًا عند إضافة سهرة، وحدّثه كلما تغيّرت الأسعار. اترك الخانة فارغة إن لم يُحدَّد.</p><div class="grid2">${PRK.map(([k,l])=>fld(l+' (د.ج)','pr_'+k,'number',p[k]===undefined||p[k]===''?'':p[k],'min="0" step="any"')).join('')}</div>${p.upd?`<small>آخر تحديث: ${fdate(p.upd)}</small>`:''}`,save:async()=>{const o={};for(const [k] of PRK){const x=v('pr_'+k);o[k]=x===''?'':num(x)}o.upd=today();if(await wr(()=>db.doc('settings/main').update({prices:o}))){closeModal();toast('حُفظ جدول الأسعار')}}})}
    if(a==='lmode'){LMODE=id==='all'?'all':'smart';try{localStorage.setItem('lmode',LMODE)}catch(e){}return render()}
-   if(a==='tab'){TUSE[id]=(TUSE[id]||0)+1;try{localStorage.setItem('tuse',JSON.stringify(TUSE))}catch(e){}tab=id;WIN=true;history.replaceState(null,'','#'+id);return render()}
+   if(a==='tab'){if(id==='whatsapp')waSec='';TUSE[id]=(TUSE[id]||0)+1;try{localStorage.setItem('tuse',JSON.stringify(TUSE))}catch(e){}tab=id;WIN=true;history.replaceState(null,'','#'+id);return render()}
    if(a==='winclose')return winClose();
   if(a==='mclose')return closeModal();
   if(a==='archive')return archiveModal();
@@ -2024,7 +2060,8 @@ document.addEventListener('click',async ev=>{
   if(a==='gear')return gearModal(id);
   if(a==='gearf'){gearF=id;return render()}
   if(a==='hpdf'){const r=S.hreq.find(x=>x.id===id);if(r){toast('جارٍ تجهيز PDF…');try{await formsPdf([r],'طلب '+hreqTitle(r)+(r.hon?' - '+r.hon:''))}catch(e){toast(e.message||'تعذّر التصدير')}}return}
-  if(a==='hwr'){waRq=id;tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
+  if(a==='wasec'){waSec=id||'';return render()}
+  if(a==='hwr'){waSec='hosts';waRq=id;tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
   if(a==='lyword'){const r=S.repertoire.find(x=>x.id===id);if(r){try{await repExport([r],'docx')}catch(e){toast(e.message||'تعذّر التصدير')}}return}
   if(a==='wrcopy'||a==='wrsave'||a==='wrsend'||a==='wrdirect'){const c=wrCur();if(!c)return;
     if(a==='wrcopy')return copyTxt(c.msg);
@@ -2112,7 +2149,7 @@ document.addEventListener('click',async ev=>{
   if(a==='attsub'){attSub=id==='show'?'show':'train';selEv=null;return render()}
   if(a==='remcfg')return remModal();
   if(a==='reminst'||a==='remoff'){const off=a==='remoff',p=remGather();try{await saveSettings(p);const r=await srv('remInstall',auth.token,{off,hour:p.remHour});if(!r.ok)return merr(r.msg||'تعذّر');await db.doc('settings/main').update({remAuto:!off});toast(off?'أُوقف الإرسال التلقائي':'فُعِّل الإرسال التلقائي يوميًا');closeModal();render()}catch(err){merr(err.message||'تعذّر الاتصال بالخادم')}return}
-  if(a==='remgo'){const ev=S.events.find(x=>x.id===id);if(!ev)return;waTpl='event';waEv=id;waText='';waSel=null;waGrp='all';waSent={};tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
+  if(a==='remgo'){waSec='general';const ev=S.events.find(x=>x.id===id);if(!ev)return;waTpl='event';waEv=id;waText='';waSel=null;waGrp='all';waSent={};tab='whatsapp';history.replaceState(null,'','#whatsapp');return render()}
   if(a==='remdone'){if(await wr(()=>db.doc('events/'+id).update({remSent:true})))toast('سُجّل التذكير');return}
   if(a==='autopct'){suggestSF();return syncSF()}
   if(a==='soiree')return soireeModal(id||null);
