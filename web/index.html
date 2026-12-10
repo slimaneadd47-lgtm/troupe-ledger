@@ -565,6 +565,11 @@ body.win #view{contain:paint;-webkit-overflow-scrolling:touch}
 .drtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .drtools input{flex:1;min-width:220px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
 .drtools select{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;max-width:100%}
+
+.ctabs{display:flex;gap:10px;flex-wrap:wrap;padding:4px 16px 16px;border-top:1px solid var(--line);margin-top:2px;padding-top:14px}
+.ctab{flex:1 1 170px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:start;transition:background .15s,border-color .15s}
+.ctab span{flex:1}.ctab b{min-width:28px;text-align:center;padding:1px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px}.ctab i{font-style:normal;color:var(--muted)}
+.ctab:hover{border-color:var(--accent)}.ctab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.ctab.on i{color:inherit}.ctab.on b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1188,7 +1193,7 @@ const CAMP_TC={arrive:'#0e7490',meal:'#c98500',prayer:'#0e9f6e',train:'#6250d6',
 const CAMP_DAY=[['05:15','','prayer','صلاة الفجر'],['07:30','08:15','meal','الفطور'],['09:00','12:00','train','تدريب صباحي'],['12:30','','prayer','صلاة الظهر'],['13:00','14:00','meal','الغداء'],['14:00','16:00','rest','راحة'],['15:45','','prayer','صلاة العصر'],['16:30','19:00','train','تدريب مسائي'],['19:30','','prayer','صلاة المغرب'],['20:00','21:00','meal','العشاء وصلاة العشاء'],['21:15','22:30','fun','سمر ونشاط'],['23:00','','rest','النوم']];
 const CAMP_TASKS0=['الإشراف على الطعام','الصوتيات والتجهيز','النقل والتنقل','الإسعافات الأولية','النظافة والترتيب','المشتريات والمالية','الاستقبال والتسجيل','التوثيق والتصوير','تنظيم الصلوات','متابعة الأناشيد والبروفات'];
 const CAMP_WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-let campSel='',campV='prog';
+let campSel='',campV='';
 const cUid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const cMem=id=>{const m=S.members.find(x=>x.id===id);return m?m.name:''};
 const cDays=c=>{if(!c.start)return 1;const n=Math.round((new Date((c.end||c.start)+'T12:00:00Z')-new Date(c.start+'T12:00:00Z'))/864e5)+1;return Math.min(31,Math.max(1,isFinite(n)?n:1))};
@@ -1210,15 +1215,15 @@ function vCamp(){
   if(!c)return head+`<div class="empty"><b>لا تربصات بعد</b>أنشئ أول تربص ثم أضف برنامجه ومهامه وأناشيده.</div>`;
   const chips=`<div class="rowact" style="margin:0 0 12px">${l.map(x=>{const st=campState(x);return`<button class="btn ${x.id===c.id?'':'ghost'} sm" data-act="campsel" data-id="${x.id}">${CD[x.id]?'\u{25CF} ':''}${esc(x.title)} · ${fdate(x.start)} <small>${st==='done'?'منتهٍ':st==='now'?'جارٍ':'قادم'}</small></button>`}).join('')}</div>`;
   const bar=CD[c.id]&&perms.edit?`<div class="notice warn" style="position:sticky;top:8px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>تعديلات غير محفوظة في «${esc(c.title)}»</b><span style="flex:1"></span><button class="btn" data-act="campsave" data-id="${c.id}">\u{1F4BE} حفظ التربص</button><button class="btn ghost" data-act="campdiscard" data-id="${c.id}">تجاهل التعديلات</button></div>`:'';
-  return head+chips+bar+campSummary(c)+campTabs(c)+({prog:campProg,songs:campSongs,tasks:campTasks,ppl:campPpl}[campV]||campProg)(c)}
+  return head+chips+bar+campSummary(c)+(campV&&({prog:campProg,songs:campSongs,tasks:campTasks,ppl:campPpl}[campV])?({prog:campProg,songs:campSongs,tasks:campTasks,ppl:campPpl}[campV])(c):'')}
 function campSummary(c){
   const td=today(),st=campState(c),n=cDays(c),tasks=c.tasks||[],done=tasks.filter(k=>k.done).length,noOwn=tasks.filter(k=>!k.mid).length,ppl=Object.keys(c.ppl||{}).filter(k=>c.ppl[k]).length;
   const left=st==='soon'?Math.round((new Date(c.start+'T12:00:00Z')-new Date(td+'T12:00:00Z'))/864e5):0;
   return`<section class="panel"><header><h3>${esc(c.title)}</h3><span class="chip ${st==='now'?'good':st==='soon'?'warn':''}">${st==='done'?'منتهٍ':st==='now'?'جارٍ الآن':left===1?'يبدأ غدًا':'يبدأ بعد '+left+' يوم'}</span></header>
   <div class="soi-meta" style="padding:0 16px 12px"><span><span class="k">من:</span> <b>${fdate(c.start)}</b></span><span><span class="k">إلى:</span> <b>${fdate(c.end||c.start)}</b></span><span><span class="k">المدة:</span> <b class="num">${n}</b> ${n===1?'يوم':'أيام'}</span>${c.place?`<span><span class="k">المكان:</span> ${esc(c.place)}</span>`:''}${c.lead?`<span><span class="k">المشرف العام:</span> ${esc(cMem(c.lead)||c.lead)}</span>`:''}<span><span class="k">المشاركون:</span> <b class="num">${ppl}</b></span><span><span class="k">المهام:</span> <b class="num">${done}/${tasks.length}</b></span>${noOwn?`<span class="chip warn">${noOwn} مهمة بلا مسؤول</span>`:''}</div>
   ${c.note?`<p class="hint" style="padding:0 16px">${esc(c.note)}</p>`:''}
-  <div class="rowact" style="padding:0 16px 14px">${perms.edit?`<button class="btn ${CD[c.id]?'':'ghost'} sm" data-act="campsave" data-id="${c.id}" ${CD[c.id]?'':'disabled'}>\u{1F4BE} حفظ التربص</button>`:''}<button class="btn ghost sm" data-act="camppdf" data-id="${c.id}">إصدار PDF</button>${lvl('whatsapp')>=0&&(flag('wa')||perms.edit)?`<button class="btn ghost sm" data-act="campwa" data-id="${c.id}">إرسال عبر واتساب</button>`:''}<button class="btn ghost sm" data-act="campcopy" data-id="${c.id}">نسخ البرنامج كنص</button>${perms.edit?`<button class="btn ghost sm" data-act="campnew" data-id="${c.id}">تعديل بيانات التربص</button>`:''}${perms.del?`<button class="btn danger sm" data-act="del" data-c="camps" data-id="${c.id}">حذف التربص</button>`:''}</div></section>`}
-const campTabs=c=>`<div class="subtabs" role="tablist" style="margin-bottom:12px">${[['prog','البرنامج العام',(c.items||[]).length],['songs','الأناشيد المقترحة',(c.songs||[]).length],['tasks','المهام والمسؤولون',(c.tasks||[]).length],['ppl','المشاركون',Object.keys(c.ppl||{}).filter(k=>c.ppl[k]).length]].map(([k,lb,n])=>`<button class="btn ${campV===k?'':'ghost'}" role="tab" aria-selected="${campV===k}" data-act="campv" data-id="${k}">${lb}${n?' <small>('+n+')</small>':''}</button>`).join('')}</div>`;
+  <div class="rowact" style="padding:0 16px 14px">${perms.edit?`<button class="btn ${CD[c.id]?'':'ghost'} sm" data-act="campsave" data-id="${c.id}" ${CD[c.id]?'':'disabled'}>\u{1F4BE} حفظ التربص</button>`:''}<button class="btn ghost sm" data-act="camppdf" data-id="${c.id}">إصدار PDF</button>${lvl('whatsapp')>=0&&(flag('wa')||perms.edit)?`<button class="btn ghost sm" data-act="campwa" data-id="${c.id}">إرسال عبر واتساب</button>`:''}<button class="btn ghost sm" data-act="campcopy" data-id="${c.id}">نسخ البرنامج كنص</button>${perms.edit?`<button class="btn ghost sm" data-act="campnew" data-id="${c.id}">تعديل بيانات التربص</button>`:''}${perms.del?`<button class="btn danger sm" data-act="del" data-c="camps" data-id="${c.id}">حذف التربص</button>`:''}</div>${campTabs(c)}</section>`}
+const campTabs=c=>`<div class="ctabs" role="tablist">${[['prog','\u{1F4C5} البرنامج العام',(c.items||[]).length],['songs','\u{1F3B5} الأناشيد المقترحة',(c.songs||[]).length],['tasks','✅ المهام والمسؤولون',(c.tasks||[]).length],['ppl','\u{1F465} المشاركون والحضور',Object.keys(c.ppl||{}).filter(k=>c.ppl[k]).length]].map(([k,lb,n])=>`<button class="ctab${campV===k?' on':''}" role="tab" aria-selected="${campV===k}" data-act="campv" data-id="${k}"><span>${lb}</span><b class="num">${n}</b><i aria-hidden="true">${campV===k?'▴':'▾'}</i></button>`).join('')}</div>`
 function campProg(c){const n=cDays(c),items=c.items||[];let h=`<div class="drtools"><input id="cq" type="search" placeholder="\u{1F50E} ابحث عن فقرة (صلاة، وجبة، تدريب…)" autocomplete="off"><select id="cjump" aria-label="انتقال سريع إلى يوم"><option value="">انتقال سريع إلى يوم…</option>${Array.from({length:n},(_,i)=>`<option value="d${c.id}_${i}">اليوم ${i+1} — ${esc(cDayLbl(c,i))}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-act="campall" data-id="open">فتح الكل</button><button type="button" class="btn ghost sm" data-act="campall" data-id="close">طي الكل</button></div>`;
   for(let i=0;i<n;i++)h+=campDay(c,i,items.filter(x=>+x.d===i).sort(cSort));
   const out=items.filter(x=>!(+x.d>=0&&+x.d<n));if(out.length)h+=campDay(c,-1,out.sort(cSort),'فقرات خارج أيام التربص (تغيّرت التواريخ؟ عدّل اليوم أو احذف)');
@@ -1315,7 +1320,7 @@ function campDocHtml(c){
 async function campAct(a,id,b){
   const c=campGet(id),arm=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return false}return true};
   if(a==='campsel'){campSel=id;return render()}
-  if(a==='campv'){campV=id;return render()}
+  if(a==='campv'){campV=campV===id?'':id;if(campV==='prog'){const c=campCur();if(c){const n=cDays(c);for(let i=0;i<n;i++)CO.add('d'+c.id+'_'+i)}}return render()}
   if(a==='campnew')return campModal(id||'');
   if(a==='campclone')return campCloneModal();
   if(!c)return;
