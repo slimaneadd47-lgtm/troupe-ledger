@@ -14,10 +14,10 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps'];
-const SECOF: any = {camps:'camp',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
+const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips'];
+const SECOF: any = {camps:'camp',trips:'trips',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
 const SOSUB = ['so_requests','so_planning','so_appointments','so_execution'];
-const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','analytics','members','meetings','repertoire','gear','forms','archive']);
+const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','trips','analytics','members','meetings','repertoire','gear','forms','archive']);
 const TOKEN_TTL = 2592000; // 30 يومًا (تبقى الجلسة حتى الخروج أو انتهاء المدة)
 const TZ = 'Africa/Algiers';
 const TRAIN_KINDS = ['rehearsal', 'camp'];
@@ -26,7 +26,7 @@ function permLvl(p: any, s: string): number {
   p = p || {};
   if (s === 'soirees') { let m = 0; SOSUB.forEach((k) => { m = Math.max(m, permLvl(p, k)); }); return m; }
   if (SOSUB.indexOf(s) >= 0 && p[s] === undefined) return Number(p.soirees || 0);
-  if (s === 'camp' && p.camp === undefined) return Number(p.attendance || 0);
+  if ((s === 'camp' || s === 'trips') && p[s] === undefined) return Number(p.attendance || 0);
   return Number(p[s] || 0);
 }
 
@@ -485,6 +485,10 @@ async function campSpace(c: Ctx, mid: string, td: string) {
     if (end >= isoAdd(td, -14)) (cp.tasks || []).forEach((k: any) => {
       if (k.mid === mid && !k.done) tk.push({ title: (cp.title || 'تربص') + ' — ' + (k.title || ''), due: (k.d === '' || k.d == null || !cp.start) ? '' : isoAdd(cp.start, Number(k.d)), note: k.note || '' });
     });
+  });
+  (await readCol(c, 'trips')).forEach((t) => {
+    const end = t.end || t.start || '';
+    if (end >= td && t.st !== 'cancel' && t.ppl && t.ppl[mid] && t.ppl[mid].go) ev.push({ title: 'خرجة: ' + (t.title || ''), date: (t.start > td ? t.start : td), time: t.depTime || '', place: t.meetPlace || t.dest || '', kind: 'trip' });
   });
   return { tk, ev };
 }

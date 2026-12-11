@@ -664,6 +664,15 @@ img.cm-av{object-fit:cover}
 .pf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.pf-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--wa-sub)}.pf-f input,.pf-f select,.pf-f textarea{background:var(--wa-head);color:var(--wa-ink);border:1px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}.pf-f input:focus,.pf-f select:focus,.pf-f textarea:focus{outline:0;border-color:var(--wa-g);background:var(--wa-panel)}
 .pf>.pf-f{margin-top:10px}.pf-b{display:flex;gap:10px;margin-top:16px}.pf-b .btn:not(.ghost){background:var(--wa-g);border-color:var(--wa-g);color:#fff;flex:1}
 #modal .pf-b{display:none}#modal .pf{padding:0;max-width:none}
+
+/* v68 — هوية الألوان مستوحاة من شعار جمعية تالا الزرت الفنية (كحلي عميق + أزرق مخضر + ذهبي) */
+:root{--bg:#F5F3EC;--surface:#FFFFFF;--surface2:#F7F3E7;--ink:#10243A;--muted:#5E6B7B;--line:#E4DECB;--accent:#0B4A7A;--accent-ink:#FFFFFF;--accent-soft:#E1ECF5;--gold:#D8A830;--gold-soft:#FBF1D2;--teal:#00485F;--s1:#0B4A7A;--s2:#D8A830;--s3:#1F8A8A}
+:root[data-theme="dark"]{--bg:#08131F;--surface:#0F2133;--surface2:#162C43;--ink:#EDF1F6;--muted:#9DB0C3;--line:#233E57;--accent:#E5B64A;--accent-ink:#0A1622;--accent-soft:#2B2A1B;--gold:#E5B64A;--gold-soft:#2B2A1B;--s1:#6FA8D8;--s2:#E5B64A;--s3:#46B3B3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08131F;--surface:#0F2133;--surface2:#162C43;--ink:#EDF1F6;--muted:#9DB0C3;--line:#233E57;--accent:#E5B64A;--accent-ink:#0A1622;--accent-soft:#2B2A1B;--gold:#E5B64A;--gold-soft:#2B2A1B;--s1:#6FA8D8;--s2:#E5B64A;--s3:#46B3B3}}
+.btn:not(.ghost):not(.danger):hover{filter:brightness(1.08)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)}
+nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
+.chip.good{background:var(--good-soft)}
 </style>
 </head>
 <body>
@@ -705,13 +714,13 @@ const KINDS={rehearsal:'تدريب',camp:'تربص',local:'حفلة محلية',
 const STAT={present:'حاضر',late:'متأخر',excused:'غياب بعذر',absent:'غائب'};
 const CATS0={camp:'تربص',trip:'رحلة',gear:'عتاد',other:'أخرى'},CATS={...CATS0};
 function syncCats(){const c=cfg().expCats,src=c&&typeof c==='object'&&Object.keys(c).length?c:CATS0;for(const k of Object.keys(CATS))if(!(k in src))delete CATS[k];for(const k in src)CATS[k]=src[k]}
-const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['settings','الإعدادات']];
-const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',settings:'g4'};
+const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['trips','الخرجات والسفريات'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['settings','الإعدادات']];
+const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',trips:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',settings:'g4'};
 const TGN={g1:'عام',g2:'النشاط الفني',g3:'المالية',g4:'الإدارة والتواصل'};
 let TGC={};try{TGC=JSON.parse(localStorage.getItem('tgc')||'{}')}catch(e){}
 let TSEEN={};try{TSEEN=JSON.parse(localStorage.getItem('tseen')||'{}')}catch(e){}
-const NEWTABS={camp:1};
-const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',settings:'الإعدادات'};
+const NEWTABS={camp:1,trips:1};
+const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',trips:'الخرجات والسفريات التنزهية',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',settings:'الإعدادات'};
 const ICONS={
  community:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -722,6 +731,7 @@ const ICONS={
  attendance:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
  members:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.8 4.5 5"/>',
  repertoire:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ trips:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18M7 17v3M17 17v3"/><circle cx="7.5" cy="14" r=".7"/><circle cx="16.5" cy="14" r=".7"/>',
  camp:'<path d="M2 20 12 4l10 16z"/><path d="M12 4v16M8.5 20 12 13l3.5 7"/>',
  gear:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/>',
  meetings:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
@@ -730,13 +740,13 @@ const ICONS={
  analytics:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',
  archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
-const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',settings:'#0f8b8d'};
+const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',trips:'#0a8a8f',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',settings:'#0f8b8d'};
 const SOSUB=['so_requests','so_planning','so_appointments','so_execution'];
-const SECS=[...SOSUB,'expenses','grant','bank','attendance','camp','analytics','members','repertoire','gear','meetings','forms','archive'];
+const SECS=[...SOSUB,'expenses','grant','bank','attendance','camp','trips','analytics','members','repertoire','gear','meetings','forms','archive'];
 const so=n=>Object.fromEntries(SOSUB.map(k=>[k,n]));
 const SECNAME={so_requests:'السهرات — الطلبات',so_planning:'السهرات — التخطيط',so_appointments:'السهرات — المواعيد',so_execution:'السهرات — التنفيذ'};
 const secName=k=>SECNAME[k]||TABFULL[k]||k;
-const permLvl=(p,sec)=>{p=p||{};if(sec==='soirees')return Math.max(...SOSUB.map(k=>permLvl(p,k)));if(SOSUB.includes(sec)&&p[sec]===undefined)return num(p.soirees);if(sec==='camp'&&p.camp===undefined)return num(p.attendance);return num(p[sec])};
+const permLvl=(p,sec)=>{p=p||{};if(sec==='soirees')return Math.max(...SOSUB.map(k=>permLvl(p,k)));if(SOSUB.includes(sec)&&p[sec]===undefined)return num(p.soirees);if((sec==='camp'||sec==='trips')&&p[sec]===undefined)return num(p.attendance);return num(p[sec])};
 const mkp=o=>Object.fromEntries(SECS.map(k=>[k,o[k]||0]));
 const PRESETS={
  admin:{perms:mkp(Object.fromEntries(SECS.map(k=>[k,2]))),flags:{exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
@@ -752,9 +762,9 @@ const LV={0:'لا يظهر',1:'عرض فقط',2:'عرض وتعديل'};
 const FLAGS={exp:'التصدير',imp:'الاستيراد',del:'الحذف',arc:'الحفظ في الأرشيف',cats:'تحرير فئات المصاريف',gcat:'تحرير فئات العتاد وقطعها',wa:'الإرسال عبر واتساب',sort:'ترتيب الأعضاء',tabs:'ترتيب التبويبات',brand:'تغيير اسم المنصة وعنوانها',codes:'توليد رموز دخول الأعضاء (فضاء الأعضاء)',groups:'إنشاء مجموعات المحادثة وتغيير عناوينها'};
 const CATM={primary:'أساسي',secondary:'ثانوي',external:'خارجي'};
 const ROLE_DESC={admin:'كل شيء: المستخدمون والصلاحيات والإعدادات والشعار',treasurer:'السهرات والمصاريف والمنحة، ويطّلع على الباقي',bank:'الرصيد البنكي، ويطّلع على الباقي',attendance:'الحصص والحضور والتأخر',member:'الاطلاع فقط',custom:'يحدّد المدير صلاحياتها قسمًا قسمًا'};
-const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps'];
+const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips'];
 const DATA_COLS=COLS.filter(c=>c!=='users');
-const S={members:[],events:[],att:[],soirees:[],expenses:[],bank:[],grantpay:[],users:[],archive:[],pools:[],meetings:[],repertoire:[],gear:[],tasks:[],watpl:[],hosts:[],hreq:[],camps:[],settings:{},mgrs:[]};
+const S={members:[],events:[],att:[],soirees:[],expenses:[],bank:[],grantpay:[],users:[],archive:[],pools:[],meetings:[],repertoire:[],gear:[],tasks:[],watpl:[],hosts:[],hreq:[],camps:[],trips:[],settings:{},mgrs:[]};
 const DEF={name:'',fundPct:10,weights:{rehearsal:1,camp:2,local:2,travel:3},factors:{present:1,late:.5,excused:.75,absent:0},threshold:50,pools:{}};
 let db=null,dls=null,BOOT=null,verCur=0,pollT=0,perms={edit:false,bank:false,admin:false,del:false,known:false},adminLvl=false,archFilter='all',logoDraft,fails=0,lockUntil=0,auth=null,landSig='',IMP=null;
 let tab=(location.hash||'').slice(1),year=new Date().getFullYear(),selEv=null,CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''},landReg=false,attSub='train',mtSub='office',homeSeen=0,expFilter='all',ready=0,loadErr=false;
@@ -967,7 +977,7 @@ function render(){
   launchRender(ords,cnt);
   document.body.classList.toggle('win',!!WIN);document.body.classList.toggle('wmax',!!WMAX);
   const V=$('#view'),vst=winPrev&&WIN?V.scrollTop:0;
-  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,forms:vForms}[tab])()+'</div>';
+  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,trips:vTrips,forms:vForms}[tab])()+'</div>';
     V.scrollTop=vst;if(!winPrev){const x=V.querySelector('.wx');if(x)x.focus({preventScroll:true})}}
   else V.innerHTML='';
   winPrev=!!WIN;
@@ -1026,11 +1036,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#emopick
 function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>{V.style.transform='translateZ(0)';requestAnimationFrame(()=>{V.style.transform=''})})}
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
-const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
-const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
+const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
+const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',trips:'\u{1F68C}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
-  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
+  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
   const tile=([id,l])=>`<button type="button" class="tile" style="--tc:${TC[id]}" data-act="tab" data-id="${id}" aria-label="${esc(TABFULL[id]||l)}"><span class="tic" aria-hidden="true"><i>${emoImg(id)}</i></span><b>${esc(l)}</b><small>${esc(TD[id]||'')}</small>${cnt[id]?`<span class="tn num">${cnt[id]}</span>`:''}${NEWTABS[id]&&!TSEEN[id]?'<span class="tw">جديد</span>':''}</button>`;
   const seg=`<div class="lseg" role="tablist" aria-label="طريقة العرض"><button type="button" role="tab" data-act="lmode" data-id="smart" aria-selected="${LMODE==='smart'}">✨ العرض الذكي</button><button type="button" role="tab" data-act="lmode" data-id="all" aria-selected="${LMODE==='all'}">▦ عرض جميع الأقسام</button></div>`;
   let body='';
@@ -1246,6 +1256,7 @@ function vHome(){
   if(lvl('soirees')>=1){const n=noMCList().length;if(n)L.push({t:`${n} ${n===1?'سهرة قادمة':'سهرات قادمة'} بلا منشّط`,s:'أسنِد عضوًا صفته «منشط» من التخطيط',a:'tab',id:'soirees',b:'السهرات'})}
   const up=[];
   if(lvl('attendance')>=1)S.events.filter(e=>e.date>=td).forEach(e=>up.push({d:e.date,tm:e.time,t:e.title,k:KINDS[e.kind],c:e.kind,p:e.place,a:'gosel',id:e.id}));
+  if(lvl('trips')>=1)S.trips.filter(t=>(t.end||t.start||'')>=td&&t.st!=='cancel').forEach(t=>up.push({d:t.start>td?t.start:td,tm:t.depTime||'',t:(TRK[t.kind]||TRK.outing)[0]+': '+t.title,k:'خرجة',c:'camp',p:t.dest,a:'tab',id:'trips'}));
   if(lvl('camp')>=1)S.camps.filter(c=>(c.end||c.start)>=td).forEach(c=>up.push({d:c.start>td?c.start:td,tm:'',t:'تربص: '+c.title,k:'تربص',c:'camp',p:c.place,a:'tab',id:'camp'}));
   if(lvl('soirees')>=1)S.soirees.filter(x=>['accepted','request'].includes(stOf(x))&&x.date>=td).forEach(x=>up.push({d:x.date,tm:x.time,t:x.title||'سهرة',k:STSO[stOf(x)],c:'local',p:x.venue,a:'tab',id:'soirees'}));
   up.sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.tm||'').localeCompare(String(b.tm||'')));
@@ -1325,6 +1336,103 @@ const campDirtyN=()=>Object.keys(CD).filter(id=>S.camps.some(c=>c.id===id)).leng
 const campUpd=(cid,patch)=>{CD[cid]={...(CD[cid]||{}),...patch};render();return Promise.resolve(true)};
 async function campSave(id){const pt=CD[id];if(!pt)return;try{merr('')}catch(e){}if(await wr(()=>db.doc('camps/'+id).update(pt))){delete CD[id];toast('حُفظ التربص');render()}}
 window.addEventListener('beforeunload',e=>{if(campDirtyN()){e.preventDefault();e.returnValue=''}});
+/* ===== الخرجات والسفريات التنزهية ===== */
+const TRK={outing:['خرجة','\u{1F333}'],trip:['سفرية تنزهية','\u{1F68C}'],hike:['رحلة جبلية','\u{26F0}\u{FE0F}'],picnic:['نزهة وغداء','\u{1F9FA}'],beach:['رحلة شاطئية','\u{1F3D6}\u{FE0F}'],visit:['زيارة ومعالم','\u{1F54C}']};
+const TRST={plan:['قيد التخطيط','warn'],open:['التسجيل مفتوح','good'],full:['اكتمل العدد','warn'],done:['انتهت',''],cancel:['ملغاة','bad']};
+const TRTR={bus:'حافلة',minibus:'حافلة صغيرة',car:'سيارات خاصة',train:'قطار',other:'أخرى'};
+const TRCL=['الوثائق والبطاقات الشخصية','ماء وعصائر','وجبات وأطعمة','أدوية وإسعافات أولية','لباس مناسب للطقس','مظلات / واقٍ شمسي','حقائب وأكياس نفايات','شواحن وبطاريات','لباس الفرقة وأدواتها','تصاريح الخروج أو الأولياء'];
+let tripSel='',tripV='prog',tripF='up';
+const tripGet=id=>S.trips.find(x=>x.id===id);
+const tripGo=t=>Object.entries(t.ppl||{}).filter(([k,v])=>v&&v.go).map(([k,v])=>({k,m:true,name:memName(k),paid:num(v.paid),note:v.note||''})).concat((t.gst||[]).map(g=>({k:g.id,m:false,name:g.name,paid:num(g.paid),note:g.note||'',phone:g.phone||''})));
+const tripCost=t=>(t.exp||[]).reduce((a,x)=>a+num(x.amt),0)+num(t.transCost)+num(t.lodgeCost);
+const tripIn=t=>tripGo(t).reduce((a,p)=>a+p.paid,0);
+const tripState=t=>{if(t.st==='cancel')return'cancel';if((t.end||t.start||'9999')<today())return'done';return t.st||'plan'};
+const tripDays=t=>{if(!t.start)return 1;const e=t.end||t.start;return Math.max(1,Math.round((new Date(e+'T12:00:00Z')-new Date(t.start+'T12:00:00Z'))/864e5)+1)};
+const tripDate=t=>t.start?(t.end&&t.end!==t.start?fdate(t.start)+' ← '+fdate(t.end):fdate(t.start)):'غير محدد';
+const tripSorted=()=>{const td=today(),k=t=>String(t.start||'9999');const up=S.trips.filter(t=>(t.end||t.start||'9999')>=td).sort((a,b)=>k(a).localeCompare(k(b))),dn=S.trips.filter(t=>(t.end||t.start||'9999')<td).sort((a,b)=>k(b).localeCompare(k(a)));return tripF==='up'?up:tripF==='done'?dn:[...up,...dn]};
+const tripCur=()=>{const l=tripSorted();return l.find(t=>t.id===tripSel)||l[0]||null};
+function tripInvite(t){const org=(cfg().name||'الجمعية'),k=(TRK[t.kind]||TRK.outing),n=tripGo(t).length;
+  return `السلام عليكم ورحمة الله \u{1F319}\n\n${k[1]} *${t.title}* — ${org}\n\n\u{1F4CD} الوجهة: ${t.dest||'—'}\n\u{1F4C5} التاريخ: ${tripDate(t)}\n${t.meetPlace?`\u{1F68F} نقطة الانطلاق: ${t.meetPlace}${t.depTime?' على الساعة '+t.depTime:''}\n`:''}${t.retTime?`\u{1F3E0} العودة المتوقعة: ${t.retTime}\n`:''}${num(t.price)?`\u{1F4B0} المساهمة: ${fmt(num(t.price))} د.ج للفرد\n`:''}${num(t.seats)?`\u{1F4BA} عدد الأماكن: ${t.seats}${n?' (المسجَّلون '+n+')':''}\n`:''}${t.deadline?`\u{23F3} آخر أجل للتسجيل: ${fdate(t.deadline)}\n`:''}${(t.chk||[]).length?`\n\u{1F392} المطلوب إحضاره:\n${t.chk.map(x=>'• '+x.t).join('\n')}\n`:''}${t.contact||t.lead?`\n\u{260E}\u{FE0F} للتسجيل والاستفسار: ${t.lead?memName(t.lead):''} ${t.contact||''}\n`:''}\nنسأل الله لنا ولكم رحلة طيبة وسلامة \u{1F932}`}
+function vTrips(){
+  const l=tripSorted(),t=tripCur(),td=today();
+  const upN=S.trips.filter(x=>(x.end||x.start||'9999')>=td&&x.st!=='cancel').length;
+  const head=`${readOnly()}<div class="bar-row"><p>تنظيم الخرجات والسفريات التنزهية: البرنامج الزمني، المشاركون وما دفعوه، الميزانية (المداخيل والمصاريف)، النقل والإقامة، قائمة التجهيزات، ودعوة جاهزة للواتساب.</p><div class="rowact">${addBtn('tripnew','+ خرجة / سفرية جديدة')}</div></div>
+  <div class="rowact" style="margin:14px 0 12px">${[['up','القادمة'],['done','السابقة'],['all','الكل']].map(([k,lb])=>`<button class="btn ${tripF===k?'':'ghost'} sm" data-act="tripf" data-id="${k}">${lb}</button>`).join('')}<span class="chip good">${upN} قادمة</span></div>`;
+  if(!t)return head+`<div class="empty"><b>لا خرجات ${tripF==='up'?'قادمة ':''}بعد</b>أنشئ أول خرجة أو سفرية، ثم أضف برنامجها ومشاركيها وميزانيتها.</div>`;
+  const chips=`<div class="rowact" style="margin:0 0 12px;overflow:auto;flex-wrap:nowrap">${l.map(x=>{const st=tripState(x),k=TRK[x.kind]||TRK.outing;return`<button class="btn ${x.id===t.id?'':'ghost'} sm" data-act="tripsel" data-id="${x.id}" style="white-space:nowrap">${k[1]} ${esc(x.title)}${st==='cancel'?' (ملغاة)':''}</button>`}).join('')}</div>`;
+  const go=tripGo(t),inn=tripIn(t),cost=tripCost(t),exp=go.length*num(t.price),k=TRK[t.kind]||TRK.outing,st=tripState(t),seatsLeft=num(t.seats)?num(t.seats)-go.length:null;
+  const card=(lb,v,sub,cl)=>`<div class="kpi"><div class="l">${lb}</div><div class="v ${cl||''}">${v}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  const top=`<section class="panel"><header><h3>${k[1]} ${esc(t.title)} <span class="chip ${TRST[st][1]}">${TRST[st][0]}</span> <span class="chip">${k[0]}</span></h3><div class="rowact">${perms.edit?`<button class="btn ghost sm" data-act="tripedit" data-id="${t.id}">تعديل</button>`:''}<button class="btn ghost sm" data-act="tripcopyinv" data-id="${t.id}">نسخ الدعوة</button><button class="btn sm" data-act="tripwa" data-id="${t.id}">\u{1F4F2} واتساب</button>${perms.edit?`<button class="btn ghost sm" data-act="tripdup" data-id="${t.id}">نسخ الرحلة</button><button class="btn danger sm" data-act="tripdel" data-id="${t.id}">حذف</button>`:''}</div></header>
+  <div class="soi-meta"><span><span class="k">الوجهة:</span> ${esc(t.dest||'—')}</span><span><span class="k">التاريخ:</span> ${tripDate(t)} (${tripDays(t)} ${tripDays(t)>2?'أيام':tripDays(t)===2?'يومان':'يوم'})</span>${t.meetPlace?`<span><span class="k">الانطلاق:</span> ${esc(t.meetPlace)}${t.depTime?' — '+esc(t.depTime):''}</span>`:''}${t.retTime?`<span><span class="k">العودة:</span> ${esc(t.retTime)}</span>`:''}${t.lead?`<span><span class="k">المسؤول:</span> ${esc(memName(t.lead))}</span>`:''}${t.contact?`<span dir="ltr" class="num">${esc(t.contact)}</span>`:''}${t.deadline?`<span><span class="k">آخر أجل للتسجيل:</span> ${fdate(t.deadline)}</span>`:''}</div>
+  <div class="stats" style="padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${card('المشاركون',go.length+(num(t.seats)?' / '+t.seats:''),seatsLeft!=null?(seatsLeft>0?'متبقٍّ '+seatsLeft+' مكان':seatsLeft===0?'اكتمل العدد':'تجاوز العدد بـ '+(-seatsLeft)):'','')}${card('المحصَّل',money(inn),exp?'من '+fmt(exp)+' د.ج متوقعة':'')}${card('المصاريف',money(cost),'')}${card('الرصيد',money(inn-cost),go.length?'تكلفة الفرد الفعلية: '+fmt(Math.round(cost/go.length))+' د.ج':'',inn-cost>=0?'ok':'bad')}</div>
+  <div class="ctabs" role="tablist">${[['prog','البرنامج','\u{1F5D3}\u{FE0F}',(t.items||[]).length],['ppl','المشاركون','\u{1F465}',go.length],['bud','الميزانية','\u{1F4B0}',(t.exp||[]).length],['logi','النقل والإقامة','\u{1F68C}',''],['chk','التجهيزات','\u{1F392}',(t.chk||[]).filter(x=>!x.done).length||''],['note','ملاحظات','\u{1F4DD}','']].map(([id,lb,ic,n])=>`<button class="ctab${tripV===id?' on':''}" role="tab" data-act="tripv" data-id="${id}" aria-selected="${tripV===id}"><span>${ic} ${lb}</span><b class="num">${n===''?'':n}</b><i aria-hidden="true">${tripV===id?'▴':'▾'}</i></button>`).join('')}</div></section>`;
+  return head+chips+top+tripBody(t,go)}
+function tripBody(t,go){const ed=perms.edit,rm=(a,i)=>ed?`<button class="btn ghost sm" data-act="${a}" data-id="${t.id}" data-i="${i}">تعديل</button>`:'',del=(a,i)=>ed?`<button class="btn danger sm" data-act="${a}" data-id="${t.id}" data-i="${i}">حذف</button>`:'';
+  const P=(h,btn,body)=>`<section class="panel" style="margin-top:12px"><header><h3>${h}</h3><div class="rowact">${btn||''}</div></header>${body}</section>`,E=m=>`<div class="empty" style="padding:18px"><b>${m}</b></div>`;
+  if(tripV==='prog'){const it=[...(t.items||[])].sort((a,b)=>num(a.d)-num(b.d)||String(a.time||'99').localeCompare(String(b.time||'99')));
+    let h='',last=-1;it.forEach(x=>{const d=num(x.d);if(d!==last){last=d;h+=`<div class="ms-sec" style="padding:10px 16px 4px">${tripDays(t)>1?'اليوم '+(d+1)+(t.start?' — '+fdate(new Date(new Date(t.start+'T12:00:00Z').getTime()+d*864e5).toISOString().slice(0,10)):''):'برنامج اليوم'}</div>`}
+      h+=`<div class="rowitem" style="display:flex;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)"><b class="num" style="min-width:56px">${esc(x.time||'—')}</b><div style="flex:1;min-width:0"><b>${esc(x.t)}</b>${x.place?` <small>\u{1F4CD} ${esc(x.place)}</small>`:''}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</div>${rm('tripitem',x.id)}${del('tripitemdel',x.id)}</div>`});
+    return P('البرنامج الزمني',ed?`<button class="btn sm" data-act="tripitem" data-id="${t.id}">+ فقرة</button><button class="btn ghost sm" data-act="tripitemtpl" data-id="${t.id}">قالب يوم نزهة</button>`:'',it.length?h:E('لا فقرات بعد. أضف التوقيت والنشاط والمكان.'))}
+  if(tripV==='ppl'){const q=go.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar')),pr=num(t.price);
+    const row=p=>{const rest=pr-p.paid,ch=!pr?'':rest<=0?'<span class="chip good">مسدَّد</span>':p.paid>0?`<span class="chip warn">متبقٍّ ${fmt(rest)}</span>`:'<span class="chip bad">لم يدفع</span>';
+      return`<tr><td><b>${esc(p.name)}</b>${p.m?'':' <small class="chip">ضيف</small>'}${p.note?`<div class="hint">${esc(p.note)}</div>`:''}</td><td class="num">${money(p.paid)}</td><td>${ch}</td><td>${ed?`<div class="rowact"><button class="btn ghost sm" data-act="trippay" data-id="${t.id}" data-i="${esc(p.k)}">دفعة</button><button class="btn danger sm" data-act="tripprm" data-id="${t.id}" data-i="${esc(p.k)}">إزالة</button></div>`:''}</td></tr>`};
+    return P('المشاركون ('+go.length+')',ed?`<button class="btn sm" data-act="tripmem" data-id="${t.id}">+ أعضاء</button><button class="btn ghost sm" data-act="tripgst" data-id="${t.id}">+ ضيف</button>`:'',q.length?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>المدفوع</th><th>الحالة</th><th></th></tr></thead><tbody>${q.map(row).join('')}</tbody></table></div>`:E('لم يُسجَّل أحد بعد.'))}
+  if(tripV==='bud'){const ex=t.exp||[],inn=tripIn(t),tc=num(t.transCost),lc=num(t.lodgeCost);
+    const body=`<div class="tablewrap"><table><thead><tr><th>البند</th><th>المبلغ</th><th></th></tr></thead><tbody>${tc?`<tr><td>النقل (${esc(TRTR[t.trans]||'')})</td><td class="num">${money(tc)}</td><td><small class="hint">من «النقل والإقامة»</small></td></tr>`:''}${lc?`<tr><td>الإقامة (${esc(t.lodge||'')})</td><td class="num">${money(lc)}</td><td><small class="hint">من «النقل والإقامة»</small></td></tr>`:''}${ex.map(x=>`<tr><td>${esc(x.t)}${x.note?`<div class="hint">${esc(x.note)}</div>`:''}</td><td class="num">${money(num(x.amt))}</td><td>${ed?`<div class="rowact">${rm('tripexp',x.id)}${del('tripexpdel',x.id)}</div>`:''}</td></tr>`).join('')}<tr><td><b>مجموع المصاريف</b></td><td class="num"><b>${money(tripCost(t))}</b></td><td></td></tr><tr><td><b>المحصَّل من المشاركين</b></td><td class="num"><b>${money(inn)}</b></td><td></td></tr><tr><td><b>الرصيد</b></td><td class="num"><b class="${inn-tripCost(t)>=0?'ok':'bad'}">${money(inn-tripCost(t))}</b></td><td></td></tr></tbody></table></div>
+    <div class="hint" style="padding:8px 16px 14px">${go.length?`سعر الفرد المقترح لتغطية المصاريف دون خسارة: <b>${fmt(Math.ceil(tripCost(t)/go.length/50)*50)} د.ج</b> (السعر الحالي ${fmt(num(t.price))} د.ج).`:'أضف المشاركين لحساب تكلفة الفرد.'}</div>`;
+    return P('الميزانية',ed?`<button class="btn sm" data-act="tripexp" data-id="${t.id}">+ مصروف</button>`:'',body)}
+  if(tripV==='logi'){const row=(k,v)=>v?`<div style="display:flex;gap:10px;padding:6px 16px"><span class="k" style="min-width:110px;color:var(--muted)">${k}</span><span>${v}</span></div>`:'';
+    return P('النقل والإقامة',ed?`<button class="btn sm" data-act="trippl" data-id="${t.id}">تعديل</button>`:'',(t.trans||t.lodge)?`<div class="ms-sec" style="padding:8px 16px 0">النقل</div>${row('الوسيلة',esc(TRTR[t.trans]||''))}${row('الناقل / السائق',esc(t.transCo||''))}${row('هاتفه',t.transPhone?`<span dir="ltr" class="num">${esc(t.transPhone)}</span>`:'')}${row('رقم الحافلة / اللوحة',esc(t.plate||''))}${row('التكلفة',num(t.transCost)?money(num(t.transCost)):'')}<div class="ms-sec" style="padding:12px 16px 0">الإقامة والوجبات</div>${row('المكان',esc(t.lodge||''))}${row('العنوان',esc(t.lodgeAddr||''))}${row('هاتف',t.lodgePhone?`<span dir="ltr" class="num">${esc(t.lodgePhone)}</span>`:'')}${row('التكلفة',num(t.lodgeCost)?money(num(t.lodgeCost)):'')}<div style="height:10px"></div>`:E('لم تُدخَل بيانات النقل والإقامة بعد.'))}
+  if(tripV==='chk'){const c=t.chk||[];
+    return P('قائمة التجهيزات ('+c.filter(x=>x.done).length+'/'+c.length+')',ed?`<button class="btn sm" data-act="tripchk" data-id="${t.id}">+ بند</button><button class="btn ghost sm" data-act="tripchktpl" data-id="${t.id}">قائمة مقترحة</button>`:'',c.length?c.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)"><input type="checkbox" data-act="tripchkdone" data-id="${t.id}" data-i="${x.id}" ${x.done?'checked':''} ${ed?'':'disabled'} aria-label="${esc(x.t)}"><span style="flex:1;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.t)}${x.mid?` <small class="chip">${esc(memName(x.mid))}</small>`:''}</span>${rm('tripchk',x.id)}${del('tripchkdel',x.id)}</div>`).join(''):E('لا بنود بعد.'))}
+  return P('ملاحظات وشروط المشاركة',ed?`<button class="btn sm" data-act="tripnotesave" data-id="${t.id}">حفظ</button>`:'',`<div style="padding:12px 16px"><textarea id="tr_note" rows="7" style="width:100%" ${ed?'':'readonly'} placeholder="شروط المشاركة، تعليمات السلامة، أرقام الطوارئ، مواعيد الصلاة…">${esc(t.note||'')}</textarea></div>`)}
+function tripModal(id){const t=id?tripGet(id):null,o=t||{title:'',kind:'outing',st:'plan',dest:'',start:today(),end:'',meetPlace:'',depTime:'07:00',retTime:'',lead:'',contact:'',seats:'',price:'',deadline:''};
+  openModal({title:id?'تعديل الخرجة':'خرجة / سفرية جديدة',html:`<div class="grid2">${fld('العنوان','t_title','text',o.title,'placeholder="مثال: رحلة إلى الشلالات"')}${sel('النوع','t_kind',Object.entries(TRK).map(([k,v])=>[k,v[0]]),o.kind)}${fld('الوجهة','t_dest','text',o.dest,'placeholder="المدينة أو المعلم"')}${sel('الحالة','t_st',[['plan','قيد التخطيط'],['open','التسجيل مفتوح'],['full','اكتمل العدد'],['cancel','ملغاة']],o.st==='done'?'plan':o.st)}${fld('تاريخ الانطلاق','t_start','date',o.start)}${fld('تاريخ العودة (اتركه فارغًا ليوم واحد)','t_end','date',o.end||'')}${fld('نقطة الانطلاق','t_meet','text',o.meetPlace||'','placeholder="أمام مقر الجمعية"')}${fld('ساعة الانطلاق','t_dep','time',o.depTime||'')}${fld('العودة المتوقعة','t_ret','time',o.retTime||'')}${sel('المسؤول عن الرحلة','t_lead',[['','—'],...coreMembers().map(m=>[m.id,m.name])],o.lead||'')}${fld('هاتف التواصل','t_contact','tel',o.contact||'','dir="ltr"')}${fld('عدد الأماكن (اختياري)','t_seats','number',o.seats||'','min="0"')}${fld('مساهمة الفرد (د.ج)','t_price','number',o.price||'','min="0" step="50"')}${fld('آخر أجل للتسجيل','t_dead','date',o.deadline||'')}</div>`,
+  save:async()=>{const title=v('t_title');if(!title)return merr('اكتب عنوان الخرجة.');if(!v('t_start'))return merr('اختر تاريخ الانطلاق.');if(v('t_end')&&v('t_end')<v('t_start'))return merr('تاريخ العودة قبل الانطلاق.');
+    const d={...(t||{items:[],exp:[],chk:[],ppl:{},gst:[],createdAt:Date.now()}),title,kind:v('t_kind'),st:v('t_st'),dest:v('t_dest'),start:v('t_start'),end:v('t_end'),meetPlace:v('t_meet'),depTime:v('t_dep'),retTime:v('t_ret'),lead:v('t_lead'),contact:v('t_contact'),seats:v('t_seats'),price:v('t_price'),deadline:v('t_dead')};delete d.id;
+    const nid=id||db.collection('trips').doc().id;merr('جارٍ الحفظ…');if(await wr(()=>db.doc('trips/'+nid).set(d))){tripSel=nid;closeModal()}}})}
+function tripSimple(t,title,fields,cur,apply){openModal({title,html:`<div class="grid2">${fields(cur||{})}</div>`,save:async()=>{const r=apply(cur);if(typeof r==='string')return merr(r);merr('جارٍ الحفظ…');if(await wr(()=>db.doc('trips/'+t.id).update(r)))closeModal()}})}
+async function tripAct(a,id,b){const t=tripGet(id)||tripGet(tripSel),i=b.dataset.i,ed=perms.edit;
+  const arm=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return false}return true};
+  const upd=p=>wr(()=>db.doc('trips/'+t.id).update(p)).then(ok=>{if(ok)toast('تم');return ok});
+  if(a==='tripf'){tripF=id;return render()}
+  if(a==='tripsel'){tripSel=id;return render()}
+  if(a==='tripv'){tripV=id;return render()}
+  if(a==='tripnew')return tripModal('');
+  if(!t)return;
+  if(a==='tripedit')return tripModal(t.id);
+  if(a==='tripcopyinv'){try{await navigator.clipboard.writeText(tripInvite(t));toast('نُسخت الدعوة ✓')}catch(e){openModal({title:'نص الدعوة',label:'تم',html:`<textarea rows="14" style="width:100%" readonly>${esc(tripInvite(t))}</textarea>`,save:async()=>closeModal()})}return}
+  if(a==='tripwa'){waGo('https://wa.me/?text='+encodeURIComponent(tripInvite(t)));return}
+  if(!ed)return;
+  if(a==='tripdup'){const d={...t,title:t.title+' (نسخة)',st:'plan',ppl:{},gst:[],start:'',end:'',createdAt:Date.now(),exp:(t.exp||[]).map(x=>({...x})),chk:(t.chk||[]).map(x=>({...x,done:false}))};delete d.id;const nid=db.collection('trips').doc().id;if(await wr(()=>db.doc('trips/'+nid).set(d))){tripSel=nid;toast('نُسخت الرحلة — حدّد التاريخ الجديد');tripModal(nid)}return}
+  if(a==='tripdel'){if(!arm())return;if(await wr(()=>db.doc('trips/'+t.id).delete())){tripSel='';toast('حُذفت')}return}
+  if(a==='tripnotesave'){const e=$('#tr_note');return void upd({note:e?e.value.trim():''})}
+  /* البرنامج */
+  if(a==='tripitem'||a==='tripitemdel'){const it=t.items||[];
+    if(a==='tripitemdel'){if(!arm())return;return void upd({items:it.filter(x=>x.id!==i)})}
+    const x=it.find(y=>y.id===i);return tripSimple(t,x?'تعديل فقرة':'فقرة جديدة',o=>`${tripDays(t)>1?sel('اليوم','i_d',Array.from({length:tripDays(t)},(_,k)=>[String(k),'اليوم '+(k+1)]),String(num(o.d))):''}${fld('الوقت','i_time','time',o.time||'')}${fld('النشاط','i_t','text',o.t||'','placeholder="الانطلاق، غداء، زيارة…"')}${fld('المكان','i_place','text',o.place||'')}${fld('ملاحظة','i_note','text',o.note||'')}`,x||{},()=>{if(!v('i_t'))return'اكتب النشاط.';const n={id:x?x.id:'i'+Date.now().toString(36),d:num(v('i_d')),time:v('i_time'),t:v('i_t'),place:v('i_place'),note:v('i_note')};return{items:x?it.map(y=>y.id===x.id?n:y):[...it,n]}})}
+  if(a==='tripitemtpl'){const T=[['07:00','الانطلاق من نقطة التجمع'],['09:30','الوصول واستراحة قصيرة'],['10:30','نشاط / زيارة'],['13:00','غداء وصلاة الظهر'],['15:30','نشاط حر وأناشيد'],['17:30','صلاة العصر والعودة']];return void upd({items:[...(t.items||[]),...T.map(([time,tt],k)=>({id:'i'+Date.now().toString(36)+k,d:0,time,t:tt,place:'',note:''}))]})}
+  /* المشاركون */
+  if(a==='tripmem'){const have=t.ppl||{},L=coreMembers().sort((x,y)=>x.name.localeCompare(y.name,'ar'));
+    return openModal({title:'إضافة مشاركين من الأعضاء',html:`<div class="rowact"><button class="btn ghost sm" type="button" data-gr="all">تحديد الكل</button><button class="btn ghost sm" type="button" data-gr="none">إلغاء</button></div><div style="max-height:50vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 12px;margin-top:8px">${L.map(m=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="g_m" value="${esc(m.id)}" ${have[m.id]&&have[m.id].go?'checked':''}> ${esc(m.name)}</label>`).join('')}</div>`,
+      save:async()=>{const sel=new Set([...document.querySelectorAll('.g_m:checked')].map(x=>x.value)),pp={...have};L.forEach(m=>{if(sel.has(m.id))pp[m.id]={...(pp[m.id]||{paid:0}),go:true};else if(pp[m.id]&&!num(pp[m.id].paid))delete pp[m.id];else if(pp[m.id])pp[m.id]={...pp[m.id],go:false}});merr('جارٍ الحفظ…');if(await wr(()=>db.doc('trips/'+t.id).update({ppl:pp})))closeModal()}})}
+  if(a==='tripgst')return tripSimple(t,'إضافة ضيف',o=>`${fld('الاسم','g_name','text','')}${fld('الهاتف','g_phone','tel','','dir="ltr"')}${fld('المدفوع (د.ج)','g_paid','number','','min="0"')}`,{},()=>{if(!v('g_name'))return'اكتب الاسم.';return{gst:[...(t.gst||[]),{id:'g'+Date.now().toString(36),name:v('g_name'),phone:v('g_phone'),paid:num(v('g_paid'))}]}});
+  if(a==='trippay'){const m=!!(t.ppl||{})[i],cur=m?(t.ppl[i]||{}):(t.gst||[]).find(g=>g.id===i)||{};
+    return tripSimple(t,'دفعة — '+(m?memName(i):cur.name),o=>`${fld('إجمالي المدفوع (د.ج)','p_paid','number',num(o.paid),'min="0" step="50"')}${fld('ملاحظة','p_note','text',o.note||'')}`,cur,()=>m?{ppl:{...t.ppl,[i]:{...cur,go:true,paid:num(v('p_paid')),note:v('p_note')}}}:{gst:(t.gst||[]).map(g=>g.id===i?{...g,paid:num(v('p_paid')),note:v('p_note')}:g)})}
+  if(a==='tripprm'){if(!arm())return;if((t.ppl||{})[i]){const pp={...t.ppl};delete pp[i];return void upd({ppl:pp})}return void upd({gst:(t.gst||[]).filter(g=>g.id!==i)})}
+  /* الميزانية */
+  if(a==='tripexp'||a==='tripexpdel'){const ex=t.exp||[];
+    if(a==='tripexpdel'){if(!arm())return;return void upd({exp:ex.filter(x=>x.id!==i)})}
+    const x=ex.find(y=>y.id===i);return tripSimple(t,x?'تعديل مصروف':'مصروف جديد',o=>`${fld('البند','e_t','text',o.t||'','list="trexp" placeholder="وقود، رسوم دخول، وجبات…"')}<datalist id="trexp"><option value="وقود"><option value="رسوم دخول"><option value="وجبات"><option value="مشروبات"><option value="تأمين"><option value="رسوم طريق"><option value="مرشد"></datalist>${fld('المبلغ (د.ج)','e_amt','number',o.amt||'','min="0"')}${fld('ملاحظة','e_note','text',o.note||'')}`,x||{},()=>{if(!v('e_t'))return'اكتب البند.';const n={id:x?x.id:'x'+Date.now().toString(36),t:v('e_t'),amt:num(v('e_amt')),note:v('e_note')};return{exp:x?ex.map(y=>y.id===x.id?n:y):[...ex,n]}})}
+  /* النقل والإقامة */
+  if(a==='trippl')return tripSimple(t,'النقل والإقامة',o=>`${sel('وسيلة النقل','l_tr',[['','—'],...Object.entries(TRTR)],o.trans||'')}${fld('الناقل / السائق','l_co','text',o.transCo||'')}${fld('هاتفه','l_tph','tel',o.transPhone||'','dir="ltr"')}${fld('رقم الحافلة / اللوحة','l_pl','text',o.plate||'')}${fld('تكلفة النقل (د.ج)','l_tc','number',o.transCost||'','min="0"')}${fld('مكان الإقامة / الإطعام','l_lo','text',o.lodge||'')}${fld('العنوان','l_la','text',o.lodgeAddr||'')}${fld('هاتف المكان','l_lp','tel',o.lodgePhone||'','dir="ltr"')}${fld('تكلفة الإقامة (د.ج)','l_lc','number',o.lodgeCost||'','min="0"')}`,t,()=>({trans:v('l_tr'),transCo:v('l_co'),transPhone:v('l_tph'),plate:v('l_pl'),transCost:v('l_tc'),lodge:v('l_lo'),lodgeAddr:v('l_la'),lodgePhone:v('l_lp'),lodgeCost:v('l_lc')}));
+  /* التجهيزات */
+  if(a==='tripchkdone')return void upd({chk:(t.chk||[]).map(x=>x.id===i?{...x,done:b.checked}:x)});
+  if(a==='tripchktpl'){const have=new Set((t.chk||[]).map(x=>x.t));return void upd({chk:[...(t.chk||[]),...TRCL.filter(x=>!have.has(x)).map((x,k)=>({id:'c'+Date.now().toString(36)+k,t:x,mid:'',done:false}))]})}
+  if(a==='tripchk'||a==='tripchkdel'){const c=t.chk||[];
+    if(a==='tripchkdel'){if(!arm())return;return void upd({chk:c.filter(x=>x.id!==i)})}
+    const x=c.find(y=>y.id===i);return tripSimple(t,x?'تعديل بند':'بند جديد',o=>`${fld('البند','c_t','text',o.t||'')}${sel('المسؤول','c_m',[['','—'],...coreMembers().map(m=>[m.id,m.name])],o.mid||'')}`,x||{},()=>{if(!v('c_t'))return'اكتب البند.';const n={id:x?x.id:'c'+Date.now().toString(36),t:v('c_t'),mid:v('c_m'),done:x?!!x.done:false};return{chk:x?c.map(y=>y.id===x.id?n:y):[...c,n]}})}
+}
 function vCamp(){
   const l=campsSorted(),c=campCur();
   const head=`${readOnly()}<div class="bar-row"><p>برمجة التربصات التدريبية: البرنامج العام (الدخول والمغادرة والوجبات والصلوات والتدريب)، والأناشيد المقترحة، والمهام مع مسؤوليها من الأعضاء. يُحفظ كل تربص بتاريخه ليبقى مرجعًا للتربصات القادمة، ويمكنك نسخ تربص سابق وتعديله.</p><div class="rowact">${addBtn('campnew','تربص جديد')}${perms.edit&&l.length?'<button class="btn ghost" data-act="campclone">نسخ من تربص سابق</button>':''}${archBtn()}${ioBtns()}</div></div>`;
@@ -2146,6 +2254,7 @@ document.addEventListener('click',async ev=>{
     ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));return}
   if(a==='repf'){repF=id;return render()}
   if(a.startsWith('camp'))return campAct(a,id,b);
+  if(a.startsWith('trip'))return tripAct(a,id,b);
   if(a==='gear')return gearModal(id);
   if(a==='gearf'){gearF=id;return render()}
   if(a==='hpdf'){const r=S.hreq.find(x=>x.id===id);if(r){toast('جارٍ تجهيز PDF…');try{await formsPdf([r],'طلب '+hreqTitle(r)+(r.hon?' - '+r.hon:''))}catch(e){toast(e.message||'تعذّر التصدير')}}return}
@@ -2662,6 +2771,7 @@ function gsFind(q){const n=NZ(q).trim();if(!n)return[];const out=[],add=(g,tb,id
   S.members.forEach(m=>add('الأعضاء','members',m.id,m.name,m.phone,[m.name,m.phone,m.nick].join(' ')));
   S.soirees.forEach(x=>add('السهرات','soirees',x.id,x.title||'سهرة',[x.place,x.date&&fdate(x.date)].filter(Boolean).join(' · '),gsHay(x,['id'])));
   S.camps.forEach(x=>add('التربصات','camp',x.id,x.title,x.start&&fdate(x.start),gsHay(x,['id','lead'])));
+  S.trips.forEach(x=>add('الخرجات والسفريات','trips',x.id,x.title,x.start&&fdate(x.start),gsHay(x,['id','lead'])));
   S.repertoire.forEach(x=>add('المحفوظات','repertoire',x.id,x.title||x.name,x.poet||x.author||'',gsHay(x,['id'])));
   S.meetings.forEach(x=>add('الجلسات','meetings',x.id,x.title||'جلسة',x.date&&fdate(x.date),gsHay(x,['id'])));
   S.gear.forEach(x=>add('العتاد','gear',x.id,x.name||x.title,x.place||'',gsHay(x,['id'])));
@@ -2674,7 +2784,7 @@ function gsRender(){const q=$('#gq').value,box=$('#gres');if(!q.trim()){box.clas
   if(!gsList.length)h='<div class="none">لا نتائج لـ «'+esc(q)+'»</div>';
   else gsList.forEach((r,i)=>{if(r.g!==last){last=r.g;h+=`<div class="grp">${r.g}</div>`}h+=`<div class="it${i===0?' sel':''}" role="option" data-i="${i}"><span>${GSI[r.tb]||'➜'}</span><b>${esc(r.t)}</b><small>${esc(r.sub)}</small></div>`});
   box.innerHTML=h;box.classList.add('open')}
-function gsGo(i){const r=gsList[i];if(!r)return;if(r.tb==='camp'&&r.id)campSel=r.id;tab=r.tb;history.replaceState(null,'','#'+tab);$('#gq').value='';$('#gres').classList.remove('open');$('#gq').blur();render();scrollTo(0,0)}
+function gsGo(i){const r=gsList[i];if(!r)return;if(r.tb==='camp'&&r.id)campSel=r.id;if(r.tb==='trips'&&r.id)tripSel=r.id;tab=r.tb;history.replaceState(null,'','#'+tab);$('#gq').value='';$('#gres').classList.remove('open');$('#gq').blur();render();scrollTo(0,0)}
 {const gq=$('#gq'),gr=$('#gres');
  gq.addEventListener('input',gsRender);gq.addEventListener('focus',()=>{if(gq.value.trim())gsRender()});
  gq.addEventListener('keydown',e=>{const its=[...gr.querySelectorAll('.it')];
