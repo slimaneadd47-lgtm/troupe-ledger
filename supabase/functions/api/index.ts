@@ -14,10 +14,10 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips'];
-const SECOF: any = {camps:'camp',trips:'trips',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
+const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx'];
+const SECOF: any = {camps:'camp',trips:'trips',mctx:'mc',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
 const SOSUB = ['so_requests','so_planning','so_appointments','so_execution'];
-const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','trips','analytics','members','meetings','repertoire','gear','forms','archive']);
+const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','trips','mc','analytics','members','meetings','repertoire','gear','forms','archive']);
 const TOKEN_TTL = 2592000; // 30 يومًا (تبقى الجلسة حتى الخروج أو انتهاء المدة)
 const TZ = 'Africa/Algiers';
 const TRAIN_KINDS = ['rehearsal', 'camp'];
@@ -27,6 +27,7 @@ function permLvl(p: any, s: string): number {
   if (s === 'soirees') { let m = 0; SOSUB.forEach((k) => { m = Math.max(m, permLvl(p, k)); }); return m; }
   if (SOSUB.indexOf(s) >= 0 && p[s] === undefined) return Number(p.soirees || 0);
   if ((s === 'camp' || s === 'trips') && p[s] === undefined) return Number(p.attendance || 0);
+  if (s === 'mc' && p.mc === undefined) return permLvl(p, 'soirees');
   return Number(p[s] || 0);
 }
 

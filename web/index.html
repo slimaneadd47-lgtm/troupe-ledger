@@ -673,6 +673,7 @@ img.cm-av{object-fit:cover}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)}
 nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 .chip.good{background:var(--good-soft)}
+#modal .pf-f input,#modal .pf-f select{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;width:100%}#modal .pf-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -714,13 +715,13 @@ const KINDS={rehearsal:'تدريب',camp:'تربص',local:'حفلة محلية',
 const STAT={present:'حاضر',late:'متأخر',excused:'غياب بعذر',absent:'غائب'};
 const CATS0={camp:'تربص',trip:'رحلة',gear:'عتاد',other:'أخرى'},CATS={...CATS0};
 function syncCats(){const c=cfg().expCats,src=c&&typeof c==='object'&&Object.keys(c).length?c:CATS0;for(const k of Object.keys(CATS))if(!(k in src))delete CATS[k];for(const k in src)CATS[k]=src[k]}
-const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['trips','الخرجات والسفريات'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['settings','الإعدادات']];
-const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',trips:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',settings:'g4'};
+const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['trips','الخرجات والسفريات'],['mc','المنشطون'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['settings','الإعدادات']];
+const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',trips:'g2',mc:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',settings:'g4'};
 const TGN={g1:'عام',g2:'النشاط الفني',g3:'المالية',g4:'الإدارة والتواصل'};
 let TGC={};try{TGC=JSON.parse(localStorage.getItem('tgc')||'{}')}catch(e){}
 let TSEEN={};try{TSEEN=JSON.parse(localStorage.getItem('tseen')||'{}')}catch(e){}
-const NEWTABS={camp:1,trips:1};
-const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',trips:'الخرجات والسفريات التنزهية',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',settings:'الإعدادات'};
+const NEWTABS={camp:1,trips:1,mc:1};
+const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',trips:'الخرجات والسفريات التنزهية',mc:'المنشطون — الكلمات والأدبيات',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',settings:'الإعدادات'};
 const ICONS={
  community:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -731,6 +732,7 @@ const ICONS={
  attendance:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
  members:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.8 4.5 5"/>',
  repertoire:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ mc:'<path d="M3 10v4h4l8 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/><path d="M6 14l1 5h2l-1-5"/>',
  trips:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18M7 17v3M17 17v3"/><circle cx="7.5" cy="14" r=".7"/><circle cx="16.5" cy="14" r=".7"/>',
  camp:'<path d="M2 20 12 4l10 16z"/><path d="M12 4v16M8.5 20 12 13l3.5 7"/>',
  gear:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 13h18"/>',
@@ -740,13 +742,13 @@ const ICONS={
  analytics:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',
  archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
-const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',trips:'#0a8a8f',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',settings:'#0f8b8d'};
+const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',trips:'#0a8a8f',mc:'#b7791f',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',settings:'#0f8b8d'};
 const SOSUB=['so_requests','so_planning','so_appointments','so_execution'];
-const SECS=[...SOSUB,'expenses','grant','bank','attendance','camp','trips','analytics','members','repertoire','gear','meetings','forms','archive'];
+const SECS=[...SOSUB,'expenses','grant','bank','attendance','camp','trips','mc','analytics','members','repertoire','gear','meetings','forms','archive'];
 const so=n=>Object.fromEntries(SOSUB.map(k=>[k,n]));
 const SECNAME={so_requests:'السهرات — الطلبات',so_planning:'السهرات — التخطيط',so_appointments:'السهرات — المواعيد',so_execution:'السهرات — التنفيذ'};
 const secName=k=>SECNAME[k]||TABFULL[k]||k;
-const permLvl=(p,sec)=>{p=p||{};if(sec==='soirees')return Math.max(...SOSUB.map(k=>permLvl(p,k)));if(SOSUB.includes(sec)&&p[sec]===undefined)return num(p.soirees);if((sec==='camp'||sec==='trips')&&p[sec]===undefined)return num(p.attendance);return num(p[sec])};
+const permLvl=(p,sec)=>{p=p||{};if(sec==='soirees')return Math.max(...SOSUB.map(k=>permLvl(p,k)));if(SOSUB.includes(sec)&&p[sec]===undefined)return num(p.soirees);if((sec==='camp'||sec==='trips')&&p[sec]===undefined)return num(p.attendance);if(sec==='mc'&&p.mc===undefined)return permLvl(p,'soirees');return num(p[sec])};
 const mkp=o=>Object.fromEntries(SECS.map(k=>[k,o[k]||0]));
 const PRESETS={
  admin:{perms:mkp(Object.fromEntries(SECS.map(k=>[k,2]))),flags:{exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
@@ -762,9 +764,9 @@ const LV={0:'لا يظهر',1:'عرض فقط',2:'عرض وتعديل'};
 const FLAGS={exp:'التصدير',imp:'الاستيراد',del:'الحذف',arc:'الحفظ في الأرشيف',cats:'تحرير فئات المصاريف',gcat:'تحرير فئات العتاد وقطعها',wa:'الإرسال عبر واتساب',sort:'ترتيب الأعضاء',tabs:'ترتيب التبويبات',brand:'تغيير اسم المنصة وعنوانها',codes:'توليد رموز دخول الأعضاء (فضاء الأعضاء)',groups:'إنشاء مجموعات المحادثة وتغيير عناوينها'};
 const CATM={primary:'أساسي',secondary:'ثانوي',external:'خارجي'};
 const ROLE_DESC={admin:'كل شيء: المستخدمون والصلاحيات والإعدادات والشعار',treasurer:'السهرات والمصاريف والمنحة، ويطّلع على الباقي',bank:'الرصيد البنكي، ويطّلع على الباقي',attendance:'الحصص والحضور والتأخر',member:'الاطلاع فقط',custom:'يحدّد المدير صلاحياتها قسمًا قسمًا'};
-const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips'];
+const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx'];
 const DATA_COLS=COLS.filter(c=>c!=='users');
-const S={members:[],events:[],att:[],soirees:[],expenses:[],bank:[],grantpay:[],users:[],archive:[],pools:[],meetings:[],repertoire:[],gear:[],tasks:[],watpl:[],hosts:[],hreq:[],camps:[],trips:[],settings:{},mgrs:[]};
+const S={members:[],events:[],att:[],soirees:[],expenses:[],bank:[],grantpay:[],users:[],archive:[],pools:[],meetings:[],repertoire:[],gear:[],tasks:[],watpl:[],hosts:[],hreq:[],camps:[],trips:[],mctx:[],settings:{},mgrs:[]};
 const DEF={name:'',fundPct:10,weights:{rehearsal:1,camp:2,local:2,travel:3},factors:{present:1,late:.5,excused:.75,absent:0},threshold:50,pools:{}};
 let db=null,dls=null,BOOT=null,verCur=0,pollT=0,perms={edit:false,bank:false,admin:false,del:false,known:false},adminLvl=false,archFilter='all',logoDraft,fails=0,lockUntil=0,auth=null,landSig='',IMP=null;
 let tab=(location.hash||'').slice(1),year=new Date().getFullYear(),selEv=null,CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''},landReg=false,attSub='train',mtSub='office',homeSeen=0,expFilter='all',ready=0,loadErr=false;
@@ -977,7 +979,7 @@ function render(){
   launchRender(ords,cnt);
   document.body.classList.toggle('win',!!WIN);document.body.classList.toggle('wmax',!!WMAX);
   const V=$('#view'),vst=winPrev&&WIN?V.scrollTop:0;
-  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,trips:vTrips,forms:vForms}[tab])()+'</div>';
+  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,trips:vTrips,mc:vMC,forms:vForms}[tab])()+'</div>';
     V.scrollTop=vst;if(!winPrev){const x=V.querySelector('.wx');if(x)x.focus({preventScroll:true})}}
   else V.innerHTML='';
   winPrev=!!WIN;
@@ -1036,11 +1038,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#emopick
 function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>{V.style.transform='translateZ(0)';requestAnimationFrame(()=>{V.style.transform=''})})}
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
-const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
-const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',trips:'\u{1F68C}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
+const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',mc:'1f399-fe0f',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
+const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',trips:'\u{1F68C}',mc:'\u{1F399}\u{FE0F}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
-  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
+  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',mc:'كلمات التنشيط والأدبيات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
   const tile=([id,l])=>`<button type="button" class="tile" style="--tc:${TC[id]}" data-act="tab" data-id="${id}" aria-label="${esc(TABFULL[id]||l)}"><span class="tic" aria-hidden="true"><i>${emoImg(id)}</i></span><b>${esc(l)}</b><small>${esc(TD[id]||'')}</small>${cnt[id]?`<span class="tn num">${cnt[id]}</span>`:''}${NEWTABS[id]&&!TSEEN[id]?'<span class="tw">جديد</span>':''}</button>`;
   const seg=`<div class="lseg" role="tablist" aria-label="طريقة العرض"><button type="button" role="tab" data-act="lmode" data-id="smart" aria-selected="${LMODE==='smart'}">✨ العرض الذكي</button><button type="button" role="tab" data-act="lmode" data-id="all" aria-selected="${LMODE==='all'}">▦ عرض جميع الأقسام</button></div>`;
   let body='';
@@ -1433,6 +1435,93 @@ async function tripAct(a,id,b){const t=tripGet(id)||tripGet(tripSel),i=b.dataset
     if(a==='tripchkdel'){if(!arm())return;return void upd({chk:c.filter(x=>x.id!==i)})}
     const x=c.find(y=>y.id===i);return tripSimple(t,x?'تعديل بند':'بند جديد',o=>`${fld('البند','c_t','text',o.t||'')}${sel('المسؤول','c_m',[['','—'],...coreMembers().map(m=>[m.id,m.name])],o.mid||'')}`,x||{},()=>{if(!v('c_t'))return'اكتب البند.';const n={id:x?x.id:'c'+Date.now().toString(36),t:v('c_t'),mid:v('c_m'),done:x?!!x.done:false};return{chk:x?c.map(y=>y.id===x.id?n:y):[...c,n]}})}
 }
+/* ===== تبويب المنشطين ===== */
+const MCCAT={open:['الافتتاح والترحيب','\u{1F3A4}'],wed:['حفلات الزفاف','\u{1F492}'],kids:['الختان والعقيقة والمواليد','\u{1F476}'],succ:['النجاح والتخرج والتكريم','\u{1F393}'],relg:['المناسبات الدينية','\u{1F319}'],eng:['الخطوبة والملاك','\u{1F48D}'],assoc:['حفلات الجمعيات والمهرجانات','\u{1F3AD}'],close:['الختام والشكر','\u{1F932}']};
+const MCSN={dua:['أدعية وافتتاحيات','\u{1F932}'],wis:['حكم وأمثال','\u{1F4A1}'],wel:['عبارات ترحيب','\u{1F44B}'],link:['عبارات ربط وانتقال','\u{1F501}'],tnx:['تهنئة وشكر','\u{1F389}'],poem:['أبيات للتنشيط','\u{1F4DC}']};
+const MCPH={'صاحب_الحفل':'hn','المناسبة':'title','التاريخ':'date','الساعة':'time','المكان':'venue','العنوان':'ha','الفرقة':'org','المنشط':'mc'};
+const MCLIB=[
+{id:'L1',c:'open',t:'افتتاح عام للسهرة',b:`بسم الله الرحمن الرحيم، والصلاة والسلام على أشرف المرسلين.\nسلامٌ من الله عليكم ورحمة وبركات، وأهلًا ومرحبًا بكم في سهرة {المناسبة} التي يُحييها لكم {الفرقة}، في ضيافة الأخ الكريم {صاحب_الحفل}.\nنجتمع الليلة على المحبة والذكر الحسن، فاجعلوا من وقتكم نورًا ومن حضوركم بهجة.\nفأعيرونا قلوبكم قبل أسماعكم، ونحن بعون الله ننطلق.`},
+{id:'L2',c:'open',t:'ترحيب بالحضور والضيوف',b:`أيها الحضور الكرام، يا أهل الفضل والوجاهة،\nيسعدنا ويشرّفنا أن نرحّب بكم أجمل ترحيب في بيت الأخ {صاحب_الحفل}، وقد أبى إلا أن يجمعنا في هذا المقام الطيّب.\nمرحبًا بكم جميعًا، كبيرًا وصغيرًا، ضيفًا ومضيفًا.\nحيّاكم الله وبيّاكم، وجعل مجلسنا هذا مجلس خير وبركة.`},
+{id:'L3',c:'open',t:'تعريف بالفرقة ومقدّمة المنشط',b:`يطيب لي أنا {المنشط} أن أقف بين أيديكم الليلة نيابةً عن {الفرقة}، وهي ثُلّة من أبناء هذه المدينة جمعهم حبّ الإنشاد والتراث، يؤدّون رسالتهم بصدق ويحملون الكلمة الطيبة والنغمة الأصيلة إلى كل بيت.\nنسأل الله أن يجعل ما نقدّمه خالصًا لوجهه، وأن يكتب لنا ولكم القبول.`},
+{id:'L4',c:'open',t:'تقديم أعضاء الفرقة',b:`وها هم فرسان الليلة يعتلون المنصّة لتبدأ الفقرات…\nنقدّم لكم أعضاء {الفرقة}، رجالًا عرفتهم الميادين وحفظتهم الأعراس والمناسبات.\nصفّقوا لهم تشجيعًا، فالتصفيق وقود الأصوات!`},
+{id:'L5',c:'wed',t:'ترحيب في حفل زفاف',b:`الحمد لله الذي جمع بين القلبين على مودّة ورحمة، والصلاة والسلام على نبيّه الكريم.\nنجتمع اليوم {التاريخ} في {المكان} لنشهد فرحة العمر، فرحة العريس {العريس} والعروس {العروس}.\nبارك الله لهما وبارك عليهما وجمع بينهما في خير.\nمبارك للأهل والأحباب، والبشائر تتوالى بإذن الله.`},
+{id:'L6',c:'wed',t:'زفّة العريس',b:`ها هو فارس الليلة يُقبل بين أهله وأحبّته…\nأفسحوا الطريق للعريس {العريس}، والزغاريد تعلو والقلوب تفرح!\nيا ليلة صفا ويا ساعة هنا، قدّموا له الورد والدعاء.\nبارك الله لك وبارك عليك وجمع بينكما في خير.`},
+{id:'L7',c:'wed',t:'استقبال العروس',b:`وهنا يُضيء المكان وتتوهّج الأنوار، فقد حلّت العروس {العروس} كالبدر في ليلة تمامه.\nاستقبلوها بالزغاريد والدعوات الطيبة، واجعلوا الطريق وردًا وياسمينًا.\nبالرفاء والبنين، وبالتوفيق والسعادة الدائمة.`},
+{id:'L8',c:'wed',t:'دعاء للعروسين',b:`اللهم ألّف بين قلبيهما، وبارك في عمرهما، وارزقهما ذرية صالحة وبيتًا عامرًا بالإيمان والمودّة.\nاللهم اجعل بيت {العريس} و{العروس} سكنًا وأمانًا، وأدِم بينهما الرحمة والتفاهم.\nوآمِنوا معي أيها الحضور: آمين.`},
+{id:'L9',c:'kids',t:'حفل ختان',b:`الحمد لله على نعمة الأبناء، وعلى سنّة نبيّه الكريم.\nنحتفل اليوم عند الأخ {صاحب_الحفل} بطهور ابنه {الطفل}، فاللهم اجعله من الصالحين، وقرّة عين لوالديه.\nمبروك للأهل والأحبّة، وكلّ عام وأنتم بخير. فلنُعطِ الصغير حقّه من الفرحة والدعاء.`},
+{id:'L10',c:'kids',t:'عقيقة ومولود جديد',b:`وُلد الفرح في هذا البيت الكريم، وأطلّ علينا {الطفل} بوجهه المبارك.\nنهنّئ الوالدين {الوالدان} بهذه الهدية الربّانية، سائلين الله أن يُنبته نباتًا حسنًا ويجعله قرّة عين لهما.\nبارك الله لكم في الموهوب وشكرتم الواهب وبلغ أشدّه ورُزقتم برّه.`},
+{id:'L11',c:'succ',t:'حفل نجاح وتخرّج',b:`ما أجمل أن نحتفل بثمرة الجدّ والسهر والمثابرة!\nنهنّئ الأخ/الأخت {الناجح} بالنجاح والتفوّق، ونهنّئ أسرته الكريمة التي كانت له السند والعون.\nإن أول الغيث قطرة، والمشوار لا يزال طويلًا، فلنبارك له وندعو له بالمزيد من العلم والتوفيق.`},
+{id:'L12',c:'succ',t:'تكريم شخصية أو عضو',b:`من حقّ الأوفياء علينا أن نذكرهم بالخير ونُكرمهم بالكلمة الطيبة.\nفي هذه الليلة نقف إجلالًا لـ {الناجح}، الذي أعطى بلا حدود وبذل بلا انتظار مقابل.\nنُهديه شكرنا وامتناننا، ونسأل الله أن يجزيه عنّا خير الجزاء.`},
+{id:'L13',c:'relg',t:'ليلة المولد النبوي',b:`في ليلة يتجدّد فيها العهد بحبّ خير الأنام صلى الله عليه وسلم، نرحّب بكم في سهرة {المناسبة}.\nحبّه نور في القلوب، وذكره شفاء للنفوس.\nفاللهم صلّ وسلّم على سيّدنا محمد وعلى آله وصحبه أجمعين، ولنُنشد في مدحه ما تطيب به الأرواح.`},
+{id:'L14',c:'relg',t:'سهرة رمضانية',b:`أهلًا بكم في ليالي الشهر الفضيل، ليالي الذكر والقرآن والإنشاد.\nنجتمع الليلة في {المكان} بدعوة من الأخ {صاحب_الحفل}، فتقبّل الله منّا ومنكم الصيام والقيام، وجعلنا من عتقائه من النار.\nولنستفتح سهرتنا بالصلاة على النبي المختار.`},
+{id:'L15',c:'relg',t:'أمسية عيد',b:`عيدكم مبارك وكلّ عام وأنتم إلى الله أقرب، وعلى الخير أدوم.\nنلتقي في أجواء العيد لنُعيد للفرحة حقّها، ولنجعل من تواصلنا زادًا من المحبة والتسامح.\nتقبّل الله طاعاتكم، ولنبدأ فقرات أمسيتنا في أحسن حال.`},
+{id:'L16',c:'eng',t:'حفل خطوبة وفاتحة',b:`بسم الله، وبعد قراءة الفاتحة نشهد الليلة بداية رباط جميل بين أسرتين كريمتين.\nنبارك للخطيبين {العريس} و{العروس} هذا الاتفاق الميمون، وندعو الله أن يُتمّه على خير.\nعقبى للزفاف قريبًا بإذن الله، وبالرفاء والبنين.`},
+{id:'L17',c:'assoc',t:'افتتاح حفل جمعية أو مهرجان',b:`باسم {الفرقة} أرحّب بكم أجمل ترحيب في {المناسبة}.\nنسأل الله أن يجعل هذا اللقاء بابًا للخير والتعاون، وأن يخدم تراثنا وثقافتنا وفنّنا الأصيل.\nنشكر السلطات المحلية والشركاء والمتطوّعين وكل من ساهم في هذه الليلة.\nوأعلن عن انطلاق الفقرات الأولى، فتابعونا.`},
+{id:'L18',c:'assoc',t:'شكر الداعمين والمتطوعين',b:`ولا يفوتنا في هذا المقام أن نخصّ بالشكر والتقدير كلّ من دعم هذه الليلة ماديًا أو معنويًا، وكلّ يد بيضاء ساهمت في إنجاحها.\nجعلها الله في ميزان حسناتكم، ودمتم داعمين لكل عمل خيّر.`},
+{id:'L19',c:'close',t:'ختام السهرة',b:`وها نحن نصل إلى ختام سهرتنا {المناسبة}، وقد كانت ليلة طيبة بين أهل الخير والفضل.\nنشكر الأخ الكريم {صاحب_الحفل} على حفاوة الاستقبال وكرم الضيافة، ونشكر الحضور الكريم على حسن الاستماع.\nنستودعكم الله الذي لا تضيع ودائعه، والسلام عليكم ورحمة الله وبركاته.`},
+{id:'L20',c:'close',t:'ختام بالدعاء والتحية',b:`اللهم اجعل هذا المجلس مجلس خير وبركة، واحفظ صاحب الدار {صاحب_الحفل} وأهله، وأدِم عليهم نعمة الفرح والسلامة.\nشكرًا لكم أيها الأحبّة، وإلى لقاء قريب في مناسبات سعيدة إن شاء الله.\nمع تحيّات {المنشط} وفرقة {الفرقة}.`}
+];
+const MCSNIP=[
+['dua','اللهم صلّ وسلّم على سيدنا محمد وعلى آله وصحبه أجمعين.'],['dua','اللهم بارك لنا في مجلسنا هذا واجعله مجلس خير ورحمة.'],['dua','اللهم اجعل هذه الليلة نورًا على أهلها، ولا تحرمنا بركتها.'],['dua','نسأل الله أن يجمعنا دائمًا على الخير وفي الأفراح.'],['dua','اللهم احفظ ضيوفنا الكرام وردّهم إلى ديارهم سالمين غانمين.'],
+['wis','من جدّ وجد ومن زرع حصد.'],['wis','الكلمة الطيبة صدقة.'],['wis','الجار قبل الدار والرفيق قبل الطريق.'],['wis','اليد الواحدة لا تصفّق.'],['wis','الصبر مفتاح الفرج.'],['wis','أهل الخير للخير يسعون، وأهل الفضل للفضل يعرفون.'],['wis','لا يشكر الله من لا يشكر الناس.'],
+['wel','مرحبًا بكم، حللتم أهلًا ونزلتم سهلًا.'],['wel','أهلًا بالوجوه الطيبة والقلوب المُحبّة.'],['wel','أهلًا بضيوف الليلة وزينة المجلس.'],['wel','بكم تحلو السهرات وتزدان المنصّات.'],['wel','يا مرحبا مليون بمن شرّفنا بحضوره.'],
+['link','وبعد هذه الفقرة الجميلة، ننتقل بكم إلى فقرة أخرى لا تقلّ جمالًا.'],['link','فلنُنصت إلى الفقرة التالية بقلوب حاضرة.'],['link','نأخذ استراحة قصيرة ونعود إليكم بإذن الله.'],['link','والآن، أترككم مع صوت ينساب كالنسيم في المقام الرفيع.'],['link','فاصل قصير ثم نواصل رحلتنا الإنشادية.'],['link','بعد الطلب ننتقل إلى فقرة المديح، فأحسنوا الاستماع.'],
+['tnx','ألف مبروك وألف ألف مبروك، وبالرفاء والبنين.'],['tnx','نبارك لكم هذه المناسبة السعيدة، وكل عام وأنتم بخير.'],['tnx','جزاكم الله خيرًا على كرم الاستقبال وطيب المقام.'],['tnx','شكرًا لكم على حسن الإصغاء وجميل التفاعل.'],['tnx','تقبّل الله منكم، وجعلها الله في ميزان حسناتكم.'],
+['poem','يا ليلةً طابَ فيها اللقاءُ وازدانَ بالصفوِ هذا المقامُ'],['poem','فرحُ القلوبِ إذا اجتمعنا هنا وصفاءُ نيّاتٍ ووِدٌّ تَمامُ'],['poem','يا ضيفَنا أهلًا بكم وسهلا زيّنتم هذا المجلسَ والمحفلا'],['poem','نشدو بحبٍّ للتراثِ وأهلِه ونَسيرُ بالأنغامِ نحو الأجملِ'],['poem','يا ربِّ بارِكْ في الدارِ وأهلها واجعلْ لهم في الفرحِ كلَّ سَناءِ']
+];
+let mcV='lib',mcCat='all',mcQ='';
+const mcAll=()=>MCLIB.map(x=>({...x,own:false})).concat((S.mctx||[]).map(x=>({id:x.id,c:x.c||'open',t:x.t,b:x.b,own:true})));
+function mcCtx(so){const m=S.members.find(x=>isMC(x)&&x.active!==false),o={org:cfg().name||'الفرقة',mc:m?m.name:''};if(so)Object.assign(o,{hn:so.hn||'',title:so.title||'',date:so.date?fdate(so.date):'',time:so.time||'',venue:so.venue||'',ha:so.ha||''});return o}
+function mcFill(t,vals){return String(t).replace(/\{([^}]+)\}/g,(m,k)=>{const v=vals[k];return v?v:m})}
+function vMC(){
+  const tabs=[['lib','مكتبة النماذج',MCLIB.length],['mine','نصوصي',(S.mctx||[]).length],['snip','أدبيات وعبارات',MCSNIP.length],['cue','ورقة السهرة','']];
+  const t=`<div class="ctabs" role="tablist">${tabs.map(([id,lb,n])=>`<button class="ctab${mcV===id?' on':''}" role="tab" data-act="mnv" data-id="${id}" aria-selected="${mcV===id}"><span>${lb}</span><b class="num">${n}</b><i aria-hidden="true">${mcV===id?'▴':'▾'}</i></button>`).join('')}</div>`;
+  const head=`${readOnly()}<div class="bar-row"><p>مكتبة المنشّط: نماذج كلمات جاهزة لكل مناسبة، وأدبيات وعبارات للتنشيط، مع إدراج اسم صاحب الحفل والمكان والتاريخ تلقائيًا من السهرة.</p><div class="rowact">${perms.edit?'<button class="btn" data-act="mnnew">+ نص جديد</button>':''}</div></div>`;
+  return head+t+`<div style="margin-top:12px">${mcV==='snip'?mcSnip():mcV==='cue'?mcCue():mcList()}</div>`}
+function mcList(){const own=mcV==='mine',q=mcQ.toLowerCase(),L=mcAll().filter(x=>own?x.own:true).filter(x=>(mcCat==='all'||x.c===mcCat)&&(!q||(x.t+' '+x.b).toLowerCase().includes(q)));
+  const chips=`<div class="rowact" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn ${mcCat==='all'?'':'ghost'} sm" data-act="mncat" data-id="all">الكل</button>${Object.entries(MCCAT).map(([k,v])=>`<button class="btn ${mcCat===k?'':'ghost'} sm" data-act="mncat" data-id="${k}">${v[1]} ${v[0]}</button>`).join('')}</div><input id="mcq" type="search" placeholder="\u{1F50E} ابحث في النصوص" value="${esc(mcQ)}" style="width:100%;margin-bottom:12px" autocomplete="off">`;
+  const card=x=>`<section class="panel" style="margin-bottom:10px"><header><h3>${(MCCAT[x.c]||MCCAT.open)[1]} ${esc(x.t)} ${x.own?'<span class="chip good">نصّي</span>':''}</h3><div class="rowact"><button class="btn sm" data-act="mnuse" data-id="${x.id}">استعمال</button><button class="btn ghost sm" data-act="mnview" data-id="${x.id}">عرض</button>${x.own?(perms.edit?`<button class="btn ghost sm" data-act="mnedit" data-id="${x.id}">تعديل</button><button class="btn danger sm" data-act="mndel" data-id="${x.id}">حذف</button>`:''):(perms.edit?`<button class="btn ghost sm" data-act="mncopy" data-id="${x.id}">نسخ إلى نصوصي</button>`:'')}</div></header><div style="padding:6px 16px 14px;white-space:pre-line;line-height:1.9;color:var(--muted);max-height:5.7em;overflow:hidden">${esc(x.b)}</div></section>`;
+  return chips+(L.length?L.map(card).join(''):`<div class="empty"><b>${own?'لا نصوص خاصة بعد':'لا نتائج'}</b>${own?'انسخ نموذجًا من المكتبة أو أنشئ نصًّا جديدًا.':''}</div>`)}
+function mcSnip(){const q=mcQ.toLowerCase();let h=`<input id="mcq" type="search" placeholder="\u{1F50E} ابحث في العبارات" value="${esc(mcQ)}" style="width:100%;margin-bottom:12px" autocomplete="off">`;
+  Object.entries(MCSN).forEach(([k,[lb,ic]])=>{const L=MCSNIP.filter(x=>x[0]===k&&(!q||x[1].includes(q)));if(!L.length)return;h+=`<section class="panel" style="margin-bottom:10px"><header><h3>${ic} ${lb}</h3></header>${L.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)"><span style="flex:1;line-height:1.8">${esc(x[1])}</span><button class="btn ghost sm" data-act="mncp" data-id="${encodeURIComponent(x[1])}">نسخ</button></div>`).join('')}</section>`});return h}
+let mcCs={so:'',sel:[]};
+function mcCue(){const sos=[...S.soirees].filter(s=>(s.date||'')>=today()).sort((a,b)=>String(a.date).localeCompare(String(b.date))),all=mcAll();
+  const so=sos.find(s=>s.id===mcCs.so);
+  return`<section class="panel"><header><h3>\u{1F4CB} ورقة تنشيط السهرة</h3></header><div style="padding:12px 16px">
+  <p class="hint">اختر السهرة ثم ضع علامة على النصوص بالترتيب الذي تريده؛ تُركَّب ورقة واحدة جاهزة للنسخ أو الطباعة، وتُملأ فيها بيانات صاحب السهرة تلقائيًا.</p>
+  <label class="pf-f" style="display:block;margin-bottom:10px"><span>السهرة</span><select id="mc_so" style="width:100%"><option value="">— بلا سهرة (إدخال يدوي) —</option>${sos.map(s=>`<option value="${s.id}" ${s.id===mcCs.so?'selected':''}>${esc(s.title||'سهرة')} — ${fdate(s.date)}${s.hn?' — '+esc(s.hn):''}</option>`).join('')}</select></label>
+  <div style="max-height:36vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">${all.map(x=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 4px"><input type="checkbox" class="mc_pick" value="${x.id}" ${mcCs.sel.includes(x.id)?'checked':''}> <span>${(MCCAT[x.c]||MCCAT.open)[1]} ${esc(x.t)}</span></label>`).join('')}</div>
+  <div class="rowact" style="margin-top:12px"><button class="btn" data-act="mnbuild">تركيب الورقة</button></div></div></section>`}
+function mcUse(texts,title,soId){const sos=[...S.soirees].sort((a,b)=>String(b.date).localeCompare(String(a.date))),raw=texts.join('\n\n— — —\n\n'),keys=[...new Set([...raw.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]))];
+  let so=soId?S.soirees.find(s=>s.id===soId):null;
+  const base=()=>mcCtx(so),val=k=>{const c=base();return MCPH[k]?c[MCPH[k]]||'':''};
+  openModal({title,label:'إغلاق',html:`<label class="pf-f" style="display:block;margin-bottom:10px"><span>السهرة (لتعبئة البيانات تلقائيًا)</span><select id="mcu_so" style="width:100%"><option value="">— إدخال يدوي —</option>${sos.map(s=>`<option value="${s.id}" ${so&&s.id===so.id?'selected':''}>${esc(s.title||'سهرة')} — ${fdate(s.date)}${s.hn?' — '+esc(s.hn):''}</option>`).join('')}</select></label>
+  <div class="grid2" id="mcu_f">${keys.map(k=>`<label class="pf-f"><span>${esc(k.replace(/_/g,' '))}</span><input class="mcu_i" data-k="${esc(k)}" value="${esc(val(k))}"></label>`).join('')}</div>
+  <textarea id="mcu_out" rows="14" style="width:100%;margin-top:10px;line-height:1.9" readonly></textarea>
+  <div class="rowact" style="margin-top:10px"><button class="btn" type="button" data-act="mnoutcopy">نسخ</button><button class="btn ghost" type="button" data-act="mnoutwa">\u{1F4F2} واتساب</button><button class="btn ghost" type="button" data-act="mnoutprint">طباعة</button></div>`,save:async()=>closeModal()});
+  window.__mcu={raw,refresh(){const v={};document.querySelectorAll('.mcu_i').forEach(i=>{if(i.value.trim())v[i.dataset.k]=i.value.trim()});const o=$('#mcu_out');if(o)o.value=mcFill(raw,v)},setSo(id){so=S.soirees.find(s=>s.id===id)||null;document.querySelectorAll('.mcu_i').forEach(i=>{i.value=val(i.dataset.k)});this.refresh()}};
+  window.__mcu.refresh()}
+function mcPrint(t){const w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة.');w.document.write(`<!doctype html><meta charset="utf-8"><title>ورقة التنشيط</title><body dir="rtl" style="font:18px/2 Tahoma,Arial;padding:28px;white-space:pre-wrap">${esc(t)}</body>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function mcEditModal(x){const cat=Object.entries(MCCAT).map(([k,v])=>[k,v[0]]);openModal({title:x?'تعديل النص':'نص جديد',html:`${fld('العنوان','m_t','text',x?x.t:'','placeholder="مثال: ترحيب خاص بعائلة…"')}${sel('الفئة','m_c',cat,x?x.c:'open')}<div class="rowact" style="margin:6px 0">${Object.keys(MCPH).map(k=>`<button class="btn ghost sm" type="button" data-act="mnins" data-id="${k}">+ ${k.replace(/_/g,' ')}</button>`).join('')}</div><textarea id="m_b" rows="12" style="width:100%;line-height:1.9" placeholder="اكتب الكلمة هنا… ويمكنك إدراج {صاحب_الحفل} و{المكان} وغيرهما بالأزرار أعلاه">${esc(x?x.b:'')}</textarea>`,
+  save:async()=>{const t=v('m_t'),b=($('#m_b')||{}).value||'';if(!t||!b.trim())return merr('اكتب العنوان والنص.');const id=x?x.id:db.collection('mctx').doc().id,d={t,c:v('m_c'),b:b.trim(),at:x?x.at:Date.now()};merr('جارٍ الحفظ…');if(await wr(()=>db.doc('mctx/'+id).set(d)))closeModal()}})}
+async function mcAct(a,id,b){const x=mcAll().find(y=>y.id===id);
+  if(a==='mnv'){mcV=id;mcQ='';return render()}
+  if(a==='mncat'){mcCat=id;return render()}
+  if(a==='mnnew')return mcEditModal(null);
+  if(a==='mncp'){try{await navigator.clipboard.writeText(decodeURIComponent(id));toast('نُسخت العبارة ✓')}catch(e){toast('تعذّر النسخ')}return}
+  if(a==='mnins'){const t=$('#m_b');if(!t)return;const s=t.selectionStart,e=t.selectionEnd,ph='{'+id+'}';t.value=t.value.slice(0,s)+ph+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=s+ph.length;return}
+  if(a==='mnuse'&&x)return mcUse([x.b],x.t);
+  if(a==='mnview'&&x)return openModal({title:x.t,label:'إغلاق',html:`<div style="white-space:pre-line;line-height:2">${esc(x.b)}</div>`,save:async()=>closeModal()});
+  if(a==='mnedit'&&x)return mcEditModal(x);
+  if(a==='mncopy'&&x){const nid=db.collection('mctx').doc().id;if(await wr(()=>db.doc('mctx/'+nid).set({t:x.t,c:x.c,b:x.b,at:Date.now()})))toast('نُسخ إلى «نصوصي» — يمكنك تعديله');return}
+  if(a==='mndel'&&x){if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}await wr(()=>db.doc('mctx/'+id).delete());return}
+  if(a==='mnbuild'){const sel=[...document.querySelectorAll('.mc_pick:checked')].map(e=>e.value);if(!sel.length)return toast('اختر نصًّا واحدًا على الأقل.');mcCs.sel=sel;mcCs.so=($('#mc_so')||{}).value||'';const all=mcAll();return mcUse(sel.map(i=>(all.find(y=>y.id===i)||{}).b||''),'ورقة التنشيط',mcCs.so)}
+  if(a==='mnoutcopy'){const o=$('#mcu_out');try{await navigator.clipboard.writeText(o.value);toast('نُسخ النص ✓')}catch(e){o.select();toast('حدّد النص وانسخه يدويًا')}return}
+  if(a==='mnoutwa'){waGo('https://wa.me/?text='+encodeURIComponent(($('#mcu_out')||{}).value||''));return}
+  if(a==='mnoutprint'){mcPrint(($('#mcu_out')||{}).value||'');return}
+}
+document.addEventListener('input',e=>{if(e.target.id==='mcq'){mcQ=e.target.value.trim();const p=e.target.selectionStart;render();const n=$('#mcq');if(n){n.focus();n.selectionStart=n.selectionEnd=p}}if(e.target.classList&&e.target.classList.contains('mcu_i')&&window.__mcu)window.__mcu.refresh()});
+document.addEventListener('change',e=>{if(e.target.id==='mcu_so'&&window.__mcu)window.__mcu.setSo(e.target.value)});
 function vCamp(){
   const l=campsSorted(),c=campCur();
   const head=`${readOnly()}<div class="bar-row"><p>برمجة التربصات التدريبية: البرنامج العام (الدخول والمغادرة والوجبات والصلوات والتدريب)، والأناشيد المقترحة، والمهام مع مسؤوليها من الأعضاء. يُحفظ كل تربص بتاريخه ليبقى مرجعًا للتربصات القادمة، ويمكنك نسخ تربص سابق وتعديله.</p><div class="rowact">${addBtn('campnew','تربص جديد')}${perms.edit&&l.length?'<button class="btn ghost" data-act="campclone">نسخ من تربص سابق</button>':''}${archBtn()}${ioBtns()}</div></div>`;
@@ -2255,6 +2344,7 @@ document.addEventListener('click',async ev=>{
   if(a==='repf'){repF=id;return render()}
   if(a.startsWith('camp'))return campAct(a,id,b);
   if(a.startsWith('trip'))return tripAct(a,id,b);
+  if(a.startsWith('mn'))return mcAct(a,id,b);
   if(a==='gear')return gearModal(id);
   if(a==='gearf'){gearF=id;return render()}
   if(a==='hpdf'){const r=S.hreq.find(x=>x.id===id);if(r){toast('جارٍ تجهيز PDF…');try{await formsPdf([r],'طلب '+hreqTitle(r)+(r.hon?' - '+r.hon:''))}catch(e){toast(e.message||'تعذّر التصدير')}}return}
