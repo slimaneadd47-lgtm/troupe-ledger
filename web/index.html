@@ -715,13 +715,13 @@ const KINDS={rehearsal:'تدريب',camp:'تربص',local:'حفلة محلية',
 const STAT={present:'حاضر',late:'متأخر',excused:'غياب بعذر',absent:'غائب'};
 const CATS0={camp:'تربص',trip:'رحلة',gear:'عتاد',other:'أخرى'},CATS={...CATS0};
 function syncCats(){const c=cfg().expCats,src=c&&typeof c==='object'&&Object.keys(c).length?c:CATS0;for(const k of Object.keys(CATS))if(!(k in src))delete CATS[k];for(const k in src)CATS[k]=src[k]}
-const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['trips','الخرجات والسفريات'],['mc','المنشطون'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['settings','الإعدادات']];
-const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',trips:'g2',mc:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',settings:'g4'};
+const TABS=[['home','الرئيسية'],['community','فضاء الأعضاء'],['soirees','السهرات'],['expenses','المصاريف'],['grant','المنحة'],['bank','البنك'],['attendance','الحضور'],['camp','التربصات'],['trips','الخرجات والسفريات'],['mc','المنشطون'],['analytics','التحليلات'],['members','الأعضاء'],['repertoire','المحفوظات'],['gear','العتاد'],['meetings','الجلسات'],['forms','الاستمارات'],['whatsapp','واتساب'],['archive','الأرشيف'],['io','استيراد وتصدير'],['settings','الإعدادات']];
+const TGRP={home:'g1',community:'g1',soirees:'g2',attendance:'g2',camp:'g2',trips:'g2',mc:'g2',repertoire:'g2',gear:'g2',expenses:'g3',grant:'g3',bank:'g3',analytics:'g3',members:'g4',meetings:'g4',forms:'g4',whatsapp:'g4',archive:'g4',io:'g4',settings:'g4'};
 const TGN={g1:'عام',g2:'النشاط الفني',g3:'المالية',g4:'الإدارة والتواصل'};
 let TGC={};try{TGC=JSON.parse(localStorage.getItem('tgc')||'{}')}catch(e){}
 let TSEEN={};try{TSEEN=JSON.parse(localStorage.getItem('tseen')||'{}')}catch(e){}
-const NEWTABS={camp:1,trips:1,mc:1};
-const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',trips:'الخرجات والسفريات التنزهية',mc:'المنشطون — الكلمات والأدبيات',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',settings:'الإعدادات'};
+const NEWTABS={camp:1,trips:1,mc:1,io:1};
+const TABFULL={home:'الرئيسية — ملخص اليوم',community:'فضاء الأعضاء — محادثات ومهامي',soirees:'السهرات والإيرادات',expenses:'المصاريف',grant:'المنحة السنوية',bank:'الرصيد البنكي',attendance:'الحضور والغياب',camp:'التربصات — برمجة التربص',trips:'الخرجات والسفريات التنزهية',mc:'المنشطون — الكلمات والأدبيات',analytics:'القراءات التحليلية',members:'الأعضاء',repertoire:'المحفوظات والأناشيد',gear:'العتاد والعُهَد',meetings:'جلسات المكتب والجمعية',forms:'استمارات أصحاب السهرات',whatsapp:'إشعارات واتساب',archive:'الأرشيف',io:'استيراد وتصدير — ملفات Excel وPDF',settings:'الإعدادات'};
 const ICONS={
  community:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -732,6 +732,7 @@ const ICONS={
  attendance:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
  members:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.8 4.5 5"/>',
  repertoire:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ io:'<path d="M7 4v12M3 12l4 4 4-4"/><path d="M17 20V8M13 12l4-4 4 4"/>',
  mc:'<path d="M3 10v4h4l8 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/><path d="M6 14l1 5h2l-1-5"/>',
  trips:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18M7 17v3M17 17v3"/><circle cx="7.5" cy="14" r=".7"/><circle cx="16.5" cy="14" r=".7"/>',
  camp:'<path d="M2 20 12 4l10 16z"/><path d="M12 4v16M8.5 20 12 13l3.5 7"/>',
@@ -742,7 +743,7 @@ const ICONS={
  analytics:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',
  archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
-const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',trips:'#0a8a8f',mc:'#b7791f',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',settings:'#0f8b8d'};
+const TC={home:'#4f46e5',community:'#0e9f8e',soirees:'#6250d6',expenses:'#e0561f',grant:'#c98500',bank:'#2a78d6',attendance:'#159a69',camp:'#a16207',trips:'#0a8a8f',mc:'#b7791f',analytics:'#d23b3a',members:'#d6538c',whatsapp:'#1fa855',forms:'#0e9aa7',meetings:'#8a5cd6',repertoire:'#c2410c',gear:'#0e7490',archive:'#5f6f8a',io:'#2f7d6d',settings:'#0f8b8d'};
 const SOSUB=['so_requests','so_planning','so_appointments','so_execution'];
 const SECS=[...SOSUB,'expenses','grant','bank','attendance','camp','trips','mc','analytics','members','repertoire','gear','meetings','forms','archive'];
 const so=n=>Object.fromEntries(SOSUB.map(k=>[k,n]));
@@ -848,7 +849,7 @@ const genPin=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900
 const officeOK=()=>{if(isAdminU())return true;const u=curUser(),m=u&&u.mid&&S.members.find(x=>x.id===u.mid);return !!(m&&m.office===true&&m.active!==false)};
 const curUser=()=>auth&&auth.kind==='user'&&auth.user&&auth.user.active!==false?auth.user:null;
 const isAdminU=()=>!!auth&&(auth.kind==='owner'||(!!curUser()&&curUser().role==='admin'));
-const lvl=sec=>{if(!auth)return 0;if(sec==='home'||sec==='community')return 1;if(sec==='whatsapp')return flag('wa')&&lvl('members')>=1?1:0;if(isAdminU())return 2;const u=curUser();return u?permLvl(u.perms,sec):0};
+const lvl=sec=>{if(!auth)return 0;if(sec==='home'||sec==='community')return 1;if(sec==='io')return (flag('exp')||flag('imp'))?1:0;if(sec==='whatsapp')return flag('wa')&&lvl('members')>=1?1:0;if(isAdminU())return 2;const u=curUser();return u?permLvl(u.perms,sec):0};
 const flag=f=>{if(isAdminU())return true;const u=curUser();return !!(u&&u.flags&&u.flags[f])};
 const can=a=>lvl(a)>=2;
 const curName=()=>auth?(auth.kind==='owner'?'المالك':(curUser()?curUser().name:'')):'';
@@ -977,7 +978,7 @@ function render(){
   launchRender(ords,cnt);
   document.body.classList.toggle('win',!!WIN);document.body.classList.toggle('wmax',!!WMAX);
   const V=$('#view'),vst=winPrev&&WIN?V.scrollTop:0;
-  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,trips:vTrips,mc:vMC,forms:vForms}[tab])()+'</div>';
+  if(WIN){V.innerHTML=`<div class="wbar"><span class="wic" style="--tc:${TC[tab]}" aria-hidden="true"><i>${emoImg(tab)}</i></span><h2>${esc(TABFULL[tab]||'')}</h2>${tab==='camp'?'<button type="button" class="wh" data-act="cstyle" title="تخصيص الخط والألوان">\u{1F3A8} تخصيص</button>':''}<button type="button" class="wh" data-act="winclose" title="العودة إلى الصفحة الرئيسية">\u{1F3E0} الرئيسية</button><button type="button" class="wm" data-act="winmax" aria-label="توسيع النافذة" title="توسيع / تصغير">${WMAX?'\u2922':'\u26F6'}</button><button type="button" class="wx" data-act="winclose" aria-label="إغلاق النافذة" title="إغلاق (Esc)">\u2715</button></div><div class="wbody">`+({home:vHome,community:vCommunity,soirees:vSoirees,expenses:vExpenses,grant:vGrant,bank:vBank,attendance:vAttendance,members:vMembers,archive:vArchive,analytics:vAnalytics,settings:vSettings,whatsapp:vWhatsapp,meetings:vMeetings,repertoire:vRepertoire,gear:vGear,camp:vCamp,trips:vTrips,mc:vMC,io:vIO,forms:vForms}[tab])()+'</div>';
     V.scrollTop=vst;if(!winPrev){const x=V.querySelector('.wx');if(x)x.focus({preventScroll:true})}}
   else V.innerHTML='';
   winPrev=!!WIN;
@@ -1036,10 +1037,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#emopick
 function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>{V.style.transform='translateZ(0)';requestAnimationFrame(()=>{V.style.transform=''})})}
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
-const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',mc:'1f399-fe0f',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
+const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',mc:'1f399-fe0f',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',io:'1f504',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
-  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',mc:'كلمات التنشيط والأدبيات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
+  const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',mc:'كلمات التنشيط والأدبيات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',io:'تصدير واستيراد البيانات',settings:'الصلاحيات والإعدادات'};
   const tile=([id,l])=>`<button type="button" class="tile" style="--tc:${TC[id]}" data-act="tab" data-id="${id}" aria-label="${esc(TABFULL[id]||l)}"><span class="tic" aria-hidden="true"><i>${emoImg(id)}</i></span><b>${esc(l)}</b><small>${esc(TD[id]||'')}</small>${cnt[id]?`<span class="tn num">${cnt[id]}</span>`:''}${NEWTABS[id]&&!TSEEN[id]?'<span class="tw">جديد</span>':''}</button>`;
   const seg=`<div class="lseg" role="tablist" aria-label="طريقة العرض"><button type="button" role="tab" data-act="lmode" data-id="smart" aria-selected="${LMODE==='smart'}">✨ العرض الذكي</button><button type="button" role="tab" data-act="lmode" data-id="all" aria-selected="${LMODE==='all'}">▦ عرض جميع الأقسام</button></div>`;
   let body='';
@@ -1056,7 +1057,6 @@ function launchRender(ords,cnt){
 
 const addBtn=(act,label,id='')=>perms.edit?`<button class="btn" data-act="${act}" data-id="${id}">${label}</button>`:'';
 const archBtn=()=>flag('arc')&&lvl(tab)>=1&&tab!=='archive'&&tab!=='settings'&&tab!=='whatsapp'&&tab!=='forms'?'<button class="btn ghost" data-act="archive">حفظ في الأرشيف</button>':'';
-const ioBtns=()=>{if(tab==='settings'||tab==='whatsapp'||lvl(tab)<1)return '';let h='';if(flag('exp'))h+='<button class="btn ghost" data-act="export">تصدير</button>';if(flag('imp')&&lvl(tab)>=2&&IMPS[tab])h+='<button class="btn ghost" data-act="import">استيراد</button>';return h};
 const readOnly=()=>!perms.edit?`<div class="notice info">لا تملك صلاحية التعديل في هذا القسم (${esc(roleLabel())}).</div>`:'';
 
 const hostSt=s=>{if(s.hostPaid===undefined||s.hostPaid===null)return['','غير محدد'];const a=num(s.amount),p=num(s.hostPaid);return p<=0?['bad','لم يدفع']:p+0.005<a?['warn','دفع جزئيًا']:['good','دفع كاملًا']};
@@ -1084,7 +1084,7 @@ const SO_TABS=[['requests','الطلبات'],['planning','التخطيط'],['app
 const stOf=s=>s.st||'done',STSO={request:'قيد الدراسة',accepted:'مقبولة',rejected:'مرفوضة',cancelled:'ملغاة',done:'منفذة'},STYLE={rhythm:'بالإيقاع',plain:'بدون إيقاع'};
 function vSoirees(){
   const c={requests:S.soirees.filter(x=>stOf(x)==='request').length,planning:S.soirees.filter(x=>stOf(x)==='request'||(stOf(x)==='accepted'&&!x.planned)).length,appointments:S.soirees.filter(x=>stOf(x)==='accepted'&&x.planned).length,execution:DS().filter(x=>yearOf(x.date)===year).length};
-  const nav=`<div class="subtabs" role="tablist">${SO_TABS.filter(([k])=>lvl('so_'+k)>=1).map(([k,l])=>`<button class="btn ${k===soTab?'':'ghost'}" role="tab" aria-selected="${k===soTab}" data-act="sotab" data-id="${k}">${l}${c[k]?` <span class="num">(${c[k]})</span>`:''}</button>`).join('')}</div><div class="rowact" style="margin:10px 0">${archBtn()}${ioBtns()}</div>${mcBanner()}`;
+  const nav=`<div class="subtabs" role="tablist">${SO_TABS.filter(([k])=>lvl('so_'+k)>=1).map(([k,l])=>`<button class="btn ${k===soTab?'':'ghost'}" role="tab" aria-selected="${k===soTab}" data-act="sotab" data-id="${k}">${l}${c[k]?` <span class="num">(${c[k]})</span>`:''}</button>`).join('')}</div><div class="rowact" style="margin:10px 0">${archBtn()}</div>${mcBanner()}`;
   return nav+({requests:vSoReq,planning:vSoPlan,appointments:vSoApp,execution:vSoExec}[soTab])()}
 const soHead=(s,extra='')=>`<div class="hd"><div class="tt"><b>${esc(s.title)}</b><span><span class="chip ${s.kind}">${KINDS[s.kind]||''}</span> <span class="chip">${STYLE[s.style]||'—'}</span> <small class="num">${fdate(s.date)}${s.time?' · '+esc(s.time):''}</small></span></div>${extra}</div>`;
 const MAQAMS=['راست','بيات','صبا','حجاز','نهاوند','سيكاه','عجم','كرد','رست','نوا','أصفهان','حسيني','مستعار','زنجران','ماهور'],TEMPOS=['بطيء جدًا','بطيء','متوسط','سريع','سريع جدًا'],RTYPES=['دف','بندير','طار','طبلة','دربوكة','رق','مروان','تصفيق','بدون إيقاع','مزيج'];
@@ -1145,7 +1145,7 @@ function vExpenses(){
   const by=c=>all.filter(x=>x.cat===c).reduce((a,x)=>a+num(x.amount),0);
   return`${readOnly()}
   ${lvl('bank')>=1?`<div class="kpis"><div class="kpi"><div class="l">المسحوب من البنك</div><div class="v" style="font-size:20px">${money(cashOut())}</div></div><div class="kpi"><div class="l">المتاح للمصاريف من المسحوب</div><div class="v ${cashAvail()<0?'neg':'pos'}" style="font-size:20px">${money(cashAvail())}</div></div></div>${cashAvail()<0?'<div class="notice info">المصاريف تجاوزت المبلغ المسحوب من البنك. سجّل سحبًا في قسم البنك.</div>':''}`:''}
-  <div class="bar-row"><p>تُصرف المصاريف من الرصيد المسحوب من البنك، فسجّل سحبًا أولًا ثم أضف المصروف.</p><div class="rowact">${addBtn('expense','إضافة مصروف')}${perms.edit&&flag('cats')?'<button class="btn ghost" data-act="expcats">تحرير الفئات</button>':''}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>تُصرف المصاريف من الرصيد المسحوب من البنك، فسجّل سحبًا أولًا ثم أضف المصروف.</p><div class="rowact">${addBtn('expense','إضافة مصروف')}${perms.edit&&flag('cats')?'<button class="btn ghost" data-act="expcats">تحرير الفئات</button>':''}${archBtn()}</div></div>
   <div class="kpis">${Object.entries(CATS).map(([k,l])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:20px">${money(by(k))}</div></div>`).join('')}</div>
   <section class="panel"><header><h3>سجل المصاريف</h3><div class="field" style="flex-direction:row;align-items:center"><label for="expf">الفئة</label><select id="expf" data-act="expf"><option value="all">الكل</option>${Object.entries(CATS).map(([k,l])=>`<option value="${k}" ${expFilter===k?'selected':''}>${l}</option>`).join('')}</select></div></header>
   ${list.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>الفئة</th><th>المستلم</th><th>المنفِّذ</th><th class="r">المبلغ</th><th></th></tr></thead><tbody>
@@ -1158,7 +1158,7 @@ function vGrant(){
   const cf=cfg(),g=grantRows(year),paid=id=>S.grantpay.some(p=>p.id===year+'_'+id&&p.paid);
   const total=g.rows.reduce((a,r)=>a+r.amount,0);
   return`${readOnly()}
-  <div class="bar-row"><p>المنحة السنوية = حصة العضو الأساسية (المنحة ÷ عدد الأعضاء) × نسبة التزامه. تُحسب النسبة من الحصص المسجَّلة في قسم الحضور، وتُوزَّن الحفلات المحلية والسفرية أكثر من التدريبات.</p>${archBtn()}${ioBtns()}</div>
+  <div class="bar-row"><p>المنحة السنوية = حصة العضو الأساسية (المنحة ÷ عدد الأعضاء) × نسبة التزامه. تُحسب النسبة من الحصص المسجَّلة في قسم الحضور، وتُوزَّن الحفلات المحلية والسفرية أكثر من التدريبات.</p>${archBtn()}</div>
   <section class="panel"><header><h3>منحة ${year}</h3></header><div class="body"><div class="grid2">
    <div class="field"><label for="pool">المبلغ الإجمالي للمنحة (د.ج)</label><input id="pool" type="number" min="0" step="any" value="${g.pool||''}" ${perms.edit?'':'disabled'} placeholder="0"></div>
    <div class="field"><label for="gbase">الحصة الأساسية للعضو (د.ج)</label><input id="gbase" type="number" min="0" step="any" value="${g.manualBase?g.base:''}" ${perms.edit?'':'disabled'} placeholder="تلقائي: ${fmt(g.auto)}"><span class="hint">${g.manualBase?'محدَّدة يدويًا':'تلقائية = المنحة ÷ عدد الأعضاء النشطين'}. اتركها فارغة للحساب التلقائي.</span></div>
@@ -1178,7 +1178,7 @@ function vBank(){
   return`${perms.known&&!perms.bank?'<div class="notice info">يسجّل مسؤول الرصيد وحده الدفعات والسحوبات.</div>':''}
   <section class="panel"><div class="bankhero"><div><small>الرصيد الحالي</small><div class="big ${balance<0?'neg':''}">${money(balance)}</div></div>
   <div><small>مسؤول الرصيد</small><div style="font-weight:600">${esc(mname)}</div></div>
-  <div class="rowact">${perms.bank?`<button class="btn" data-act="bank" data-t="deposit">تسجيل دفعة</button><button class="btn ghost" data-act="bank" data-t="withdraw">تسجيل سحب</button>`:''}${archBtn()}${ioBtns()}</div></div></section>
+  <div class="rowact">${perms.bank?`<button class="btn" data-act="bank" data-t="deposit">تسجيل دفعة</button><button class="btn ghost" data-act="bank" data-t="withdraw">تسجيل سحب</button>`:''}${archBtn()}</div></div></section>
   <section class="panel"><header><h3>كشف الحساب</h3><small>${list.length} حركة</small></header>
   ${list.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th class="r">دفعة</th><th class="r">سحب</th><th class="r">الرصيد</th><th></th></tr></thead><tbody>
   ${[...list].reverse().map(t=>`<tr><td class="num">${fdate(t.date)}</td><td>${esc(t.note||(t.type==='deposit'?'دفعة':'سحب'))}</td>
@@ -1205,7 +1205,7 @@ function vAttendance(){
   return`${readOnly()}
   <div class="subtabs" role="tablist" style="margin-bottom:10px"><button class="btn ${attSub==='train'?'':'ghost'}" role="tab" aria-selected="${attSub==='train'}" data-act="attsub" data-id="train">حضور التداريب والتربصات</button><button class="btn ${attSub==='show'?'':'ghost'}" role="tab" aria-selected="${attSub==='show'}" data-act="attsub" data-id="show">حضور السهرات والحفلات</button></div>
   ${remBanner()}
-  <div class="bar-row"><p>${attSub==='show'?'السهرات والحفلات المحلية والسفرية. اختر حفلة وسجّل حالة كل عضو.':'التداريب والتربصات. اختر حصة وسجّل حالة كل عضو.'}</p><div class="rowact">${addBtn('event',attSub==='show'?'إضافة حفلة':'إضافة حصة تدريب')}${perms.admin&&attSub==='train'?'<button class="btn ghost" data-act="remcfg">التذكير والمواقيت</button>':''}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>${attSub==='show'?'السهرات والحفلات المحلية والسفرية. اختر حفلة وسجّل حالة كل عضو.':'التداريب والتربصات. اختر حصة وسجّل حالة كل عضو.'}</p><div class="rowact">${addBtn('event',attSub==='show'?'إضافة حفلة':'إضافة حصة تدريب')}${perms.admin&&attSub==='train'?'<button class="btn ghost" data-act="remcfg">التذكير والمواقيت</button>':''}${archBtn()}</div></div>
   ${evs.length?`<div class="split"><section class="panel"><header><h3>حصص ${year}</h3></header><div class="evlist">
    ${evs.map(e=>`<button data-act="selev" data-id="${e.id}" aria-current="${e.id===selEv}"><b>${esc(e.title)}</b><span><span class="chip ${e.kind}">${KINDS[e.kind]}</span> <small class="num">${fdate(e.date)}${e.time?' · '+esc(e.time):''}</small>${e.place?` <small>· ${esc(e.place)}</small>`:''}${rec.has(e.id)?'':' <span class="chip warn">غير مسجَّلة</span>'}</span></button>`).join('')}</div></section>
   <section class="panel"><header><div><h3>${esc(ev.title)}</h3><small><span class="chip ${ev.kind}">${KINDS[ev.kind]}</span> <span class="num">${fdate(ev.date)}</span>${ev.time?` · <bdi class="num">${esc(ev.time)}</bdi>`:''}${ev.place?` · ${esc(ev.place)}`:''}</small></div>
@@ -1224,7 +1224,7 @@ function vMembers(){
   const cf=cfg(),ms=sortedMembers(S.members),totW=coreMembers().reduce((a,m)=>a+num(m.weight,1),0);
   const hasDemo=COLS.some(c=>S[c].some(x=>x.demo));
   return`${readOnly()}
-  <div class="bar-row"><p>الوزن هو أساس النسبة المقترحة لكل عضو في توزيع السهرات. يمكن تعديل النسب لكل سهرة عند تسجيلها.</p><div class="rowact">${flag('sort')?`<label class="inl" style="display:flex;gap:6px;align-items:center">ترتيب <select id="mem_sort" aria-label="ترتيب الأعضاء">${MSORTS.map(([k,l])=>`<option value="${k}" ${(cfg().memSort||'name')===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}${perms.edit?'<button class="btn ghost" data-act="mlall">روابط الفضاء لكل الأعضاء</button>':''}${addBtn('member','إضافة عضو')}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>الوزن هو أساس النسبة المقترحة لكل عضو في توزيع السهرات. يمكن تعديل النسب لكل سهرة عند تسجيلها.</p><div class="rowact">${flag('sort')?`<label class="inl" style="display:flex;gap:6px;align-items:center">ترتيب <select id="mem_sort" aria-label="ترتيب الأعضاء">${MSORTS.map(([k,l])=>`<option value="${k}" ${(cfg().memSort||'name')===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}${perms.edit?'<button class="btn ghost" data-act="mlall">روابط الفضاء لكل الأعضاء</button>':''}${addBtn('member','إضافة عضو')}${archBtn()}</div></div>
   <section class="panel"><header><h3>أعضاء الفرقة</h3><small>${activeMembers().length} نشط</small></header>
   ${ms.length?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الصنف</th><th class="r">الوزن</th><th class="r">النسبة المقترحة</th><th>الحالة</th><th></th></tr></thead><tbody>
   ${ms.map(m=>`<tr><td><button class="btn ghost sm" data-act="mcard" data-id="${m.id}" style="border:0;padding:2px 4px;font-weight:600">${esc(m.name)}</button>${m.office?' <span class="chip local">مكتب</span>':''}</td><td>${esc(m.role||'')}</td><td><span class="chip ${m.cat==='external'?'warn':m.cat==='secondary'?'':'local'}">${CATM[m.cat||'primary']}</span></td><td class="r num">${fmt(num(m.weight,1))}</td><td class="r num">${m.active!==false&&m.cat!=='external'&&totW?fmt(num(m.weight,1)/totW*100)+'٪':'—'}</td><td>${m.active===false?'<span class="chip">معطَّل</span>':'<span class="chip good">نشط</span>'}</td>
@@ -1331,12 +1331,12 @@ function helpModal(){const sec=(t,L)=>`<h3 style="margin:14px 0 6px">${t}</h3>${
 let _newsDone=false;
 function newsOnce(){if(_newsDone||!auth||!perms.admin)return;_newsDone=true;let seen='';try{seen=localStorage.getItem('troupe_news')||''}catch(e){}if(seen===APPV)return;if(!seen){try{localStorage.setItem('troupe_news',APPV)}catch(e){}return}setTimeout(()=>{if(!$('#modal .sheet'))helpModal()},1200)}
 function backupDownload(){if(!perms.admin)return toast('للمدير فقط.');const d={app:'دفتر الفرقة',version:APPV,at:new Date().toISOString(),settings:S.settings||{},data:{}};COLS.filter(c=>c!=='users').forEach(c=>{d.data[c]=S[c]||[]});
-  try{const b=new Blob([JSON.stringify(d)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نسخة-دفتر-الفرقة-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{localStorage.setItem('troupe_lastbak',String(Date.now()))}catch(e){}toast('نُزِّلت النسخة الاحتياطية ✓');if(tab==='settings')render()}catch(e){toast('تعذّر إنشاء النسخة.')}}
+  try{const b=new Blob([JSON.stringify(d)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نسخة-دفتر-الفرقة-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{localStorage.setItem('troupe_lastbak',String(Date.now()))}catch(e){}toast('نُزِّلت النسخة الاحتياطية ✓');if(tab==='settings'||tab==='io')render()}catch(e){toast('تعذّر إنشاء النسخة.')}}
 const bakInfo=()=>{let t=0;try{t=+localStorage.getItem('troupe_lastbak')||0}catch(e){}if(!t)return'لم تُنزَّل نسخة من هذا الجهاز بعد.';const days=Math.floor((Date.now()-t)/864e5);return 'آخر نسخة من هذا الجهاز: '+(days<=0?'اليوم':'قبل '+days+' يومًا')+(days>30?' — يُنصح بنسخة جديدة':'')};
 function vSettings(){
   const cf=cfg(),hasDemo=COLS.some(c=>S[c].some(x=>x.demo));
   if(!perms.admin)return '<div class="empty"><b>للمدير فقط</b></div>';
-  return`<section class="panel"><header><h3>\u{1F4BE} النسخ الاحتياطي</h3></header><div class="body"><p class="hint" style="margin:0 0 10px">ينزّل ملفًا واحدًا بكل بيانات الفرقة (الأعضاء، السهرات، الحضور، المصاريف، التربصات، الخرجات…) دون الرموز السرية والمحادثات. يأخذ الخادم أيضًا نسخة أسبوعية تلقائيًا. ${bakInfo()}</p><button class="btn" data-act="bakdl">تنزيل نسخة احتياطية كاملة</button></div></section><section class="panel"><header><h3>إعدادات الفرقة</h3></header><div class="body"><div class="grid2">
+  return`<section class="panel"><header><h3>إعدادات الفرقة</h3></header><div class="body"><div class="grid2">
    <div class="field"><label>اسم الفرقة</label><div style="font-weight:600">${esc(cf.name||'غير مسمّاة')}</div></div>
    <div class="field"><label>نسبة الصندوق المقترحة</label><div style="font-weight:600"><bdi class="num">${fmt(cf.fundPct)}٪</bdi></div></div>
    <div class="field"><label>الشعار</label>${cf.logo?`<img class="logoprev" src="${esc(cf.logo)}" alt="الشعار">`:'<div style="font-weight:600">لم يُرفع</div>'}</div></div>
@@ -1350,7 +1350,7 @@ function vRepertoire(){
   const all=[...S.repertoire].sort((a,b)=>String(a.title).localeCompare(String(b.title),'ar')),l=all.filter(r=>repF==='all'||r.level===repF);
   const c=k=>all.filter(r=>r.level===k).length;
   return`${readOnly()}
-  <div class="bar-row"><p>مكتبة الفرقة من الأناشيد: من يؤدّيها، ونوعها، ومستوى الجاهزية. اختر الجاهزة منها عند التحضير للسهرات.</p><div class="rowact">${addBtn('rep','إضافة نشيد')}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>مكتبة الفرقة من الأناشيد: من يؤدّيها، ونوعها، ومستوى الجاهزية. اختر الجاهزة منها عند التحضير للسهرات.</p><div class="rowact">${addBtn('rep','إضافة نشيد')}${archBtn()}</div></div>
   <div class="rowact" style="margin:0 0 10px"><button class="btn ${repF==='all'?'':'ghost'} sm" data-act="repf" data-id="all">الكل (${all.length})</button>${Object.entries(REPL).map(([k,lb])=>`<button class="btn ${repF===k?'':'ghost'} sm" data-act="repf" data-id="${k}">${lb} (${c(k)})</button>`).join('')}</div>
   <section class="panel"><header><h3>الأناشيد</h3><small>${l.length}</small></header>
   ${l.length?`<div class="tablewrap"><table><thead><tr><th>النشيد</th><th>الشاعر / المؤلف</th><th>المؤدّي</th><th>النوع والمقام والريتم</th><th class="r">المدة</th><th>الجاهزية</th><th></th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.title)}</b>${r.link?` <a href="${esc(r.link)}" target="_blank" rel="noopener">رابط</a>`:''}${r.note?`<br><small>${esc(r.note)}</small>`:''}</td><td>${esc(r.poet||'')}</td><td>${esc(r.by||'')}</td><td>${STYLE[r.style]||''}${r.rtype?`<br><small>${esc(r.rtype)}</small>`:''}${r.maqam?`<br><small>المقام: ${esc(r.maqam)}</small>`:''}${r.tempo?`<br><small>الريتم: ${esc(r.tempo)}</small>`:''}</td><td class="r num">${r.dur?esc(r.dur)+' د':''}</td><td><span class="chip ${r.level==='ready'?'good':r.level==='training'?'warn':''}">${REPL[r.level]||'جديد'}</span></td>
@@ -1581,7 +1581,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mcq'){mcQ=e.target.value
 document.addEventListener('change',e=>{if(e.target.id==='mcu_so'&&window.__mcu)window.__mcu.setSo(e.target.value)});
 function vCamp(){
   const l=campsSorted(),c=campCur();
-  const head=`${readOnly()}<div class="bar-row"><p>برمجة التربصات التدريبية: البرنامج العام (الدخول والمغادرة والوجبات والصلوات والتدريب)، والأناشيد المقترحة، والمهام مع مسؤوليها من الأعضاء. يُحفظ كل تربص بتاريخه ليبقى مرجعًا للتربصات القادمة، ويمكنك نسخ تربص سابق وتعديله.</p><div class="rowact">${addBtn('campnew','تربص جديد')}${perms.edit&&l.length?'<button class="btn ghost" data-act="campclone">نسخ من تربص سابق</button>':''}${archBtn()}${ioBtns()}</div></div>`;
+  const head=`${readOnly()}<div class="bar-row"><p>برمجة التربصات التدريبية: البرنامج العام (الدخول والمغادرة والوجبات والصلوات والتدريب)، والأناشيد المقترحة، والمهام مع مسؤوليها من الأعضاء. يُحفظ كل تربص بتاريخه ليبقى مرجعًا للتربصات القادمة، ويمكنك نسخ تربص سابق وتعديله.</p><div class="rowact">${addBtn('campnew','تربص جديد')}${perms.edit&&l.length?'<button class="btn ghost" data-act="campclone">نسخ من تربص سابق</button>':''}${archBtn()}</div></div>`;
   if(!c)return head+`<div class="empty"><b>لا تربصات بعد</b>أنشئ أول تربص ثم أضف برنامجه ومهامه وأناشيده.</div>`;
   const chips=`<div class="rowact" style="margin:0 0 12px">${l.map(x=>{const st=campState(x);return`<button class="btn ${x.id===c.id?'':'ghost'} sm" data-act="campsel" data-id="${x.id}">${CD[x.id]?'\u{25CF} ':''}${esc(x.title)} · ${fdate(x.start)} <small>${st==='done'?'منتهٍ':st==='now'?'جارٍ':'قادم'}</small></button>`}).join('')}</div>`;
   const bar=CD[c.id]&&perms.edit?`<div class="notice warn" style="position:sticky;top:8px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>تعديلات غير محفوظة في «${esc(c.title)}»</b><span style="flex:1"></span><button class="btn" data-act="campsave" data-id="${c.id}">\u{1F4BE} حفظ التربص</button><button class="btn ghost" data-act="campdiscard" data-id="${c.id}">تجاهل التعديلات</button></div>`:'';
@@ -1725,7 +1725,7 @@ function vGear(){
   const canC=perms.edit&&flag('gcat');
   const chip=g=>`<span class="chip ${g.cond==='broken'?'bad':g.cond==='repair'?(g.rdue&&g.rdue<td?'bad':'warn'):'good'}">${GCOND[g.cond]||'جيد'}</span>${g.cond==='repair'&&g.rdue?`<br><small>الأجل: ${fdate(g.rdue)}${g.rdue<td?' — فات الأجل':''}</small>`:''}`;
   return`${readOnly()}
-  <div class="bar-row"><p>جرد عتاد الفرقة (الصوتيات والآلات واللباس) ومن بعهدته كل قطعة وحالتها. القطعة التي تحتاج إصلاحًا تُحدَّد لها مهلة، والفاسدة تنتقل إلى سلة المهملات.</p><div class="rowact">${addBtn('gear','إضافة قطعة')}${canC?'<button class="btn ghost" data-act="gearcats">تحرير الفئات وقطعها</button>':''}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>جرد عتاد الفرقة (الصوتيات والآلات واللباس) ومن بعهدته كل قطعة وحالتها. القطعة التي تحتاج إصلاحًا تُحدَّد لها مهلة، والفاسدة تنتقل إلى سلة المهملات.</p><div class="rowact">${addBtn('gear','إضافة قطعة')}${canC?'<button class="btn ghost" data-act="gearcats">تحرير الفئات وقطعها</button>':''}${archBtn()}</div></div>
   <div class="rowact" style="margin:0 0 10px">${gearT?`<button class="btn sm" data-act="geartr" data-id="0">← العودة إلى الجرد</button><span class="chip">سلة مهملات العتاد (${tr.length})</span>`:`<button class="btn ${gearF==='all'?'':'ghost'} sm" data-act="gearf" data-id="all">الكل (${all.length})</button>${Object.entries(GCAT).map(([k,lb])=>`<button class="btn ${gearF===k?'':'ghost'} sm" data-act="gearf" data-id="${k}">${esc(lb)} (${all.filter(g=>g.cat===k).length})</button>`).join('')}${bad?`<span class="chip warn">${bad} تحتاج متابعة</span>`:''}${late?`<span class="chip bad">${late} فات أجل إصلاحها</span>`:''}<button class="btn ghost sm" data-act="geartr" data-id="1">\u{1F5D1} سلة المهملات (${tr.length})</button>`}</div>
   <section class="panel"><header><h3>${gearT?'سلة المهملات':'الجرد'}</h3><small>${l.length}</small></header>
   ${l.length?`<div class="tablewrap"><table><thead><tr><th>القطعة</th><th>الفئة</th><th class="r">العدد</th><th>${gearT?'تاريخ الإلقاء':'الحالة'}</th><th>بعهدة</th><th></th></tr></thead><tbody>${l.map(g=>`<tr><td><b>${esc(g.name)}</b>${g.note?`<br><small>${esc(g.note)}</small>`:''}</td><td>${esc(GCAT[g.cat]||'')}</td><td class="r num">${esc(g.qty||'')}</td><td>${gearT?(g.trashAt?esc(fdate(isoOf(g.trashAt))):'—'):chip(g)}</td><td>${esc(g.holder||'—')}</td>
@@ -1766,7 +1766,7 @@ function vMeetings(){
   if(!officeOK())mtSub='assoc';const list=S.meetings.filter(x=>yearOf(x.date)===year&&mkOf(x)===mtSub).sort(byDateDesc),ASC=mtSub==='assoc';
   return`${readOnly()}
   <div class="subtabs" role="tablist" style="margin-bottom:10px">${officeOK()?`<button class="btn ${ASC?'ghost':''}" role="tab" aria-selected="${!ASC}" data-act="mtsub" data-id="office">جلسات المكتب</button>`:''}<button class="btn ${ASC?'':'ghost'}" role="tab" aria-selected="${ASC}" data-act="mtsub" data-id="assoc">جلسات الجمعية</button></div>
-  <div class="bar-row"><p>${ASC?'تقارير جلسات الجمعية (الجمعية العامة والجلسات الموسّعة): الحاضرون والمحاور والقرارات.':'تقارير جلسات المكتب: الحاضرون والتاريخ والمكان ومحاور اللقاء والقرارات، مع مراجعة قرارات الجلسة السابقة.'}</p><div class="rowact">${addBtn('meeting',ASC?'إضافة جلسة جمعية':'إضافة جلسة مكتب')}${archBtn()}${ioBtns()}</div></div>
+  <div class="bar-row"><p>${ASC?'تقارير جلسات الجمعية (الجمعية العامة والجلسات الموسّعة): الحاضرون والمحاور والقرارات.':'تقارير جلسات المكتب: الحاضرون والتاريخ والمكان ومحاور اللقاء والقرارات، مع مراجعة قرارات الجلسة السابقة.'}</p><div class="rowact">${addBtn('meeting',ASC?'إضافة جلسة جمعية':'إضافة جلسة مكتب')}${archBtn()}</div></div>
   ${list.length?`<div class="cards">${list.map(x=>{const at=Object.keys(x.att||{}).filter(k=>x.att[k]);return`<article class="soiree"><div class="hd"><div class="tt"><b>${esc(x.title||MKT[mkOf(x)])}</b><span><small class="num">${fdate(x.date)}${x.time||x.tend?' · '+esc(rngT(x.time,x.tend)):''}</small>${x.place?` <small>· ${esc(x.place)}</small>`:''}</span></div>
    ${perms.edit?`<div class="rowact"><button class="btn ghost sm" data-act="meeting" data-id="${x.id}">تعديل</button>${perms.del?`<button class="btn danger sm" data-act="del" data-c="meetings" data-id="${x.id}">حذف</button>`:''}</div>`:''}</div>
    <div class="soi-meta"><span><span class="k">الحاضرون (${at.length}):</span> ${at.length?esc(at.map(memName).join('، ')):'—'}</span></div>
@@ -2035,7 +2035,7 @@ function vAnalytics(){
   const BL=bankLedger().list,t0=BL.length?new Date(BL[0].date).getTime():0,t1=BL.length?new Date(BL[BL.length-1].date).getTime():0;
   const bx=BL.map((t,i)=>t1>t0?(new Date(t.date).getTime()-t0)/(t1-t0):i/Math.max(1,BL.length-1));
   const c9=chartCard('الرصيد البنكي عبر الزمن','كل الحركات',null,lineChart(bx,BL.map(t=>t.bal),BL.length?[{p:0,t:fdate(BL[0].date),a:'start'},{p:1,t:fdate(BL[BL.length-1].date),a:'end'}]:[],'var(--s1)',i=>`${fdate(BL[i].date)}\n${BL[i].note||''}\nالرصيد: ${fmt(BL[i].bal)} د.ج`),['التاريخ','البيان','الرصيد'],BL.map(t=>[fdate(t.date),t.note||'',fmt(t.bal)]));
-  return`<div class="bar-row"><p>قراءات السنة المختارة (${Y}) في أرقام ورسوم. مرّر المؤشر فوق أي عمود أو شريط لترى قيمته، وافتح «عرض كجدول» لأي رسم.</p><div class="rowact">${archBtn()}${ioBtns()}</div></div>
+  return`<div class="bar-row"><p>قراءات السنة المختارة (${Y}) في أرقام ورسوم. مرّر المؤشر فوق أي عمود أو شريط لترى قيمته، وافتح «عرض كجدول» لأي رسم.</p><div class="rowact">${archBtn()}</div></div>
   <div class="kpis">${tiles.map(t=>`<div class="kpi" style="--k:${t[2]}"><div class="l">${t[0]}</div><div class="v" style="font-size:21px">${t[1]}</div><div class="s">${t[3]}</div></div>`).join('')}</div>
   <div class="charts">${c1}${c2}${c3}${c4}${c5}${c6}${c7}${c8}${c9}</div>`}
 
@@ -2123,6 +2123,15 @@ async function archRestore(a){
   try{for(let i=0;i<ops.length;i+=300)await db.batch(ops.slice(i,i+300));await db.doc('archive/'+a.id).update({restoredAt:Date.now(),restoredBy:curName()});toast('استُعيدت المعلومات: '+archSum(a.raw))}catch(e){toast((e&&e.message)||'تعذّرت الاستعادة')}}
 const isNum=c=>/^[\d.,\-−+٪%/ —]+$/.test(c)&&/\d/.test(c);
 function secTable(sc){return`<h3 style="padding:14px 16px 0">${esc(sc.h)}</h3><div class="tablewrap"><table><thead><tr>${sc.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${sc.rows.map(r=>`<tr>${r.map(c=>`<td class="${isNum(String(c))?'num':''}">${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${sc.cols.length}">لا بيانات</td></tr>`}</tbody></table></div>`}
+const IOEXP=['soirees','expenses','grant','bank','attendance','camp','analytics','members','repertoire','gear','meetings','forms'];
+function vIO(){
+  const ex=flag('exp'),im=flag('imp');
+  const rows=IOEXP.filter(t=>lvl(t)>=1).map(t=>{
+    const canImp=im&&lvl(t)>=2&&IMPS[t];
+    return`<tr><td><b>${esc((TABFULL[t]||t).split(' — ')[0])}</b></td><td class="io-b">${ex?`<button class="btn ghost sm" data-act="export" data-id="${t}">تصدير</button>`:'<small>—</small>'}</td><td class="io-b">${canImp?`<button class="btn ghost sm" data-act="import" data-id="${t}">استيراد</button>`:'<small>—</small>'}</td></tr>`}).join('');
+  return`<div class="bar-row"><p>مكان واحد لتصدير بيانات الدفتر إلى Excel أو PDF، واستيراد صفوف من ملف Excel أو CSV. اختر القسم ثم الزر. الاستيراد يضيف صفوفًا جديدة فقط ولا يحذف شيئًا، ويُظهر لك ما سيُقبل وما سيُرفض قبل الحفظ.</p></div>
+  <section class="card" style="padding:0"><div class="tablewrap"><table><thead><tr><th>القسم</th><th>تصدير</th><th>استيراد</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  ${perms.admin?`<section class="card"><h3 style="margin-top:0">نسخة احتياطية كاملة</h3><p class="hint">تنزيل كل بيانات الدفتر (الأعضاء، السهرات، الحضور، المصاريف، التربصات، الخرجات…) في ملف واحد تحتفظ به، دون الرموز السرية والمحادثات. يأخذ الخادم أيضًا نسخة أسبوعية تلقائيًا. ${bakInfo()}</p><button class="btn" data-act="bakdl">تنزيل نسخة احتياطية</button></section>`:''}`}
 function vArchive(){
   const list=S.archive.filter(a=>archFilter==='all'||a.tab===archFilter).sort((a,b)=>num(b.savedAt)-num(a.savedAt));
   const doms=TABS.map(t=>t[0]).filter(k=>list.some(a=>a.tab===k));
@@ -2130,7 +2139,7 @@ function vArchive(){
    ${a.note?`<div class="body" style="padding-top:0"><small>${esc(a.note)}</small></div>`:''}${a.raw?`<div class="body" style="padding-top:0"><small>المحتوى: ${esc(archSum(a.raw)||'—')}</small></div>`:''}${(a.sections||[]).map(secTable).join('')}
    <div class="body"><div class="rowact">${lvl(a.tab)>=2&&a.raw&&Object.keys(a.raw).length?`<button class="btn" data-act="archrestore" data-id="${a.id}">استعادة هذه المعلومات</button>`:(a.raw?'':'<small>نسخة قديمة بلا إمكانية استعادة.</small>')}${perms.edit&&perms.del?`<button class="btn danger sm" data-act="del" data-c="archive" data-id="${a.id}">حذف النسخة</button>`:''}</div></div></details></article>`;
   return`<div class="bar-row"><p>نسخ محفوظة مصنَّفة حسب مجالات الدفتر. اضغط «حفظ في الأرشيف» داخل أي قسم لحفظ نسخة وتفريغه، وتعود المعلومات بزر «استعادة».</p>
-  <div class="rowact">${ioBtns()}</div><div class="field" style="flex-direction:row;align-items:center"><label for="archf">المجال</label><select id="archf" data-act="archf"><option value="all">الكل</option>${TABS.filter(t=>!['archive','settings','whatsapp'].includes(t[0])).map(([k])=>`<option value="${k}" ${archFilter===k?'selected':''}>${TABFULL[k]}</option>`).join('')}</select></div></div>
+  <div class="field" style="flex-direction:row;align-items:center"><label for="archf">المجال</label><select id="archf" data-act="archf"><option value="all">الكل</option>${TABS.filter(t=>!['archive','settings','whatsapp'].includes(t[0])).map(([k])=>`<option value="${k}" ${archFilter===k?'selected':''}>${TABFULL[k]}</option>`).join('')}</select></div></div>
   ${doms.length?doms.map(k=>`<section style="margin-bottom:18px"><h2 style="font-size:17px;margin:0 0 8px;display:flex;gap:8px;align-items:center">${esc(TABFULL[k]||k)} <span class="chip">${list.filter(a=>a.tab===k).length}</span></h2><div class="cards">${list.filter(a=>a.tab===k).map(card).join('')}</div></section>`).join(''):'<section class="panel"><div class="empty"><b>الأرشيف فارغ</b>لم تُحفظ نسخ بعد.</div></section>'}`}
 
 /* ---------- نوافذ ---------- */
@@ -2452,7 +2461,7 @@ document.addEventListener('click',async ev=>{
   if(a==='genpin'){const f=$('#f_pin');if(f)f.value=genPin();return}
   if(a==='userrm'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=b.dataset.lbl||'إزالة'}},3000);return}
     try{await db.doc('users/'+id).delete();toast('حُذف الحساب')}catch(e){toast('تعذّرت الإزالة')}return}
-  if(a==='export')return exportModal();
+  if(a==='export')return exportModal(id);
   if(a==='help')return helpModal();
   if(a==='bell')return pushModal();
   if(a==='pushon')return pushOn();
@@ -2460,8 +2469,8 @@ document.addEventListener('click',async ev=>{
   if(a==='pushtest'){const r=await srv('pushTest',auth.token);return toast(r&&r.ok?'أُرسل إشعار تجريبي — ينبغي أن يصلك خلال ثوانٍ.':((r&&r.msg)||'تعذّر الإرسال'))}
   if(a==='pushpref'){const pr=pushPrefsL();pr[id]=b.checked;try{localStorage.setItem('troupe_pp',JSON.stringify(pr))}catch(e){}const sub=await pushSubCur();if(sub)try{await srv('pushPrefs',auth.token,sub.endpoint,pr)}catch(e){}return}
   if(a==='bakdl')return backupDownload();
-  if(a==='import')return importModal();
-  if(a==='tmpl'){try{await exportTemplate(tab)}catch(e){merr(e.message||'تعذّر إنشاء القالب.')}return}
+  if(a==='import')return importModal(id);
+  if(a==='tmpl'){try{await exportTemplate(IMPT||tab)}catch(e){merr(e.message||'تعذّر إنشاء القالب.')}return}
   if(a==='callext'){const mid=($('#extsel')||{}).value,d=attDrafts[selEv];if(!mid||!d)return;d.map[mid]={s:'present',mins:0};return render()}
   if(a==='logorm'){logoDraft='';const p=$('#logoprev');if(p){p.hidden=true;p.removeAttribute('src')}return}
   if(a==='msave'||a==='msave2'){if(!cur)return;b.disabled=true;merr('');cont=a==='msave2';try{await cur.save()}finally{cont=false;b.disabled=false}return}
@@ -2818,9 +2827,9 @@ function meetingsDocHtml(from,to){
      +(m.decisions?`<h3 ${H3}>القرارات</h3><p ${P}>${nl(m.decisions)}</p>`:'')
      +(tk.length?`<h3 ${H3}>المهام والمتابعة</h3><ul style="margin:2px 0 6px;padding-right:20px">`+tk.map(k=>`<li ${LI}><b>${esc(k.title)}</b> — المسؤول: ${esc(k.owner?memName(k.owner):'غير محدد')}${k.due?' — الموعد: '+esc(fdate(k.due)):''} — ${k.done?'منجزة':'مفتوحة'}${k.note?'<br><span style="color:#56637F">'+esc(k.note)+'</span>':''}</li>`).join('')+'</ul>':'')}).join('');
   return{body,count:l.length}}
-function exportModal(){
-  if(tab==='repertoire')return repExportModal();
-  const t=tab,to=year<new Date().getFullYear()?year+'-12-31':today();
+function exportModal(t0){
+  const t=t0||tab;if(t==='repertoire')return repExportModal();
+  const to=year<new Date().getFullYear()?year+'-12-31':today();
   openModal({title:'تصدير — '+TABFULL[t],label:'تصدير',html:`${t==='meetings'?'<p class="hint" style="margin:0">يُصدَّر تقرير الجلسات كمستند PDF: عنوان ونص لكل جلسة ومحور ومهمة.</p>':t==='forms'?'<p class="hint" style="margin:0">يُصدَّر كمستند PDF. اختر طلبًا واحدًا أو كل الطلبات ضمن المدى.</p>'+sel('الطلبات','x_rq',[['all','كل الطلبات ضمن المدى'],...[...S.hreq].sort((a,b)=>num(b.createdAt)-num(a.createdAt)).map(r=>[r.id,hreqTitle(r)+(r.hon?' — '+r.hon:'')+' · '+r.name])],'all'):sel('الصيغة','x_fmt',[['xlsx','Excel (.xlsx)'],['pdf','PDF']],'xlsx')}<div class="grid2">${fld('من يوم','x_from','date',year+'-01-01')}${fld('إلى يوم','x_to','date',to)}</div><p class="hint" style="margin:0">${t==='members'?'قائمة الأعضاء لا ترتبط بتاريخ، فتُصدَّر كاملة.':t==='grant'?'تُحسب المنحة لكل سنة تقع ضمن المدى.':'يشمل التصدير ما وقع بين اليومين، ويدخل اليومان نفسهما.'}</p>`,
   save:async()=>{const from=v('x_from'),to=v('x_to');if(!from||!to||from>to)return merr('حدّد مدى صحيحًا: «من يوم» يسبق «إلى يوم».');
     if(t==='meetings'){const d=meetingsDocHtml(from,to);if(!d.count)return merr('لا توجد جلسات ضمن هذا المدى.');merr('جارٍ التجهيز…');try{await exportPdf((cfg().name||'الفرقة')+' — تقرير الجلسات من '+fdate(from)+' إلى '+fdate(to),[],'جلسات المكتب '+from+' إلى '+to+'.pdf',d.body);closeModal()}catch(e){merr(e.message||'تعذّر التصدير.')}return}
@@ -2891,8 +2900,9 @@ const IMPS={
     await db.batch(ops)}}
 };
 const schemaCols=t=>IMPS[t].withMembers?[...IMPS[t].cols,...memCols()]:IMPS[t].cols;
-function importModal(){
-  const t=tab,sc=IMPS[t];IMP=null;
+let IMPT='';
+function importModal(t0){
+  const t=t0||tab,sc=IMPS[t];IMP=null;IMPT=t;
   openModal({title:'استيراد — '+TABFULL[t],label:'استيراد',html:`<p class="hint" style="margin:0">ارفع ملف Excel (.xlsx) أو CSV. الأعمدة بالترتيب: <b>${schemaCols(t).map(esc).join('، ')}</b>.${sc.withMembers?' أسماء الأعضاء أعمدة إضافية في الصف الأول.':''}</p>
    <div class="rowact"><button class="btn ghost sm" type="button" data-act="tmpl">تنزيل قالب Excel منسّق</button></div>
    <div class="field"><label for="imp_file">الملف</label><input id="imp_file" type="file" accept=".xlsx,.xls,.csv"></div><div id="imp_info" class="io-info hint"></div>`,
@@ -2902,12 +2912,12 @@ async function readImport(file){
   const info=$('#imp_info');IMP=null;if(!info||!file)return;info.textContent='جارٍ قراءة الملف…';
   try{await loadLib('xlsx');const wb=/\.csv$/i.test(file.name)?XLSX.read(await file.text(),{type:'string',cellDates:true}):XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const wsn=wb.SheetNames.find(n=>/^(البيانات|data)$/i.test(n.trim()))||wb.SheetNames.find(n=>n.trim()!=='تعليمات')||wb.SheetNames[0];
-    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wsn],{header:1,defval:'',raw:true}),want=new Set(schemaCols(tab).map(norm));
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wsn],{header:1,defval:'',raw:true}),want=new Set(schemaCols(IMPT).map(norm));
     let hi=aoa.findIndex(r=>r.filter(c=>want.has(norm(c))).length>=Math.min(2,want.size));if(hi<0)hi=0;
     const hdr=(aoa[hi]||[]).map(norm),idxMap=[];let rows=[];
     aoa.slice(hi+1).forEach((r,k)=>{const o={};hdr.forEach((h,j)=>{if(h&&!(h in o))o[h]=r[j]===undefined?'':r[j]});if(Object.values(o).some(x=>norm(x)!=='')){rows.push(o);idxMap.push(hi+k+2)}});
     if(!rows.length){info.textContent='الملف فارغ.';return}if(rows.length>500){info.textContent='الملف أكثر من ٥٠٠ صف. قسّمه إلى ملفات أصغر.';return}
-    const res=IMPS[tab].parse(rows);res.errors=res.errors.map(e=>e.replace(/^الصف (\d+)/,(m,n)=>'الصف '+(idxMap[+n-2]||n)));IMP=res;
+    const res=IMPS[IMPT].parse(rows);res.errors=res.errors.map(e=>e.replace(/^الصف (\d+)/,(m,n)=>'الصف '+(idxMap[+n-2]||n)));IMP=res;
     info.innerHTML=`<b class="pos">${res.items.length}</b> صف صالح، <b class="neg">${res.errors.length}</b> مرفوض.`+(res.errors.length?'<ul>'+res.errors.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')+(res.errors.length>8?'<li>…</li>':'')+'</ul>':'')}
   catch(e){info.textContent='تعذّرت قراءة الملف: '+(e.message||'')}}
 
@@ -3344,7 +3354,7 @@ function vForms(){
   const fl=rq.filter(r=>formF==='all'||(r.st||'new')===formF),cn=k=>rq.filter(r=>(r.st||'new')===k).length,td=today(),min=(()=>{const d=new Date(Date.now()+15*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
   const cnt=h=>S.hreq.filter(r=>r.hostId===h.id).length;
   return`${readOnly()}
-  <div class="bar-row"><p>يملأ صاحب السهرة الاستمارة من رابطه الخاص دون أن يرى المنصة. تصل الطلبات هنا، وتُحوَّل بضغطة إلى «الطلبات» في السهرات، ثم تظهر له حالة طلبه تلقائيًا.</p><div class="rowact">${addBtn('hostadd','رابط جديد لصاحب سهرة')}${perms.edit?'<button class="btn ghost" data-act="hportal">نصوص البوابة</button>':''}<button class="btn ghost" data-act="hprev" data-id="">معاينة البوابة</button>${ioBtns()}</div></div>
+  <div class="bar-row"><p>يملأ صاحب السهرة الاستمارة من رابطه الخاص دون أن يرى المنصة. تصل الطلبات هنا، وتُحوَّل بضغطة إلى «الطلبات» في السهرات، ثم تظهر له حالة طلبه تلقائيًا.</p><div class="rowact">${addBtn('hostadd','رابط جديد لصاحب سهرة')}${perms.edit?'<button class="btn ghost" data-act="hportal">نصوص البوابة</button>':''}<button class="btn ghost" data-act="hprev" data-id="">معاينة البوابة</button></div></div>
   <section class="panel"><header><h3>\u{1F310} الرابط العام لطلب سهرة</h3><small>${S.settings.hostPublic===true?'<span class="chip good">مفعّل</span>':'<span class="chip bad">متوقف</span>'}</small></header><div class="body"><p class="hint">رابط واحد تنشره للجميع (فيسبوك، واتساب، إنستغرام…). من يملؤه تصلك طلبته هنا «جديد» فقط، ولا يُنشَر شيء للأعضاء قبل أن تحوّلها أنت إلى سهرة.</p><div class="rowact"><input readonly dir="ltr" value="${esc(hostLink({tok:'OpenRequestForm'}))}" style="flex:1;min-width:220px" onfocus="this.select()"><button class="btn ghost sm" data-act="pubcopy">نسخ الرابط</button><button class="btn ghost sm" data-act="pubwa">مشاركة عبر واتساب</button>${isAdminU()?`<button class="btn sm" data-act="pubtog">${S.settings.hostPublic===true?'إيقاف الرابط العام':'تفعيل الرابط العام'}</button>`:''}</div></div></section>
   <section class="panel"><header><h3>روابط أصحاب السهرات</h3><small>${hs.length}</small></header>
   ${hs.length?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th class="r">الطلبات</th><th>الرابط</th><th></th></tr></thead><tbody>${hs.map(h=>`<tr${h.active===false?' style="opacity:.55"':''}><td><b>${esc(h.name)}</b>${h.note?`<br><small>${esc(h.note)}</small>`:''}${h.active===false?' <span class="chip bad">موقوف</span>':''}</td><td dir="ltr" class="num">${esc(h.phone||'—')}</td><td class="r num">${cnt(h)}</td><td><div class="rowact"><button class="btn ghost sm" data-act="hcopy" data-id="${h.id}">نسخ الرابط</button>${h.phone&&waNum(h.phone)?`<button class="btn ghost sm" data-act="hwa" data-id="${h.id}">إرسال عبر واتساب</button>`:''}<button class="btn ghost sm" data-act="hprev" data-id="${h.id}">معاينة</button></div></td>
