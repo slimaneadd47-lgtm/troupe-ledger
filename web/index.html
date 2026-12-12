@@ -684,7 +684,7 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 <div class="wrap" id="app" hidden>
   <aside class="side"><header class="top">
     <div class="brand"><img id="logo" alt="شعار الفرقة" hidden><div><div class="eyebrow" id="orgline">التسيير المالي للفرقة الإنشادية</div><h1 id="apptitle">دفتر الفرقة</h1></div><button class="btn ghost sm" id="brandbtn" data-act="brand" title="تعديل اسم المنصة وعنوانها" aria-label="تعديل اسم المنصة" hidden>✎</button></div>
-    <div class="yearbox"><span class="chip good" id="rolebadge"></span><button class="btn ghost sm" id="helpbtn" data-act="help" aria-label="مساعدة وما الجديد" title="مساعدة وما الجديد">؟</button><button class="btn ghost sm" id="outbtn" data-act="logout">خروج</button><label for="year">السنة</label><select id="year"></select></div>
+    <div class="yearbox"><span class="chip good" id="rolebadge"></span><button class="btn ghost sm" id="bellbtn" data-act="bell" aria-label="الإشعارات">🔕</button><button class="btn ghost sm" id="helpbtn" data-act="help" aria-label="مساعدة وما الجديد" title="مساعدة وما الجديد">؟</button><button class="btn ghost sm" id="outbtn" data-act="logout">خروج</button><label for="year">السنة</label><select id="year"></select></div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الدفتر"></nav><button class="btn ghost sm" data-fxopen type="button" style="margin-top:8px">🎨 خيارات الإصدار (خطوط وألوان)</button></aside>
   <div class="mainc"><section class="kpis" id="kpis" aria-label="ملخص السنة"></section>
@@ -983,7 +983,7 @@ function render(){
   winPrev=!!WIN;
   campSkin(WIN&&tab==='camp');if(!(WIN&&tab==='camp')){const cp=$('#cstyle');if(cp)cp.remove()}
   if(WIN)repaintWin();
-  window.scrollTo(0,y);newsOnce()}
+  window.scrollTo(0,y);newsOnce();pushOnce()}
 
 const CSK='troupe_campstyle',CFONTS=[['Tajawal','تجوال'],['IBM Plex Sans Arabic','IBM Plex'],['Cairo','القاهرة'],['Amiri','أميري (نسخ)'],['Tahoma','تاهوما']];
 const campStyleGet=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return{}}};
@@ -1275,6 +1275,53 @@ function vHome(){
   ${adm&&ckDone<CK.length?`<section class="panel"><header><h3>تهيئة المنصة</h3><small><bdi class="num">${ckDone}/${CK.length}</bdi></small></header><div class="prog" role="progressbar" aria-valuenow="${ckDone}" aria-valuemax="${CK.length}"><i style="width:${Math.round(ckDone/CK.length*100)}%"></i></div>${CK.map(c=>`<div class="chk ${c[1]?'ok':''}"><span class="dot">${c[1]?'✓':''}</span><span class="tx">${c[0]}</span>${c[1]?'':`<button class="btn ghost sm" data-act="${c[2]==='remcfg'?'remcfg':'tab'}" data-id="${c[2]}">${c[3]}</button>`}</div>`).join('')}</section>`:''}`}
 
 /* ===== المساعدة وما الجديد + النسخ الاحتياطي ===== */
+
+/* ===== الرجوع: زر التطبيق + إيماءة/زر الرجوع في الهاتف (يغلق الطبقة العليا بدل إغلاق التطبيق) ===== */
+let HD=0,HIGN=0,HLAST=0;
+const hModalOpen=()=>{const m=$('#modal');return !!(m&&!m.hidden&&m.querySelector('.sheet'))};
+const hSub=()=>{try{if(msgrOn())return MS.view!=='chats'||!!CM.conv;return tab==='community'&&WIN&&!!CM.conv}catch(e){return false}};
+const hLayers=()=>{if(!auth)return 0;let n=0;if(WIN&&tab!=='home'&&!msgrOn())n++;if(hSub())n++;if(hModalOpen())n++;return n};
+function hClose(){try{if(hModalOpen()){const b=document.querySelector('#modal [data-act=mclose]');if(b)b.click();else{$('#modal').hidden=true;$('#modal').innerHTML='';cur=null}return}
+  if(hSub()){CM.conv=false;if(msgrOn())MS.view='chats';return render()}
+  if(WIN&&tab!=='home')return winClose()}catch(e){}}
+function hSync(){const L=hLayers();
+  while(HD<L){try{const u=location.href;if(HD===0)history.replaceState({L:0},'',location.pathname+location.search);history.pushState({L:HD+1},'',u)}catch(e){break}HD++}
+  if(HD>L){const k=HD-L;HD=L;HIGN+=k;try{history.go(-k)}catch(e){HIGN=0}}}
+function hInit(){try{history.replaceState({L:-1},'',location.href);history.pushState({L:0},'',location.href)}catch(e){return}
+  addEventListener('popstate',()=>{
+    if(HIGN>0){HIGN--;return}
+    if(HD>0){HD--;hClose();return}
+    if(Date.now()-HLAST<2200){HLAST=0;history.back();return}
+    HLAST=Date.now();toast('اضغط رجوع مرة أخرى للخروج من التطبيق');try{history.pushState({L:0},'',location.href)}catch(e){}});
+  setInterval(hSync,350);document.addEventListener('click',()=>setTimeout(hSync,40),true)}
+hInit();
+/* ===== الإشعارات الذكية ===== */
+const PUSHOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol!=='file:';
+const b64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const pushSubCur=async()=>{try{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(e){return null}};
+const pushPrefsL=()=>{try{return{msg:true,ev:true,req:true,...JSON.parse(localStorage.getItem('troupe_pp')||'{}')}}catch(e){return{msg:true,ev:true,req:true}}};
+async function bellRefresh(){const on=PUSHOK()&&Notification.permission==='granted'&&!!(await pushSubCur());document.querySelectorAll('[data-act=bell]').forEach(b=>{b.textContent=on?'\u{1F514}':'\u{1F515}';b.title=on?'الإشعارات مفعّلة':'تفعيل الإشعارات'})}
+async function pushModal(){
+  let html='';const pr=pushPrefsL();
+  if(!PUSHOK())html=`<p>هذا المتصفح لا يدعم الإشعارات.</p><p class="hint">على الآيفون: ثبّت المنصة أولًا من زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحها من الأيقونة وفعّل الإشعارات (يتطلب iOS 16.4 فما فوق).</p>`;
+  else if(Notification.permission==='denied')html=`<p>الإشعارات محظورة لهذا الموقع.</p><p class="hint">فعّلها من إعدادات المتصفح أو الجهاز (إعدادات الموقع ← الإشعارات ← سماح) ثم أعد فتح هذه النافذة.</p>`;
+  else{const sub=await pushSubCur(),on=!!sub&&Notification.permission==='granted';
+    html=on?`<p>الإشعارات <b style="color:var(--good,#15803d)">مفعّلة</b> على هذا الجهاز.</p><div class="pf-f" style="gap:10px;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="pushpref" data-id="msg" ${pr.msg?'checked':''}> الرسائل الجديدة</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="pushpref" data-id="ev" ${pr.ev?'checked':''}> ملخص المواعيد والمناسبات (صباحًا لليوم، ومساءً لليوم التالي)</label>${perms.admin?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="pushpref" data-id="req" ${pr.req?'checked':''}> طلبات السهرات الجديدة</label>`:''}</div><div class="rowact"><button class="btn" data-act="pushtest">إرسال إشعار تجريبي</button><button class="btn ghost" data-act="pushoff">إيقاف على هذا الجهاز</button></div>`
+      :`<p>فعّل الإشعارات لتصلك الرسائل الجديدة والمواعيد القادمة حتى والتطبيق مغلق.</p><button class="btn" data-act="pushon">\u{1F514} تفعيل الإشعارات</button>`;
+    html+=`<ul class="hint" style="margin:14px 0 0;padding-inline-start:18px;line-height:1.9"><li>لا تصلك إلا الإشعارات التي تخصّك (مواعيدك ومهامك ومحادثاتك).</li><li>لا إشعارات صوتية بين العاشرة ليلًا والسابعة صباحًا.</li><li>الرسائل المتتابعة في المحادثة نفسها تُدمج في إشعار واحد.</li><li>لا يظهر إشعار والتطبيق مفتوح أمامك.</li></ul>`}
+  openModal({title:'الإشعارات',label:'تم',html,save:async()=>closeModal()})}
+async function pushOn(){try{const k=await srv('pushKey');if(!k||!k.ok)return toast('الإشعارات لم تُفعَّل على الخادم بعد.');const perm=await Notification.requestPermission();if(perm!=='granted')return toast('لم يُسمح بالإشعارات.');
+  const r=await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
+  const x=await srv('pushSub',auth.token,sub.toJSON(),pushPrefsL());if(!x||!x.ok)return toast((x&&x.msg)||'تعذّر التفعيل.');toast('فُعّلت الإشعارات ✓');await bellRefresh();closeModal();pushModal()}catch(e){toast('تعذّر التفعيل: '+(e.message||''))}}
+async function pushOff(){try{const sub=await pushSubCur();if(sub){try{await srv('pushUnsub',auth.token,sub.endpoint)}catch(e){}await sub.unsubscribe()}toast('أُوقفت الإشعارات على هذا الجهاز.');await bellRefresh();closeModal();pushModal()}catch(e){toast('تعذّر الإيقاف.')}}
+let _pOnce=false;
+async function pushOnce(){if(_pOnce||!auth)return;_pOnce=true;
+  try{const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+(g!=='home'?'#'+g:''));goTo(g)}}catch(e){}
+  try{if(PUSHOK()&&Notification.permission==='granted'){const sub=await pushSubCur();if(sub)await srv('pushSub',auth.token,sub.toJSON(),pushPrefsL())}}catch(e){}
+  bellRefresh()}
+function goTo(id){if(!auth||!TABS.some(t=>t[0]===id)||lvl(id)<1||msgrOn())return;if(id==='home'){WIN=false;tab='home';try{history.replaceState(null,'','#')}catch(e){}return render()}tab=id;WIN=true;try{history.replaceState(null,'','#'+id)}catch(e){}render()}
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goTo(e.data.go)})}catch(e){}
+
 const APPV='2026.12.12';
 const NEWS=[['\u{1F4F2}','تثبيت المنصة كتطبيق','تظهر لك أيقونة بشعار الجمعية على الهاتف والحاسوب (من خيار «تثبيت» أو «إضافة إلى الشاشة الرئيسية»).'],['\u{1F4AC}','فضاء الأعضاء بنمط الواتساب','بحث ومرشحات وصور للأعضاء والمجموعات وملف شخصي يملؤه كل عضو.'],['\u{1F68C}','الخرجات والسفريات','برنامج ومشاركون ومدفوعات وميزانية ونقل وتجهيزات ودعوة جاهزة للواتساب.'],['\u{1F399}\u{FE0F}','تبويب المنشطين','20 نموذج كلمة تنشيط و33 عبارة وأبيات، تُملأ بيانات صاحب الحفل تلقائيًا.'],['\u{1F4B0}','أسعار السهرات والتنبيهات','جدول أسعار حسب النوع، وتنبيه للسهرات بلا منشّط، وسهرات مجانية.'],['\u{1F310}','رابط عام لطلب سهرة','يُنشر للناس ويصلك الطلب في «بوابة أصحاب السهرات».'],['\u{1F4BE}','نسخة احتياطية كاملة','من الإعدادات: تنزيل ملف بكل بيانات الفرقة بضغطة.']];
 const HELP=[['\u{1F680}','البداية السريعة','أضف الأعضاء، ثم سجّل التدريبات من «الحضور»، وأنشئ السهرات من «السهرات»، وتابع المصاريف والمنحة والصندوق من أقسامها.'],['\u{1F465}','أعطِ كل عضو فضاءه','من «الأعضاء» انسخ رابط الفضاء وأرسله بواتساب؛ يرى العضو مهامه ومواعيده ويراسل الفرقة ويكمل ملفه.'],['\u{1F4F2}','واتساب','قوالب جاهزة تُملأ بياناتها تلقائيًا، وللرد على أصحاب السهرات قسم خاص.'],['\u{1F512}','الأمان','الرموز السرية مشفّرة. إن نسي مستخدم رمزه فاضغط «رمز جديد» عنده. لا تشارك مفتاح المالك.'],['\u{1F4BE}','النسخ الاحتياطي','يأخذ الخادم نسخة أسبوعية تلقائيًا، ويمكنك تنزيل نسخة كاملة بنفسك من «الإعدادات».'],['\u{1F50E}','بحث سريع','اضغط Ctrl+K للبحث عن عضو أو سهرة أو تربص أو نشيد من أي صفحة.']];
@@ -2320,7 +2367,7 @@ document.addEventListener('click',async ev=>{
   if(a==='login')return doLogin();
   if(a==='setup')return doSetup();
   if(a==='ownerin'){try{const ok_=prompt('مفتاح المالك:');if(!ok_)return;const r=await srv('ownerLogin',ok_.trim());if(!r.ok)return toast(r.msg||'هذا الحساب ليس مالك المنصة.');auth={kind:'owner',token:r.token,user:null};saveAuth();landSig='';await startSync();render()}catch(e){toast(e.message||'تعذّر الدخول')}return}
-  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};GAV={};AVSIG='';IMGC={};PR=null;try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
+  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};GAV={};AVSIG='';IMGC={};PR=null;try{pushSubCur().then(sb=>{if(sb)srv('pushUnsub',auth.token,sb.endpoint)}).catch(()=>{})}catch(e){}try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
   if(a==='wagrp'){waGrp=id;const R=waRecipientsSel();waSel=new Set(R.filter(r=>r.n).map(r=>r.k));return render()}
   if(a==='waall'){waRecipientsSel().forEach(r=>r.n&&waSel.add(r.k));return render()}
   if(a==='wanone'){waSel=new Set();return render()}
@@ -2407,6 +2454,11 @@ document.addEventListener('click',async ev=>{
     try{await db.doc('users/'+id).delete();toast('حُذف الحساب')}catch(e){toast('تعذّرت الإزالة')}return}
   if(a==='export')return exportModal();
   if(a==='help')return helpModal();
+  if(a==='bell')return pushModal();
+  if(a==='pushon')return pushOn();
+  if(a==='pushoff')return pushOff();
+  if(a==='pushtest'){const r=await srv('pushTest',auth.token);return toast(r&&r.ok?'أُرسل إشعار تجريبي — ينبغي أن يصلك خلال ثوانٍ.':((r&&r.msg)||'تعذّر الإرسال'))}
+  if(a==='pushpref'){const pr=pushPrefsL();pr[id]=b.checked;try{localStorage.setItem('troupe_pp',JSON.stringify(pr))}catch(e){}const sub=await pushSubCur();if(sub)try{await srv('pushPrefs',auth.token,sub.endpoint,pr)}catch(e){}return}
   if(a==='bakdl')return backupDownload();
   if(a==='import')return importModal();
   if(a==='tmpl'){try{await exportTemplate(tab)}catch(e){merr(e.message||'تعذّر إنشاء القالب.')}return}
@@ -3199,7 +3251,7 @@ function msMine(kind){const el=$('#cm_mine');if(!el)return;
    :sec('سهراتي القادمة',r.soirees.map(x=>card(x.title,[fdate(x.date),x.time,x.venue].filter(Boolean).join(' · '),`<span class="chip warn">${mpDays(x.date,td)}</span>`)),'لا سهرات مؤكدة مسندة إليك.')+sec('الحصص القادمة',r.events.map(x=>card(x.title,[fdate(x.date),x.time,x.place].filter(Boolean).join(' · '),`<span class="chip">${mpDays(x.date,td)}</span>`)),'لا حصص مجدولة بعد.')}
 function msgrRender(){let el=$('#msgr');if(!el){el=document.createElement('div');el.id='msgr';document.body.appendChild(el)}
   if(!el.dataset.init){el.dataset.init='1';const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-    el.innerHTML=`<aside class="ms-side"><header class="ms-top"><div style="flex:1"><b id="ms_t"></b><small id="ms_s"></small></div><button class="btn sm" id="ms_newg" data-gr="new" hidden>+ مجموعة</button><button class="btn ghost sm" data-act="logout" aria-label="تسجيل الخروج">خروج</button></header><div class="ms-search" id="ms_sr"><input id="ms_q" type="search" placeholder="بحث في المحادثات…" aria-label="بحث"></div><div class="ms-body" id="ms_body"></div>
+    el.innerHTML=`<aside class="ms-side"><header class="ms-top"><div style="flex:1"><b id="ms_t"></b><small id="ms_s"></small></div><button class="btn sm" id="ms_newg" data-gr="new" hidden>+ مجموعة</button><button class="btn ghost sm" data-act="bell" aria-label="الإشعارات">🔕</button><button class="btn ghost sm" data-act="logout" aria-label="تسجيل الخروج">خروج</button></header><div class="ms-search" id="ms_sr"><input id="ms_q" type="search" placeholder="بحث في المحادثات…" aria-label="بحث"></div><div class="ms-body" id="ms_body"></div>
     <nav class="ms-nav"><button data-ms="v" data-id="chats">${ic('<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')}<span>الدردشات</span><span class="ms-un" id="ms_nb" hidden></span></button><button data-ms="v" data-id="appts">${ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>مواعيدي</span></button><button data-ms="v" data-id="tasks">${ic('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>')}<span>مهامي</span></button><button data-ms="v" data-id="me">${ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}<span>ملفي</span></button></nav></aside>
     <section class="ms-conv"><header class="ms-chead" id="ms_head"></header><div class="ms-msgs" id="ms_msgs" aria-live="polite"></div><div class="ms-comp"><input type="file" id="ms_file" accept="image/*" hidden><button class="ms-send" style="background:var(--surface2);color:var(--ink)" data-ms="img" aria-label="إرفاق صورة">\u{1F4F7}</button><textarea id="ms_in" rows="1" maxlength="1500" placeholder="اكتب رسالة…" aria-label="رسالة"></textarea><button class="ms-send" data-ms="send" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div></section>`}
   if(MS.up!==auth.token){MS.up=auth.token;MS.view='chats';cmPoll(true);msLoadProf()}

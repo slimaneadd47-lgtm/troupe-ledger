@@ -360,6 +360,7 @@ async function hostSubmit(c0: Ctx, t: any, f: any) {
       d.id = uid20(); d.hostId = 'open'; d.hostName = 'رابط عام'; d.createdAt = Date.now(); d.st = 'new'; d.agree = true;
       list.push(d); await saveCol(c, 'hreq', list); await bump(c);
     });
+    await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || 'من الرابط العام') + (d.date ? ' — ' + d.date : ''), './?go=forms'), 3000);
     return { ok: true };
   }
   await withLock(async (c) => {
@@ -377,6 +378,7 @@ async function hostSubmit(c0: Ctx, t: any, f: any) {
     cl.push({ id: uid20(), ch: 'g', from: 'sys', fn: 'الإدارة', adm: true, text: '', at: Date.now(), poll: { kind: 'soiree', ref: sid, title, date: d.date, time: d.time || '', place: d.venue, tr: false }, votes: {} });
     await saveCol(c, 'chat', cl); await bump(c); await chatBump(c);
   });
+  await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || '') + (d.date ? ' — ' + d.date : ''), './?go=forms'), 3000);
   return { ok: true };
 }
 
@@ -676,6 +678,7 @@ async function chatSend(c0: Ctx, token: any, ch: any, text: any, img: any) {
     list.push(msg);
     await saveCol(c, 'chat', list.length > 3000 ? list.slice(-3000) : list); await chatBump(c);
   });
+  await withTimeout(pushMsg(c0, ch, me, name, t, !!img), 3000);
   return { ok: true };
 }
 async function chatImg(c: Ctx, token: any, id: any) {
@@ -835,8 +838,104 @@ async function ownerKeySet(c: Ctx, token: any, nk: any) {
   await secretSet(c, 'OWNER_KEY', nk); return { ok: true };
 }
 
+
+/* ---------- إشعارات الدفع الذكية (Web Push) ---------- */
+let _wp: any = null;
+async function wpush(c: Ctx) {
+  if (_wp) return _wp;
+  const pub = await secretGet(c, 'VAPID_PUBLIC'), prv = await secretGet(c, 'VAPID_PRIVATE'); if (!pub || !prv) return null;
+  const mod: any = await import('npm:web-push@3.6.7'); const w = mod.default || mod;
+  w.setVapidDetails('mailto:talaart47@gmail.com', pub, prv); _wp = w; return w;
+}
+const PUSH_HOST = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|web\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+const PREF0: any = { msg: true, ev: true, req: true };
+async function pushSend(c: Ctx, uids: string[], payload: any, opt: any = {}) {
+  uids = Array.from(new Set(uids)).filter(Boolean); if (!uids.length) return 0;
+  const w = await wpush(c); if (!w) return 0;
+  const rows = await c.q`select endpoint, uid, sub, prefs from push_subs where uid in (select jsonb_array_elements_text(${JB(uids)}::text::jsonb))`;
+  const body = JSON.stringify(payload); let n = 0;
+  await Promise.all(rows.map(async (r: any) => {
+    const pr = { ...PREF0, ...(r.prefs || {}) }; if (opt.kind && pr[opt.kind] === false) return;
+    try { await w.sendNotification(r.sub, body, { TTL: opt.ttl || 3600, urgency: opt.urgency || 'normal' }); n++; }
+    catch (e: any) { const sc = e && e.statusCode; if (sc === 404 || sc === 410) await c.q`delete from push_subs where endpoint = ${r.endpoint}`; }
+  }));
+  return n;
+}
+async function adminIds(c: Ctx) { return (await readCol(c, 'users')).filter((u) => u.active !== false && u.role === 'admin').map((u) => u.id).concat(['owner']); }
+async function pushMsg(c: Ctx, ch: string, me: string, name: string, text: string, hasImg: boolean) {
+  const users = (await readCol(c, 'users')).filter((u) => u.active !== false); let to: string[] = [], title = name;
+  if (ch === 'g') { to = users.map((u) => u.id); title = 'المجموعة العامة — ' + name; }
+  else if (ch.indexOf('a:') === 0) { const ou = ch.slice(2); if (me === ou) { to = await adminIds(c); } else { to = [ou]; title = 'الإدارة'; } }
+  else if (ch.indexOf('d:') === 0) { to = ch.slice(2).split('|'); }
+  else if (ch.indexOf('c:') === 0) { const g = (await readCol(c, 'cgrp')).find((x) => x.id === ch.slice(2)); if (!g) return; to = g.members || []; title = (g.name || 'مجموعة') + ' — ' + name; }
+  to = to.filter((x) => x !== me); if (!to.length) return;
+  const h = algParts(new Date()).H, quiet = h >= 22 || h < 7;
+  await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: quiet }, { kind: 'msg', ttl: 86400 });
+}
+async function pushAdmins(c: Ctx, t: string, b: string, url: string) { await pushSend(c, await adminIds(c), { t, b, tag: 'req', url, k: 'req' }, { kind: 'req', ttl: 86400 }); }
+const withTimeout = (p: Promise<any>, ms: number) => Promise.race([p.catch(() => 0), sleep(ms)]);
+async function pushKey(c: Ctx) { const k = await secretGet(c, 'VAPID_PUBLIC'); return k ? { ok: true, key: k } : { ok: false }; }
+async function pushSub(c: Ctx, token: any, sub: any, prefs: any) {
+  const a = await auth(c, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
+  const ep = String(sub && sub.endpoint || ''), k = sub && sub.keys || {};
+  if (!PUSH_HOST.test(ep) || ep.length > 600 || !k.p256dh || !k.auth || String(k.p256dh).length > 200 || String(k.auth).length > 100) return { ok: false, msg: 'اشتراك غير صالح.' };
+  const me = a.user ? a.user.id : 'owner'; if ((await rlHit(c, 'ps_' + me, 60)) > 10) return { ok: false, msg: 'محاولات كثيرة.' };
+  const pr = { msg: !prefs || prefs.msg !== false, ev: !prefs || prefs.ev !== false, req: !prefs || prefs.req !== false };
+  const cnt = await c.q`select count(*)::int as n from push_subs where uid = ${me} and endpoint <> ${ep}`;
+  if (cnt[0].n >= 8) await c.q`delete from push_subs where endpoint in (select endpoint from push_subs where uid = ${me} order by created_at limit 1)`;
+  const subj = { endpoint: ep, keys: { p256dh: String(k.p256dh), auth: String(k.auth) } };
+  await c.q`insert into push_subs(endpoint, uid, sub, prefs) values (${ep}, ${me}, ${JB(subj)}::text::jsonb, ${JB(pr)}::text::jsonb) on conflict (endpoint) do update set uid = excluded.uid, sub = excluded.sub, prefs = excluded.prefs`;
+  return { ok: true, prefs: pr };
+}
+async function pushUnsub(c: Ctx, token: any, endpoint: any) {
+  const a = await auth(c, token); if (!a) return { ok: false }; const me = a.user ? a.user.id : 'owner';
+  await c.q`delete from push_subs where endpoint = ${String(endpoint || '')} and uid = ${me}`; return { ok: true };
+}
+async function pushPrefs(c: Ctx, token: any, endpoint: any, prefs: any) {
+  const a = await auth(c, token); if (!a) return { ok: false }; const me = a.user ? a.user.id : 'owner';
+  const pr = { msg: !prefs || prefs.msg !== false, ev: !prefs || prefs.ev !== false, req: !prefs || prefs.req !== false };
+  await c.q`update push_subs set prefs = ${JB(pr)}::text::jsonb where endpoint = ${String(endpoint || '')} and uid = ${me}`; return { ok: true, prefs: pr };
+}
+async function pushStatus(c: Ctx, token: any, endpoint: any) {
+  const a = await auth(c, token); if (!a) return { ok: false }; const me = a.user ? a.user.id : 'owner';
+  const r = await c.q`select prefs from push_subs where endpoint = ${String(endpoint || '')} and uid = ${me}`;
+  return { ok: true, on: r.length > 0, prefs: r.length ? { ...PREF0, ...(r[0].prefs || {}) } : PREF0 };
+}
+async function pushTest(c: Ctx, token: any) {
+  const a = await auth(c, token); if (!a) return { ok: false }; const me = a.user ? a.user.id : 'owner';
+  if ((await rlHit(c, 'pt_' + me, 60)) > 4) return { ok: false, msg: 'انتظر قليلًا.' };
+  const n = await pushSend(c, [me], { t: 'دفتر الفرقة', b: 'الإشعارات تعمل على هذا الجهاز ✓', tag: 'test', url: './', k: 'test' }, {});
+  return n ? { ok: true, n } : { ok: false, msg: 'لم يصل الإشعار. أعد تفعيل الإشعارات على هذا الجهاز.' };
+}
+/* تذكير ذكي: ملخص واحد صباحًا (اليوم) ومساءً (غدًا) لكل شخص بحسب ما يخصّه فقط، ولا إزعاج ليلًا */
+async function cronPush(c: Ctx, key: any) {
+  if (!key || key !== await secretGet(c, 'CRON_KEY')) return { ok: false, msg: 'غير مصرّح.' };
+  if (!(await wpush(c))) return { ok: true, skip: 'novapid' };
+  const now = algParts(new Date()), H = now.H, td = now.date;
+  const stage = H >= 7 && H < 11 ? 'am' : H >= 17 && H < 21 ? 'pm' : ''; if (!stage) return { ok: true, skip: 'quiet' };
+  const day = stage === 'am' ? td : isoAdd(td, 1), word = stage === 'am' ? 'اليوم' : 'غدًا';
+  const ids = (await c.q`select distinct uid from push_subs`).map((r: any) => r.uid); if (!ids.length) return { ok: true, n: 0 };
+  const users = await readCol(c, 'users'), evs = (await readCol(c, 'events')).filter((e) => e.date === day), sos = (await readCol(c, 'soirees')).filter((x) => x.date === day && (x.st || 'done') === 'accepted'),
+    camps = (await readCol(c, 'camps')).filter((x) => x.start === day), trips = (await readCol(c, 'trips')).filter((x) => x.start === day && x.st !== 'cancel'), tasks = (await readCol(c, 'tasks')).filter((k) => !k.done && k.due === day);
+  let sent = 0;
+  for (const uid of ids) {
+    const u = users.find((x) => x.id === uid), adm = uid === 'owner' || (u && u.role === 'admin'); if (uid !== 'owner' && (!u || u.active === false)) continue;
+    const mid = u && u.mid, L: string[] = [];
+    evs.forEach((e) => L.push((e.title || 'حصة') + (e.time ? ' ' + e.time : '')));
+    sos.forEach((x) => { if (adm || (mid && x.plan && x.plan[mid])) L.push('سهرة: ' + (x.title || '') + (x.time ? ' ' + x.time : '')); });
+    camps.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid])) L.push('تربص: ' + (x.title || '')); });
+    trips.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid] && x.ppl[mid].go)) L.push('خرجة: ' + (x.title || '') + (x.depTime ? ' ' + x.depTime : '')); });
+    tasks.forEach((k) => { if (mid && k.owner === mid) L.push('مهمة: ' + (k.title || '')); });
+    if (!L.length) continue;
+    const dk = `${uid}|${td}|${stage}`, ins = await c.q`insert into push_sent(key) values (${dk}) on conflict do nothing returning key`; if (!ins.length) continue;
+    sent += await pushSend(c, [uid], { t: word + ': ' + L.length + (L.length > 2 ? ' مواعيد' : L.length === 2 ? ' موعدان' : ' موعد'), b: L.slice(0, 4).join(' • ') + (L.length > 4 ? ' …' : ''), tag: 'ev:' + stage, url: './?go=home', k: 'ev' }, { kind: 'ev', ttl: 21600 });
+  }
+  await c.q`delete from push_sent where at < now() - interval '3 days'`;
+  return { ok: true, sent };
+}
+
 const API: any = { boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
-  chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, importAll, exportAll, ownerKeySet,
+  chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
 Deno.serve(async (req: Request) => {
