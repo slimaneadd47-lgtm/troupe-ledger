@@ -256,7 +256,8 @@ async function pull(c: Ctx, token: any, v0: any, have: any) {
 async function write(c0: Ctx, token: any, ops: any) {
   const a = await auth(c0, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
   if (!ops || !ops.length || ops.length > 1500) return { ok: false, msg: 'عدد العمليات غير صالح.' };
-  return await withLock(async (c) => {
+  const taskNotes: any[] = [];
+  const res: any = await withLock(async (c) => {
     const touched: any = {}, cols: any = {}, prev: any = {}, okA = allowedCols(a);
     async function get(col: string) { if (!cols[col]) { prev[col] = await tok(c, col, a, okA); cols[col] = await readCol(c, col); } return cols[col]; }
     for (let i = 0; i < ops.length; i++) {
@@ -295,6 +296,7 @@ async function write(c0: Ctx, token: any, ops: any) {
       const cur = idx >= 0 ? list[idx] : {};
       const out: any = o === 'set' ? nd : (() => { const m: any = {}; for (const x in cur) m[x] = (cur as any)[x]; for (const y in nd) m[y] = nd[y]; return m; })();
       out.id = id;
+      if (col === 'tasks' && out.owner && !out.done && (idx < 0 || (cur as any).owner !== out.owner)) taskNotes.push({ owner: String(out.owner), title: String(out.title || ''), due: String(out.due || '') });
       if (idx >= 0) list[idx] = out; else list.push(out);
       touched[col] = 1;
     }
@@ -306,6 +308,8 @@ async function write(c0: Ctx, token: any, ops: any) {
     for (const c2 in touched) { await saveCol(c, c2, cols[c2]); st2[c2] = await tok(c, c2, a, okA); }
     return { ok: true, ver: await bump(c), st: st2, pv: prev };
   });
+  if (res && res.ok && taskNotes.length) await withTimeout(pushTasks(c0, a, taskNotes.slice(0, 20)), 3000);
+  return res;
 }
 
 /* ---------- بوابة صاحب السهرة ---------- */
@@ -871,6 +875,14 @@ async function pushMsg(c: Ctx, ch: string, me: string, name: string, text: strin
   to = to.filter((x) => x !== me); if (!to.length) return;
   const h = algParts(new Date()).H, quiet = h >= 22 || h < 7;
   await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: quiet }, { kind: 'msg', ttl: 86400 });
+}
+async function pushTasks(c: Ctx, a: any, notes: any[]) {
+  const users = (await readCol(c, 'users')).filter((u) => u.active !== false), by = a && a.user ? String(a.user.name || '') : '';
+  const h = algParts(new Date()).H, quiet = h >= 22 || h < 7;
+  for (const n of notes) {
+    const to = users.filter((u) => u.mid === n.owner && (!a.user || u.id !== a.user.id)).map((u) => u.id); if (!to.length) continue;
+    await pushSend(c, to, { t: 'مهمة جديدة' + (by ? ' من ' + by : ''), b: (n.title || 'مهمة') + (n.due ? ' — الموعد: ' + n.due : ''), tag: 'task', url: './?go=community', k: 'task', silent: quiet }, { kind: 'ev', ttl: 86400 });
+  }
 }
 async function pushAdmins(c: Ctx, t: string, b: string, url: string) { await pushSend(c, await adminIds(c), { t, b, tag: 'req', url, k: 'req' }, { kind: 'req', ttl: 86400 }); }
 const withTimeout = (p: Promise<any>, ms: number) => Promise.race([p.catch(() => 0), sleep(ms)]);
