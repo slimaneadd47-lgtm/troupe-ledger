@@ -5,7 +5,7 @@
 <title>دفتر الفرقة</title>
 <script src="config.js"></script>
 <script>try{var __t=localStorage.getItem('troupe_theme');if(__t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Cairo:wght@700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
@@ -684,7 +684,7 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 <div class="wrap" id="app" hidden>
   <aside class="side"><header class="top">
     <div class="brand"><img id="logo" alt="شعار الفرقة" hidden><div><div class="eyebrow" id="orgline">التسيير المالي للفرقة الإنشادية</div><h1 id="apptitle">دفتر الفرقة</h1></div><button class="btn ghost sm" id="brandbtn" data-act="brand" title="تعديل اسم المنصة وعنوانها" aria-label="تعديل اسم المنصة" hidden>✎</button></div>
-    <div class="yearbox"><span class="chip good" id="rolebadge"></span><button class="btn ghost sm" id="outbtn" data-act="logout">خروج</button><label for="year">السنة</label><select id="year"></select></div>
+    <div class="yearbox"><span class="chip good" id="rolebadge"></span><button class="btn ghost sm" id="helpbtn" data-act="help" aria-label="مساعدة وما الجديد" title="مساعدة وما الجديد">؟</button><button class="btn ghost sm" id="outbtn" data-act="logout">خروج</button><label for="year">السنة</label><select id="year"></select></div>
   </header>
   <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الدفتر"></nav><button class="btn ghost sm" data-fxopen type="button" style="margin-top:8px">🎨 خيارات الإصدار (خطوط وألوان)</button></aside>
   <div class="mainc"><section class="kpis" id="kpis" aria-label="ملخص السنة"></section>
@@ -763,7 +763,6 @@ const roleName=id=>{const r=roleList().find(x=>x.id===id);return r?r.name:(id===
 const LV={0:'لا يظهر',1:'عرض فقط',2:'عرض وتعديل'};
 const FLAGS={exp:'التصدير',imp:'الاستيراد',del:'الحذف',arc:'الحفظ في الأرشيف',cats:'تحرير فئات المصاريف',gcat:'تحرير فئات العتاد وقطعها',wa:'الإرسال عبر واتساب',sort:'ترتيب الأعضاء',tabs:'ترتيب التبويبات',brand:'تغيير اسم المنصة وعنوانها',codes:'توليد رموز دخول الأعضاء (فضاء الأعضاء)',groups:'إنشاء مجموعات المحادثة وتغيير عناوينها'};
 const CATM={primary:'أساسي',secondary:'ثانوي',external:'خارجي'};
-const ROLE_DESC={admin:'كل شيء: المستخدمون والصلاحيات والإعدادات والشعار',treasurer:'السهرات والمصاريف والمنحة، ويطّلع على الباقي',bank:'الرصيد البنكي، ويطّلع على الباقي',attendance:'الحصص والحضور والتأخر',member:'الاطلاع فقط',custom:'يحدّد المدير صلاحياتها قسمًا قسمًا'};
 const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx'];
 const DATA_COLS=COLS.filter(c=>c!=='users');
 const S={members:[],events:[],att:[],soirees:[],expenses:[],bank:[],grantpay:[],users:[],archive:[],pools:[],meetings:[],repertoire:[],gear:[],tasks:[],watpl:[],hosts:[],hreq:[],camps:[],trips:[],mctx:[],settings:{},mgrs:[]};
@@ -845,7 +844,6 @@ const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
 async function derive(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
   return hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unhex(salt),iterations:150000},k,256)))}
-async function makeCode(c){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await derive(c,salt)}}
 const genPin=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
 const officeOK=()=>{if(isAdminU())return true;const u=curUser(),m=u&&u.mid&&S.members.find(x=>x.id===u.mid);return !!(m&&m.office===true&&m.active!==false)};
 const curUser=()=>auth&&auth.kind==='user'&&auth.user&&auth.user.active!==false?auth.user:null;
@@ -985,7 +983,7 @@ function render(){
   winPrev=!!WIN;
   campSkin(WIN&&tab==='camp');if(!(WIN&&tab==='camp')){const cp=$('#cstyle');if(cp)cp.remove()}
   if(WIN)repaintWin();
-  window.scrollTo(0,y)}
+  window.scrollTo(0,y);newsOnce()}
 
 const CSK='troupe_campstyle',CFONTS=[['Tajawal','تجوال'],['IBM Plex Sans Arabic','IBM Plex'],['Cairo','القاهرة'],['Amiri','أميري (نسخ)'],['Tahoma','تاهوما']];
 const campStyleGet=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return{}}};
@@ -1039,7 +1037,6 @@ function repaintWin(){const V=$('#view');if(!V)return;requestAnimationFrame(()=>
 let WMAX=false;try{WMAX=localStorage.getItem('wmax')==='1'}catch(e){}
 let TUSE={},LMODE='smart';try{TUSE=JSON.parse(localStorage.getItem('tuse')||'{}');LMODE=localStorage.getItem('lmode')==='all'?'all':'smart'}catch(e){}
 const EMOF={home:'1f3e0',community:'1f4ac',soirees:'1f3a4',expenses:'1f9fe',grant:'1f3c5',bank:'1f3e6',attendance:'1f4c5',camp:'26fa',trips:'1f68c',mc:'1f399-fe0f',analytics:'1f4ca',members:'1f465',repertoire:'1f3b5',gear:'1f9f0',meetings:'1f91d',forms:'1f4cb',whatsapp:'1f4f2',waHosts:'1f91d',waGen:'1f4e2',archive:'1f5c2-fe0f',settings:'2699-fe0f'};const emoImg=id=>`<img src="emoji/${EMOF[id]||'1f4c1'}.webp?v=6" alt="" width="64" height="64" decoding="async">`;
-const EMO={home:'\u{1F3E0}',community:'\u{1F4AC}',soirees:'\u{1F3A4}',expenses:'\u{1F9FE}',grant:'\u{1F3C5}',bank:'\u{1F3E6}',attendance:'\u{1F4C5}',camp:'\u{26FA}',trips:'\u{1F68C}',mc:'\u{1F399}\u{FE0F}',analytics:'\u{1F4CA}',members:'\u{1F465}',repertoire:'\u{1F3B5}',gear:'\u{1F9F0}',meetings:'\u{1F91D}',forms:'\u{1F4CB}',whatsapp:'\u{1F4F1}',archive:'\u{1F5C2}\u{FE0F}',settings:'\u{2699}\u{FE0F}'};
 function launchRender(ords,cnt){
   const L=$('#launch');if(!L)return;
   const TD={home:'ملخص اليوم والخطوات',community:'محادثات ومهامّي',soirees:'الطلبات والإيرادات',expenses:'سجلّ المصاريف',grant:'المنحة السنوية',bank:'حركة الرصيد',attendance:'التدريب والحفلات',camp:'برمجة التربصات',trips:'خرجات ورحلات الفرقة',mc:'كلمات التنشيط والأدبيات',analytics:'قراءات وأرقام',members:'القائمة والبيانات',repertoire:'الأناشيد والمحفوظات',gear:'عتاد الفرقة',meetings:'الجلسات والمحاضر',forms:'بوابة أصحاب السهرات',whatsapp:'رسائل وقوالب',archive:'نسخ محفوظة',settings:'الصلاحيات والإعدادات'};
@@ -1276,10 +1273,23 @@ function vHome(){
   </div>
   ${flowCard()}
   ${adm&&ckDone<CK.length?`<section class="panel"><header><h3>تهيئة المنصة</h3><small><bdi class="num">${ckDone}/${CK.length}</bdi></small></header><div class="prog" role="progressbar" aria-valuenow="${ckDone}" aria-valuemax="${CK.length}"><i style="width:${Math.round(ckDone/CK.length*100)}%"></i></div>${CK.map(c=>`<div class="chk ${c[1]?'ok':''}"><span class="dot">${c[1]?'✓':''}</span><span class="tx">${c[0]}</span>${c[1]?'':`<button class="btn ghost sm" data-act="${c[2]==='remcfg'?'remcfg':'tab'}" data-id="${c[2]}">${c[3]}</button>`}</div>`).join('')}</section>`:''}`}
+
+/* ===== المساعدة وما الجديد + النسخ الاحتياطي ===== */
+const APPV='2026.12.12';
+const NEWS=[['\u{1F4F2}','تثبيت المنصة كتطبيق','تظهر لك أيقونة بشعار الجمعية على الهاتف والحاسوب (من خيار «تثبيت» أو «إضافة إلى الشاشة الرئيسية»).'],['\u{1F4AC}','فضاء الأعضاء بنمط الواتساب','بحث ومرشحات وصور للأعضاء والمجموعات وملف شخصي يملؤه كل عضو.'],['\u{1F68C}','الخرجات والسفريات','برنامج ومشاركون ومدفوعات وميزانية ونقل وتجهيزات ودعوة جاهزة للواتساب.'],['\u{1F399}\u{FE0F}','تبويب المنشطين','20 نموذج كلمة تنشيط و33 عبارة وأبيات، تُملأ بيانات صاحب الحفل تلقائيًا.'],['\u{1F4B0}','أسعار السهرات والتنبيهات','جدول أسعار حسب النوع، وتنبيه للسهرات بلا منشّط، وسهرات مجانية.'],['\u{1F310}','رابط عام لطلب سهرة','يُنشر للناس ويصلك الطلب في «بوابة أصحاب السهرات».'],['\u{1F4BE}','نسخة احتياطية كاملة','من الإعدادات: تنزيل ملف بكل بيانات الفرقة بضغطة.']];
+const HELP=[['\u{1F680}','البداية السريعة','أضف الأعضاء، ثم سجّل التدريبات من «الحضور»، وأنشئ السهرات من «السهرات»، وتابع المصاريف والمنحة والصندوق من أقسامها.'],['\u{1F465}','أعطِ كل عضو فضاءه','من «الأعضاء» انسخ رابط الفضاء وأرسله بواتساب؛ يرى العضو مهامه ومواعيده ويراسل الفرقة ويكمل ملفه.'],['\u{1F4F2}','واتساب','قوالب جاهزة تُملأ بياناتها تلقائيًا، وللرد على أصحاب السهرات قسم خاص.'],['\u{1F512}','الأمان','الرموز السرية مشفّرة. إن نسي مستخدم رمزه فاضغط «رمز جديد» عنده. لا تشارك مفتاح المالك.'],['\u{1F4BE}','النسخ الاحتياطي','يأخذ الخادم نسخة أسبوعية تلقائيًا، ويمكنك تنزيل نسخة كاملة بنفسك من «الإعدادات».'],['\u{1F50E}','بحث سريع','اضغط Ctrl+K للبحث عن عضو أو سهرة أو تربص أو نشيد من أي صفحة.']];
+function helpModal(){const sec=(t,L)=>`<h3 style="margin:14px 0 6px">${t}</h3>${L.map(([i,h,b])=>`<div style="display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)"><span style="font-size:22px">${i}</span><div><b>${h}</b><div class="hint" style="line-height:1.7">${b}</div></div></div>`).join('')}`;
+  try{localStorage.setItem('troupe_news',APPV)}catch(e){}
+  openModal({title:'مساعدة وما الجديد',label:'تم',html:`<div style="max-height:62vh;overflow:auto">${sec('ما الجديد',NEWS)}${sec('أساسيات الاستعمال',HELP)}<p class="hint" style="margin-top:12px">رقم الإصدار: ${APPV}</p></div>`,save:async()=>closeModal()})}
+let _newsDone=false;
+function newsOnce(){if(_newsDone||!auth||!perms.admin)return;_newsDone=true;let seen='';try{seen=localStorage.getItem('troupe_news')||''}catch(e){}if(seen===APPV)return;if(!seen){try{localStorage.setItem('troupe_news',APPV)}catch(e){}return}setTimeout(()=>{if(!$('#modal .sheet'))helpModal()},1200)}
+function backupDownload(){if(!perms.admin)return toast('للمدير فقط.');const d={app:'دفتر الفرقة',version:APPV,at:new Date().toISOString(),settings:S.settings||{},data:{}};COLS.filter(c=>c!=='users').forEach(c=>{d.data[c]=S[c]||[]});
+  try{const b=new Blob([JSON.stringify(d)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نسخة-دفتر-الفرقة-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);try{localStorage.setItem('troupe_lastbak',String(Date.now()))}catch(e){}toast('نُزِّلت النسخة الاحتياطية ✓');if(tab==='settings')render()}catch(e){toast('تعذّر إنشاء النسخة.')}}
+const bakInfo=()=>{let t=0;try{t=+localStorage.getItem('troupe_lastbak')||0}catch(e){}if(!t)return'لم تُنزَّل نسخة من هذا الجهاز بعد.';const days=Math.floor((Date.now()-t)/864e5);return 'آخر نسخة من هذا الجهاز: '+(days<=0?'اليوم':'قبل '+days+' يومًا')+(days>30?' — يُنصح بنسخة جديدة':'')};
 function vSettings(){
   const cf=cfg(),hasDemo=COLS.some(c=>S[c].some(x=>x.demo));
   if(!perms.admin)return '<div class="empty"><b>للمدير فقط</b></div>';
-  return`<section class="panel"><header><h3>إعدادات الفرقة</h3></header><div class="body"><div class="grid2">
+  return`<section class="panel"><header><h3>\u{1F4BE} النسخ الاحتياطي</h3></header><div class="body"><p class="hint" style="margin:0 0 10px">ينزّل ملفًا واحدًا بكل بيانات الفرقة (الأعضاء، السهرات، الحضور، المصاريف، التربصات، الخرجات…) دون الرموز السرية والمحادثات. يأخذ الخادم أيضًا نسخة أسبوعية تلقائيًا. ${bakInfo()}</p><button class="btn" data-act="bakdl">تنزيل نسخة احتياطية كاملة</button></div></section><section class="panel"><header><h3>إعدادات الفرقة</h3></header><div class="body"><div class="grid2">
    <div class="field"><label>اسم الفرقة</label><div style="font-weight:600">${esc(cf.name||'غير مسمّاة')}</div></div>
    <div class="field"><label>نسبة الصندوق المقترحة</label><div style="font-weight:600"><bdi class="num">${fmt(cf.fundPct)}٪</bdi></div></div>
    <div class="field"><label>الشعار</label>${cf.logo?`<img class="logoprev" src="${esc(cf.logo)}" alt="الشعار">`:'<div style="font-weight:600">لم يُرفع</div>'}</div></div>
@@ -1547,7 +1557,6 @@ function campDay(c,i,L,lbl){const ed=perms.edit,k='d'+c.id+'_'+i,o=CO.has(k);
   const items=L.length?`<div class="cards">${L.map(x=>{const t=CAMP_T[x.type]||CAMP_T.other;return`<article class="soiree cit"><div class="hd"><div class="tt"><b>${esc(x.title)}</b><span><span class="chip" style="color:${CAMP_TC[x.type]||CAMP_TC.other}">${t[1]} ${t[0]}</span> <bdi class="num" style="margin-inline-start:6px">${esc(x.time||'—')}${x.end?' ← '+esc(x.end):''}</bdi></span></div>${ed?`<div class="rowact"><button class="btn ghost sm" data-act="campitem" data-id="${c.id}" data-i="${x.id}" data-d="${x.d}">تعديل</button><button class="btn danger sm" data-act="campitemdel" data-id="${c.id}" data-i="${x.id}">حذف</button></div>`:''}</div>${x.note?`<div class="soi-meta"><span><span class="k">ملاحظة:</span> ${esc(x.note)}</span></div>`:''}</article>`}).join('')}</div>`:`<div class="empty"><small>لا فقرات لهذا اليوم بعد.</small></div>`;
   return`<div class="dr${o?' open':''}" data-dk="${k}"><button type="button" class="drh" data-act="campopen" data-id="${c.id}" data-k="${k}" aria-expanded="${o}"><span class="drt">${title}</span><span class="drn num">${L.length}</span><i aria-hidden="true">▾</i></button><div class="drb">${tools}${items}</div></div>`}
 const CO=new Set();
-const acc=(k,head,body,pre='')=>{const o=CO.has(k);return`<div class="ac${o?' open':''}"><div class="ach">${pre}<button type="button" class="acx" data-act="campopen" data-id="${campCurId()}" data-k="${k}" aria-expanded="${o}">${head}<i aria-hidden="true">\u25BE</i></button></div><div class="acb">${body}</div></div>`};
 const campCurId=()=>{const c=campCur();return c?c.id:''};
 const campDayOpts=(c,cur,blank)=>[...(blank?[['',blank]]:[]),...Array.from({length:cDays(c)},(_,i)=>[String(i),'اليوم '+(i+1)+' — '+cDayLbl(c,i)])].map(([k,l])=>`<option value="${k}" ${String(cur)===k?'selected':''}>${esc(l)}</option>`).join('');
 function campItemModal(cid,iid,d0){
@@ -2397,6 +2406,8 @@ document.addEventListener('click',async ev=>{
   if(a==='userrm'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=b.dataset.lbl||'إزالة'}},3000);return}
     try{await db.doc('users/'+id).delete();toast('حُذف الحساب')}catch(e){toast('تعذّرت الإزالة')}return}
   if(a==='export')return exportModal();
+  if(a==='help')return helpModal();
+  if(a==='bakdl')return backupDownload();
   if(a==='import')return importModal();
   if(a==='tmpl'){try{await exportTemplate(tab)}catch(e){merr(e.message||'تعذّر إنشاء القالب.')}return}
   if(a==='callext'){const mid=($('#extsel')||{}).value,d=attDrafts[selEv];if(!mid||!d)return;d.map[mid]={s:'present',mins:0};return render()}
@@ -3435,5 +3446,13 @@ window.addEventListener("error",onErr);
 var s=document.createElement("script");s.text=src;document.body.appendChild(s);
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
+<script>(function(){
+var st=document.createElement('style');st.textContent='.sysbar{position:fixed;z-index:9999;inset-inline:12px;bottom:12px;margin:auto;max-width:460px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#10243A;color:#fff;border:1px solid #D8A830;border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 14px/1.6 inherit}.sysbar button{border:0;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer;background:#D8A830;color:#10243A}.sysbar button.x{background:transparent;color:#fff;padding:7px 8px}#offbar{position:fixed;z-index:9998;top:0;inset-inline:0;background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.5 inherit}';document.head.appendChild(st);
+function bar(id,msg,btn,fn,x){var o=document.getElementById(id);if(o)return;var d=document.createElement('div');d.id=id;d.className='sysbar';d.setAttribute('role','status');var s=document.createElement('span');s.textContent=msg;d.appendChild(s);var b=document.createElement('button');b.textContent=btn;b.onclick=fn;d.appendChild(b);if(x){var c=document.createElement('button');c.className='x';c.textContent='✕';c.setAttribute('aria-label','إغلاق');c.onclick=function(){d.remove();try{localStorage.setItem('troupe_noinst','1')}catch(e){}};d.appendChild(c)}document.body.appendChild(d)}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)bar('updbar','تم تحديث التطبيق إلى نسخة أحدث.','تحديث الآن',function(){location.reload()});had=true});addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+function off(){var o=document.getElementById('offbar');if(navigator.onLine){if(o)o.remove();return}if(o)return;o=document.createElement('div');o.id='offbar';o.setAttribute('role','alert');o.textContent='لا يوجد اتصال بالإنترنت — لن تُحفظ التغييرات حتى يعود الاتصال.';document.body.appendChild(o)}
+addEventListener('online',off);addEventListener('offline',off);addEventListener('load',off);
+var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var no=0;try{no=localStorage.getItem('troupe_noinst')}catch(x){}if(no||matchMedia('(display-mode: standalone)').matches)return;setTimeout(function(){bar('instbar','ثبّت المنصة كتطبيق على جهازك.','تثبيت',function(){var d=document.getElementById('instbar');if(d)d.remove();dp.prompt()},1)},4000)});
+addEventListener('appinstalled',function(){var d=document.getElementById('instbar');if(d)d.remove()});
+})()</script></body>
 </html>
