@@ -1819,7 +1819,7 @@ const waLink=(p,t)=>waMode()==='app'?'whatsapp://send?phone='+waNum(p)+(t?'&text
 function waGo(u){if(/^whatsapp:/.test(u)){const a=document.createElement('a');a.href=u;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();return true}return window.open(u,'_blank','noopener')!==null}
 function waRecips(){const out=[],seen=new Set();
   S.members.filter(m=>m.active!==false).forEach(m=>{const n=waNum(m.phone);out.push({k:'m:'+m.id,name:m.name,ln:m.ln||'',fn:m.fn||'',n,cat:m.cat||'primary',kind:'عضو',mid:m.id});if(n)seen.add(n)});
-  (S.users||[]).filter(u=>u.active!==false).forEach(u=>{const n=waNum(u.phone);if(n&&seen.has(n))return;out.push({k:'u:'+u.id,name:u.name,n,cat:'user',kind:'مستخدم'})});
+  (S.users||[]).filter(u=>u.active!==false).forEach(u=>{const n=waNum(u.phone);if(u.mid&&S.members.some(m=>m.id===u.mid))return;if(!n||seen.has(n))return;out.push({k:'u:'+u.id,name:u.name,n,cat:'user',kind:'مستخدم'})});
   return out}
 function waTemplate(){const so=S.soirees.find(x=>x.id===waSo),ev=S.events.find(x=>x.id===waEv),org=cfg().name||'الفرقة';
   if(waTpl==='soiree'&&so)return `السلام عليكم ورحمة الله {الاسم} \u{1F319}\n\n\u{1F4E3} تذكير من ${org}\n\u{1F3A4} سهرة «${so.title||''}»\n\u{1F4C5} التاريخ: ${fdate(so.date)}${so.time?'\n\u{23F0} الساعة: '+so.time:''}${so.venue?'\n\u{1F4CD} المكان: '+so.venue:''}${so.hn?'\n\u{1F464} صاحب السهرة: '+so.hn:''}${so.ha?'\n\u{1F3E0} عنوانه: '+so.ha:''}\n\n\u{2705} نرجو التأكيد والحضور في الوقت.\nجزاكم الله خيرًا \u{1F932}`;
