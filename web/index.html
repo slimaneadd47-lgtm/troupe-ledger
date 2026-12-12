@@ -674,6 +674,31 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 .chip.good{background:var(--good-soft)}
 #modal .pf-f input,#modal .pf-f select{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;width:100%}#modal .pf-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+
+/* v69 — راحة العمل على الهاتف: شريط سفلي، نوافذ من الأسفل، أهداف لمس أكبر */
+#bnav{display:none}
+@media(max-width:700px){
+ #bnav{position:fixed;inset:auto 0 0 0;z-index:78;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+ body.hasbn #bnav{display:flex}
+ #bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 7px;min-height:58px;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ #bnav button img{width:28px;height:28px;object-fit:contain;filter:grayscale(.6);opacity:.75;transition:transform .15s}
+ #bnav button[aria-current=true]{color:var(--accent,#0B4A7A)}#bnav button[aria-current=true] img{filter:none;opacity:1;transform:translateY(-2px) scale(1.08)}
+ body.hasbn{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ body.hasbn.win #view{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+ body:has(input:focus,textarea:focus,select:focus) #bnav{display:none!important}
+ body:has(input:focus,textarea:focus,select:focus).win #view{bottom:0}
+ #modal{align-items:flex-end;padding:0}
+ #modal .sheet{max-width:none;border-radius:20px 20px 0 0;margin:0;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;border-bottom:0}
+ #modal .sheet>.mb{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto}
+ #modal .sheet>header{position:relative;padding-top:18px}
+ #modal .sheet>header::before{content:"";position:absolute;top:7px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:4px;background:var(--line)}
+ #modal .sheet>footer{position:sticky;bottom:0;background:var(--surface);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ #modal .sheet>footer .btn{flex:1 1 auto}
+ .btn{min-height:44px}.btn.sm{min-height:40px}
+ input,select,textarea{font-size:16px!important}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px}
+}
+@media(max-height:420px){#bnav{display:none!important}}
 </style>
 </head>
 <body>
@@ -984,7 +1009,7 @@ function render(){
   winPrev=!!WIN;
   campSkin(WIN&&tab==='camp');if(!(WIN&&tab==='camp')){const cp=$('#cstyle');if(cp)cp.remove()}
   if(WIN)repaintWin();
-  window.scrollTo(0,y);newsOnce();pushOnce()}
+  window.scrollTo(0,y);bnavSync();newsOnce();pushOnce()}
 
 const CSK='troupe_campstyle',CFONTS=[['Tajawal','تجوال'],['IBM Plex Sans Arabic','IBM Plex'],['Cairo','القاهرة'],['Amiri','أميري (نسخ)'],['Tahoma','تاهوما']];
 const campStyleGet=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return{}}};
@@ -1319,6 +1344,15 @@ async function pushOnce(){if(_pOnce||!auth)return;_pOnce=true;
   try{const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+(g!=='home'?'#'+g:''));goTo(g)}}catch(e){}
   try{if(PUSHOK()&&Notification.permission==='granted'){const sub=await pushSubCur();if(sub)await srv('pushSub',auth.token,sub.toJSON(),pushPrefsL())}}catch(e){}
   bellRefresh()}
+const BN_ITEMS=['home','soirees','attendance','community','members'],BN_L={home:'الرئيسية',soirees:'السهرات',attendance:'الحضور',community:'الفضاء',members:'الأعضاء'};
+function bnavSync(){let n=document.getElementById('bnav');const on=!!auth&&!SPACE&&innerWidth<=700;
+  if(!on){document.body.classList.remove('hasbn');if(n)n.hidden=true;return}
+  if(!n){n=document.createElement('nav');n.id='bnav';n.setAttribute('aria-label','تنقّل سريع');document.body.appendChild(n)}
+  n.hidden=false;const cur=(!WIN&&tab==='home')?'home':(WIN?tab:'');
+  n.innerHTML=BN_ITEMS.filter(id=>lvl(id)>=1).map(id=>`<button type="button" data-bn="${id}" aria-current="${id===cur}">${emoImg(id)}<span>${BN_L[id]}</span></button>`).join('');
+  document.body.classList.add('hasbn')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(b){e.preventDefault();goTo(b.dataset.bn)}});
+addEventListener('resize',()=>{try{bnavSync()}catch(e){}});
 function goTo(id){if(!auth||!TABS.some(t=>t[0]===id)||lvl(id)<1||msgrOn())return;if(id==='home'){WIN=false;tab='home';try{history.replaceState(null,'','#')}catch(e){}return render()}tab=id;WIN=true;try{history.replaceState(null,'','#'+id)}catch(e){}render()}
 try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goTo(e.data.go)})}catch(e){}
 
