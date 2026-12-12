@@ -641,7 +641,7 @@ async function chatPull(c: Ctx, token: any, v0: any) {
   await loadMeta(c);
   const v = await chatVer(c); if (v0 && Number(v0) === v) return { same: true };
   const mems = await readCol(c, 'members'), photo: any = {}; mems.forEach((m) => { if (m.photo) photo[m.id] = String(m.photo).length; });
-  const users = (await readCol(c, 'users')).filter((u) => u.active !== false).map((u) => ({ id: u.id, name: u.name, admin: u.role === 'admin', pv: (u.mid && photo[u.mid]) || 0 }));
+  const users = (await readCol(c, 'users')).filter((u) => u.active !== false).map((u) => ({ id: u.id, name: u.name, admin: u.role === 'admin', lk: u.mid ? 1 : 0, pv: (u.mid && photo[u.mid]) || 0 }));
   const me = a.user ? a.user.id : 'owner', grps = await readCol(c, 'cgrp');
   const vis = grps.filter((g) => a.admin || (g.members || []).indexOf(me) >= 0).map((g) => ({ id: g.id, name: g.name, members: g.members || [], by: g.by || '', pv: g.photo ? String(g.photo).length : 0 }));
   const msgs = (await readCol(c, 'chat')).filter((m) => chatSees(a, m.ch, grps)).sort((x, y) => Number(x.at) - Number(y.at)).slice(-600).map((m) => {
@@ -929,6 +929,7 @@ async function cronPush(c: Ctx, key: any) {
   const ids = (await c.q`select distinct uid from push_subs`).map((r: any) => r.uid); if (!ids.length) return { ok: true, n: 0 };
   const users = await readCol(c, 'users'), evs = (await readCol(c, 'events')).filter((e) => e.date === day), sos = (await readCol(c, 'soirees')).filter((x) => x.date === day && (x.st || 'done') === 'accepted'),
     camps = (await readCol(c, 'camps')).filter((x) => x.start === day), trips = (await readCol(c, 'trips')).filter((x) => x.start === day && x.st !== 'cancel'), tasks = (await readCol(c, 'tasks')).filter((k) => !k.done && k.due === day);
+  const polls = stage === 'pm' ? (await readCol(c, 'chat')).filter((m) => m.poll && m.poll.date && m.poll.date >= td && m.poll.date <= isoAdd(td, 7)) : [];
   let sent = 0;
   for (const uid of ids) {
     const u = users.find((x) => x.id === uid), adm = uid === 'owner' || (u && u.role === 'admin'); if (uid !== 'owner' && (!u || u.active === false)) continue;
@@ -938,6 +939,7 @@ async function cronPush(c: Ctx, key: any) {
     camps.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid])) L.push('تربص: ' + (x.title || '')); });
     trips.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid] && x.ppl[mid].go)) L.push('خرجة: ' + (x.title || '') + (x.depTime ? ' ' + x.depTime : '')); });
     tasks.forEach((k) => { if (mid && k.owner === mid) L.push('مهمة: ' + (k.title || '')); });
+    if (mid) polls.forEach((m) => { if (!(m.votes && m.votes[uid])) L.push('لم تصوّت بعد: ' + (m.poll.title || '') + ' (' + m.poll.date + ')'); });
     if (!L.length) continue;
     const dk = `${uid}|${td}|${stage}`, ins = await c.q`insert into push_sent(key) values (${dk}) on conflict do nothing returning key`; if (!ins.length) continue;
     sent += await pushSend(c, [uid], { t: word + ': ' + L.length + (L.length > 2 ? ' مواعيد' : L.length === 2 ? ' موعدان' : ' موعد'), b: L.slice(0, 4).join(' • ') + (L.length > 4 ? ' …' : ''), tag: 'ev:' + stage, url: './?go=home', k: 'ev' }, { kind: 'ev', ttl: 21600 });
