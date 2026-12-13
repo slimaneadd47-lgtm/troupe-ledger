@@ -873,15 +873,13 @@ async function pushMsg(c: Ctx, ch: string, me: string, name: string, text: strin
   else if (ch.indexOf('d:') === 0) { to = ch.slice(2).split('|'); }
   else if (ch.indexOf('c:') === 0) { const g = (await readCol(c, 'cgrp')).find((x) => x.id === ch.slice(2)); if (!g) return; to = g.members || []; title = (g.name || 'مجموعة') + ' — ' + name; }
   to = to.filter((x) => x !== me); if (!to.length) return;
-  const h = algParts(new Date()).H, quiet = h >= 22 || h < 7;
-  await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: quiet }, { kind: 'msg', ttl: 86400 });
+  await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: false }, { kind: 'msg', ttl: 86400 });
 }
 async function pushTasks(c: Ctx, a: any, notes: any[]) {
   const users = (await readCol(c, 'users')).filter((u) => u.active !== false), by = a && a.user ? String(a.user.name || '') : '';
-  const h = algParts(new Date()).H, quiet = h >= 22 || h < 7;
   for (const n of notes) {
     const to = users.filter((u) => u.mid === n.owner && (!a.user || u.id !== a.user.id)).map((u) => u.id); if (!to.length) continue;
-    await pushSend(c, to, { t: 'مهمة جديدة' + (by ? ' من ' + by : ''), b: (n.title || 'مهمة') + (n.due ? ' — الموعد: ' + n.due : ''), tag: 'task', url: './?go=community', k: 'task', silent: quiet }, { kind: 'ev', ttl: 86400 });
+    await pushSend(c, to, { t: 'مهمة جديدة' + (by ? ' من ' + by : ''), b: (n.title || 'مهمة') + (n.due ? ' — الموعد: ' + n.due : ''), tag: 'task', url: './?go=community', k: 'task', silent: false }, { kind: 'ev', ttl: 86400 });
   }
 }
 async function pushAdmins(c: Ctx, t: string, b: string, url: string) { await pushSend(c, await adminIds(c), { t, b, tag: 'req', url, k: 'req' }, { kind: 'req', ttl: 86400 }); }
