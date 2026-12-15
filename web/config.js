@@ -1,6 +1,6 @@
 /* إعدادات الاتصال (قيم عامة وآمنة للنشر؛ المفتاح هنا هو المفتاح العام "publishable" وليس سرّيًا) */
 window.TROUPE = {
-  apiUrl: 'https://qlgjpqnjunzyzpxgulid.supabase.co/functions/v1/api',
-  supabaseUrl: 'https://qlgjpqnjunzyzpxgulid.supabase.co',
-  anonKey: 'sb_publishable_c0aJMk1htbChVO4Q8Yd7-w_CjAZsDBv'
+  apiUrl: 'https://grmygcnksqcuwwqnwkre.supabase.co/functions/v1/api',
+  supabaseUrl: 'https://grmygcnksqcuwwqnwkre.supabase.co',
+  anonKey: 'sb_publishable_MPRSN8yNyhKaZt_nCvEdkQ_izhbscjM'
 };
