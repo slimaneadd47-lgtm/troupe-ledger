@@ -713,6 +713,7 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 }
 
 /* v71 — لوحة الإعلانات */
+@media(max-width:700px){body.hasbn #bakbar{bottom:78px}}
 .annbox{margin:0 0 18px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.05)}
 .annbox h3{margin:0 0 10px;font-size:16px}
 .ann{padding:12px 14px;border-radius:14px;background:var(--surface2,#f4efe6);border-inline-start:4px solid #D8A830;margin-top:8px}
@@ -1030,7 +1031,7 @@ function render(){
   winPrev=!!WIN;
   campSkin(WIN&&tab==='camp');if(!(WIN&&tab==='camp')){const cp=$('#cstyle');if(cp)cp.remove()}
   if(WIN)repaintWin();
-  window.scrollTo(0,y);bnavSync();annLoad();newsOnce();pushOnce()}
+  window.scrollTo(0,y);bnavSync();annLoad();bakNudge();newsOnce();pushOnce()}
 
 const CSK='troupe_campstyle',CFONTS=[['Tajawal','تجوال'],['IBM Plex Sans Arabic','IBM Plex'],['Cairo','القاهرة'],['Amiri','أميري (نسخ)'],['Tahoma','تاهوما']];
 const campStyleGet=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return{}}};
@@ -1376,6 +1377,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(b
 addEventListener('resize',()=>{try{bnavSync()}catch(e){}});
 let ANN=[],annT=0;
 const ANNK={info:['\u{1F4E2}','إعلان'],urgent:['\u{1F6A8}','عاجل'],event:['\u{1F389}','مناسبة'],thanks:['\u{1F490}','شكر وتهنئة']};
+function bakNudge(){try{const old=document.getElementById('bakbar');
+  const last=+localStorage.getItem('troupe_lastbak')||0,snz=+localStorage.getItem('troupe_bakz')||0,has=(S.members.length+S.soirees.length+S.expenses.length)>0;
+  const need=!!auth&&!SPACE&&perms.admin&&has&&Date.now()-last>7*864e5&&Date.now()>snz;
+  if(!need){if(old)old.remove();return}
+  if(old)return;const d=document.createElement('div');d.id='bakbar';d.className='sysbar';d.setAttribute('role','alert');
+  d.innerHTML='<span>\u{1F4BE} مرّ أكثر من أسبوع على آخر نسخة احتياطية. نزّل نسخة الآن لحماية بياناتك.</span><button class="btn sm" data-act="bakgo">تنزيل</button><button class="btn ghost sm" data-act="bakz">لاحقًا</button>';
+  document.body.appendChild(d)}catch(e){}}
 function annLoad(force){if(!force&&Date.now()-annT<60000)return;annT=Date.now();srv('annList').then(r=>{if(r&&r.ok&&JSON.stringify(r.ann)!==JSON.stringify(ANN)){ANN=r.ann;landSig='';render()}}).catch(()=>{})}
 function annSeenGet(){try{return num(localStorage.getItem('troupe_annseen'))}catch(e){return 0}}
 function annUnseen(){const sn=annSeenGet();return ANN.filter(x=>num(x.at)>sn).length}
@@ -2540,6 +2548,8 @@ document.addEventListener('click',async ev=>{
   if(a==='catrm'){catSync();window.__catRows.splice(+id,1);catRedraw();return}
   if(a==='useradd')return userModal(null);
   if(a==='useredit')return userModal(id);
+  if(a==='bakgo'){await backupDownload();const o=document.getElementById('bakbar');if(o)o.remove();return}
+  if(a==='bakz'){try{localStorage.setItem('troupe_bakz',String(Date.now()+864e5))}catch(e){}const o=document.getElementById('bakbar');if(o)o.remove();return}
   if(a==='permall'){const n=num(id);SECS.forEach(k=>{const e=document.getElementById('pm_'+k);if(e)e.value=n});for(const k in FLAGS){const e=document.getElementById('pf_'+k);if(e)e.checked=n===2}return}
   if(a==='codereset')return codeModal(id);
   if(a==='genpin2'){const f=$('#sp_pin');if(f)f.value=genPin();return}
