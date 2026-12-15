@@ -19,7 +19,7 @@ revoke all on public.push_subs, public.push_sent from anon, authenticated;
 -- ملاحظة: غيّر معرّف المشروع في الرابط إن نشرت على مشروع آخر.
 select cron.schedule('push-smart', '*/30 * * * *', $job$
   select net.http_post(
-    url := 'https://bpydstkjjycospnxndoh.supabase.co/functions/v1/api',
+    url := 'https://qlgjpqnjunzyzpxgulid.supabase.co/functions/v1/api',
     headers := '{"Content-Type":"application/json"}'::jsonb,
     body := jsonb_build_object('fn','cronPush','args', jsonb_build_array((select val from public.app_secrets where key='CRON_KEY'))),
     timeout_milliseconds := 60000);

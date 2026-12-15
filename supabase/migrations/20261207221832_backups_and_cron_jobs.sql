@@ -16,7 +16,7 @@ revoke all on function public.take_backup() from public, anon, authenticated;
 -- NOTE: replace the project ref in the URL below if you deploy to another project.
 select cron.schedule('remind-hourly', '0 * * * *', $job$
   select net.http_post(
-    url := 'https://bpydstkjjycospnxndoh.supabase.co/functions/v1/api',
+    url := 'https://qlgjpqnjunzyzpxgulid.supabase.co/functions/v1/api',
     headers := '{"Content-Type":"application/json"}'::jsonb,
     body := jsonb_build_object('fn','cronRemind','args', jsonb_build_array((select val from public.app_secrets where key='CRON_KEY'))),
     timeout_milliseconds := 120000);
