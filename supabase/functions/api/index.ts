@@ -14,10 +14,10 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx'];
-const SECOF: any = {camps:'camp',trips:'trips',mctx:'mc',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
+const DATA_COLS = ['members','events','att','soirees','expenses','bank','grantpay','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx','ann'];
+const SECOF: any = {ann:'ann',camps:'camp',trips:'trips',mctx:'mc',soirees:'soirees',expenses:'expenses',grantpay:'grant',pools:'grant',meetings:'meetings',tasks:'meetings',repertoire:'repertoire',gear:'gear',watpl:'members',hosts:'forms',hreq:'forms',mmsg:'members',bank:'bank',events:'attendance',att:'attendance',members:'members',archive:'archive'};
 const SOSUB = ['so_requests','so_planning','so_appointments','so_execution'];
-const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','trips','mc','analytics','members','meetings','repertoire','gear','forms','archive']);
+const SECS = SOSUB.concat(['expenses','grant','bank','attendance','camp','trips','ann','mc','analytics','members','meetings','repertoire','gear','forms','archive']);
 const TOKEN_TTL = 2592000; // 30 يومًا (تبقى الجلسة حتى الخروج أو انتهاء المدة)
 const TZ = 'Africa/Algiers';
 const TRAIN_KINDS = ['rehearsal', 'camp'];
@@ -27,6 +27,7 @@ function permLvl(p: any, s: string): number {
   if (s === 'soirees') { let m = 0; SOSUB.forEach((k) => { m = Math.max(m, permLvl(p, k)); }); return m; }
   if (SOSUB.indexOf(s) >= 0 && p[s] === undefined) return Number(p.soirees || 0);
   if ((s === 'camp' || s === 'trips') && p[s] === undefined) return Number(p.attendance || 0);
+  if (s === 'ann' && p.ann === undefined) return Number(p.members || 0);
   if (s === 'mc' && p.mc === undefined) return permLvl(p, 'soirees');
   return Number(p[s] || 0);
 }
@@ -164,10 +165,17 @@ async function officeOk(c: Ctx, a: any) {
 }
 
 /* ---------- الدخول ---------- */
+async function annActive(c: Ctx) {
+  const td = todayAlg();
+  const l = (await readCol(c, 'ann')).filter((x) => x && x.title && !x.draft && (!x.start || x.start <= td) && (!x.until || x.until >= td));
+  l.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.date || '').localeCompare(String(a.date || '')) || (b.at || 0) - (a.at || 0));
+  return l.slice(0, 15).map((x) => ({ id: x.id, title: String(x.title).slice(0, 120), text: String(x.text || '').slice(0, 1500), kind: x.kind || 'info', pin: x.pin ? 1 : 0, date: x.date || '', until: x.until || '', at: x.at || 0 }));
+}
+async function annList(c: Ctx) { return { ok: true, ann: await annActive(c) }; }
 async function boot(c: Ctx) {
   const users = await readCol(c, 'users'), st = await getSettings(c), members = await readCol(c, 'members');
   const list = users.filter((u) => u.active !== false && !u.sp).map((u) => ({ id: u.id, name: u.name })).sort(byName);
-  return { hasUsers: users.length > 0, owner: true, name: st.name || '', logo: st.logo || '', appTitle: st.appTitle || '', appSub: st.appSub || '', users: list,
+  return { ann: await annActive(c), hasUsers: users.length > 0, owner: true, name: st.name || '', logo: st.logo || '', appTitle: st.appTitle || '', appSub: st.appSub || '', users: list,
     spUsers: users.filter((u) => u.active !== false && u.sp).map((u) => ({ id: u.id, name: u.name })).sort(byName),
     mlist: members.filter((m) => m.active !== false && !users.some((u) => u.mid === m.id)).map((m) => ({ id: m.id, name: m.name })).sort(byName) };
 }
@@ -256,7 +264,7 @@ async function pull(c: Ctx, token: any, v0: any, have: any) {
 async function write(c0: Ctx, token: any, ops: any) {
   const a = await auth(c0, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
   if (!ops || !ops.length || ops.length > 1500) return { ok: false, msg: 'عدد العمليات غير صالح.' };
-  const taskNotes: any[] = [];
+  const taskNotes: any[] = [], annNotes: any[] = [];
   const res: any = await withLock(async (c) => {
     const touched: any = {}, cols: any = {}, prev: any = {}, okA = allowedCols(a);
     async function get(col: string) { if (!cols[col]) { prev[col] = await tok(c, col, a, okA); cols[col] = await readCol(c, col); } return cols[col]; }
@@ -296,6 +304,8 @@ async function write(c0: Ctx, token: any, ops: any) {
       const cur = idx >= 0 ? list[idx] : {};
       const out: any = o === 'set' ? nd : (() => { const m: any = {}; for (const x in cur) m[x] = (cur as any)[x]; for (const y in nd) m[y] = nd[y]; return m; })();
       out.id = id;
+      if (col === 'ann' && idx < 0 && out.notify) { annNotes.push({ title: String(out.title || ''), text: String(out.text || '') }); }
+      if (col === 'ann') out.notify = false;
       if (col === 'tasks' && out.owner && !out.done && (idx < 0 || (cur as any).owner !== out.owner)) taskNotes.push({ owner: String(out.owner), title: String(out.title || ''), due: String(out.due || '') });
       if (idx >= 0) list[idx] = out; else list.push(out);
       touched[col] = 1;
@@ -308,6 +318,7 @@ async function write(c0: Ctx, token: any, ops: any) {
     for (const c2 in touched) { await saveCol(c, c2, cols[c2]); st2[c2] = await tok(c, c2, a, okA); }
     return { ok: true, ver: await bump(c), st: st2, pv: prev };
   });
+  if (res && res.ok && annNotes.length) await withTimeout(pushAnn(c0, a, annNotes[0]), 3500);
   if (res && res.ok && taskNotes.length) await withTimeout(pushTasks(c0, a, taskNotes.slice(0, 20)), 3000);
   return res;
 }
@@ -875,6 +886,11 @@ async function pushMsg(c: Ctx, ch: string, me: string, name: string, text: strin
   to = to.filter((x) => x !== me); if (!to.length) return;
   await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: false }, { kind: 'msg', ttl: 86400 });
 }
+async function pushAnn(c: Ctx, a: any, n: any) {
+  const users = (await readCol(c, 'users')).filter((u) => u.active !== false).map((u) => u.id).filter((id) => !a.user || id !== a.user.id);
+  if (!users.length) return;
+  await pushSend(c, users, { t: '📢 إعلان: ' + n.title, b: n.text.slice(0, 120), tag: 'ann', url: './?go=ann', k: 'ann', silent: false }, { kind: 'ev', ttl: 86400 });
+}
 async function pushTasks(c: Ctx, a: any, notes: any[]) {
   const users = (await readCol(c, 'users')).filter((u) => u.active !== false), by = a && a.user ? String(a.user.name || '') : '';
   for (const n of notes) {
@@ -946,7 +962,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
