@@ -822,6 +822,16 @@ async function ownerOnly(c: Ctx, key: any) {
 }
 async function importAll(c0: Ctx, key: any, col: any, docs: any, replace: any) {
   await ownerOnly(c0, key);
+  return await importCore(c0, col, docs, replace);
+}
+async function restoreDocs(c0: Ctx, token: any, col: any, docs: any, replace: any) {
+  const a = await auth(c0, token);
+  if (!a || !(a.kind === 'owner' || (a.user && a.user.role === 'admin'))) return { ok: false, msg: 'للمدير فقط.' };
+  col = String(col || ''); if (!DATA_COLS.includes(col) || col === 'users') return { ok: false, msg: 'قسم غير مسموح.' };
+  if (!Array.isArray(docs) || docs.length > 400) return { ok: false, msg: 'دفعة غير صالحة.' };
+  return await importCore(c0, col, docs, replace === true);
+}
+async function importCore(c0: Ctx, col: any, docs: any, replace: any) {
   col = String(col || ''); if (!/^[a-z]{2,20}$/.test(col) || !Array.isArray(docs)) return { ok: false, msg: 'بيانات الاستيراد غير صالحة.' };
   return await withLock(async (c) => {
     if (replace === true) await c.q`delete from docs where collection = ${col}`;
@@ -962,7 +972,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 

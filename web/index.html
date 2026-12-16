@@ -1377,14 +1377,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(b
 addEventListener('resize',()=>{try{bnavSync()}catch(e){}});
 let ANN=[],annT=0;
 const ANNK={info:['\u{1F4E2}','إعلان'],urgent:['\u{1F6A8}','عاجل'],event:['\u{1F389}','مناسبة'],thanks:['\u{1F490}','شكر وتهنئة']};
+let RSD=null;
+function restoreOpen(f){const rd=new FileReader();rd.onload=()=>{let d;try{d=JSON.parse(rd.result)}catch(e){return toast('الملف ليس نسخة صالحة.')}
+  const src=d&&d.data&&typeof d.data==='object'?d.data:d,cols=COLS.filter(c=>c!=='users'&&Array.isArray(src[c])&&src[c].length);
+  if(!cols.length)return toast('لا توجد بيانات قابلة للاستعادة في هذا الملف.');
+  RSD={src,cols};const tot=cols.reduce((n,c)=>n+src[c].length,0);
+  openModal({title:'استعادة النسخة',html:`<p>وُجد في الملف <b>${tot}</b> سجلًّا في ${cols.length} قسمًا${d.at?' (بتاريخ '+esc(String(d.at).slice(0,10))+')':''}:</p><div class="hint" style="line-height:2">${cols.map(c=>esc(TABFULL[c]||SECNAME[c]||c)+' ('+src[c].length+')').join(' · ')}</div><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="rs_rep"> استبدال: احذف الموجود في هذه الأقسام قبل الاستعادة</label><p class="hint">بدون الاستبدال تُضاف السجلات وتُحدَّث المتطابقة دون حذف شيء.</p>`,label:'استعادة الآن',
+    save:async()=>{const rep=$('#rs_rep').checked;let n=0;try{for(const c of cols){const L=src[c];let first=true;if(!L.length&&rep){await srv('restoreDocs',auth.token,c,[],true)}
+      for(let i=0;i<L.length;i+=150){merr('جارٍ الاستعادة… '+(TABFULL[c]||c)+' '+Math.min(i+150,L.length)+'/'+L.length);const r=await srv('restoreDocs',auth.token,c,L.slice(i,i+150),rep&&first);first=false;if(!r||!r.ok)throw new Error((r&&r.msg)||'فشل');n+=r.imported}}
+      toast('تمت استعادة '+n+' سجلًّا ✓');closeModal();setTimeout(()=>location.reload(),900)}catch(e){merr('توقفت الاستعادة: '+(e.message||'خطأ'))}}})};
+  rd.readAsText(f)}
+document.addEventListener('change',e=>{if(e.target.id==='rs_file'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)restoreOpen(f)}});
 function bakNudge(){try{const old=document.getElementById('bakbar');
-  const last=+localStorage.getItem('troupe_lastbak')||0,snz=+localStorage.getItem('troupe_bakz')||0,has=(S.members.length+S.soirees.length+S.expenses.length)>0;
+  const last=+localStorage.getItem('troupe_lastbak')||0,snz=+localStorage.getItem('troupe_bakz')||0,has=['members','soirees','expenses'].some(k=>(S[k]||[]).length>0);
   const need=!!auth&&!SPACE&&perms.admin&&has&&Date.now()-last>7*864e5&&Date.now()>snz;
   if(!need){if(old)old.remove();return}
   if(old)return;const d=document.createElement('div');d.id='bakbar';d.className='sysbar';d.setAttribute('role','alert');
   d.innerHTML='<span>\u{1F4BE} مرّ أكثر من أسبوع على آخر نسخة احتياطية. نزّل نسخة الآن لحماية بياناتك.</span><button class="btn sm" data-act="bakgo">تنزيل</button><button class="btn ghost sm" data-act="bakz">لاحقًا</button>';
   document.body.appendChild(d)}catch(e){}}
-function annLoad(force){if(!force&&Date.now()-annT<60000)return;annT=Date.now();srv('annList').then(r=>{if(r&&r.ok&&JSON.stringify(r.ann)!==JSON.stringify(ANN)){ANN=r.ann;landSig='';render()}}).catch(()=>{})}
+function annLoad(force){if(!force&&Date.now()-annT<60000)return;annT=Date.now();srv('annList').then(r=>{if(r&&r.ok&&Array.isArray(r.ann)&&JSON.stringify(r.ann)!==JSON.stringify(ANN)){ANN=r.ann;landSig='';render()}}).catch(()=>{})}
 function annSeenGet(){try{return num(localStorage.getItem('troupe_annseen'))}catch(e){return 0}}
 function annUnseen(){const sn=annSeenGet();return ANN.filter(x=>num(x.at)>sn).length}
 function annSeen(){try{localStorage.setItem('troupe_annseen',String(Math.max(0,...ANN.map(x=>num(x.at)))))}catch(e){}}
@@ -2222,6 +2233,7 @@ function vIO(){
     return`<tr><td><b>${esc((TABFULL[t]||t).split(' — ')[0])}</b></td><td class="io-b">${ex?`<button class="btn ghost sm" data-act="export" data-id="${t}">تصدير</button>`:'<small>—</small>'}</td><td class="io-b">${canImp?`<button class="btn ghost sm" data-act="import" data-id="${t}">استيراد</button>`:'<small>—</small>'}</td></tr>`}).join('');
   return`<div class="bar-row"><p>مكان واحد لتصدير بيانات الدفتر إلى Excel أو PDF، واستيراد صفوف من ملف Excel أو CSV. اختر القسم ثم الزر. الاستيراد يضيف صفوفًا جديدة فقط ولا يحذف شيئًا، ويُظهر لك ما سيُقبل وما سيُرفض قبل الحفظ.</p></div>
   <section class="card" style="padding:0"><div class="tablewrap"><table><thead><tr><th>القسم</th><th>تصدير</th><th>استيراد</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  ${perms.admin?`<section class="card"><h3 style="margin-top:0">استعادة نسخة احتياطية</h3><p class="hint">اختر ملف النسخة الذي نزّلته سابقًا (JSON). يعيد الأعضاء والسهرات والمصاريف وغيرها. الحسابات والمحادثات لا تدخل في النسخة وتُنشأ من جديد.</p><input type="file" id="rs_file" accept=".json,application/json" hidden><button class="btn" data-act="restorepick">استعادة من ملف</button></section>`:''}
   ${perms.admin?`<section class="card"><h3 style="margin-top:0">نسخة احتياطية كاملة</h3><p class="hint">تنزيل كل بيانات الدفتر (الأعضاء، السهرات، الحضور، المصاريف، التربصات، الخرجات…) في ملف واحد تحتفظ به، دون الرموز السرية والمحادثات. يأخذ الخادم أيضًا نسخة أسبوعية تلقائيًا. ${bakInfo()}</p><button class="btn" data-act="bakdl">تنزيل نسخة احتياطية</button></section>`:''}`}
 function vArchive(){
   const list=S.archive.filter(a=>archFilter==='all'||a.tab===archFilter).sort((a,b)=>num(b.savedAt)-num(a.savedAt));
@@ -2548,6 +2560,7 @@ document.addEventListener('click',async ev=>{
   if(a==='catrm'){catSync();window.__catRows.splice(+id,1);catRedraw();return}
   if(a==='useradd')return userModal(null);
   if(a==='useredit')return userModal(id);
+  if(a==='restorepick'){const i=$('#rs_file');if(i)i.click();return}
   if(a==='bakgo'){await backupDownload();const o=document.getElementById('bakbar');if(o)o.remove();return}
   if(a==='bakz'){try{localStorage.setItem('troupe_bakz',String(Date.now()+864e5))}catch(e){}const o=document.getElementById('bakbar');if(o)o.remove();return}
   if(a==='permall'){const n=num(id);SECS.forEach(k=>{const e=document.getElementById('pm_'+k);if(e)e.value=n});for(const k in FLAGS){const e=document.getElementById('pf_'+k);if(e)e.checked=n===2}return}
