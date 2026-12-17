@@ -337,18 +337,31 @@ function hostStatus(r: any, so: any[]) {
   return r.st === 'rejected' ? 'مرفوضة' : (r.st === 'review' || r.st === 'converted') ? 'قيد الدراسة' : 'تم استلام الطلب';
 }
 const PUBTOK = 'OpenRequestForm'; // الرابط العام لطلب السهرة (يُفعَّل من إعدادات المدير)
+function ytId(u: any) {
+  const x = String(u || '').trim();
+  const m = x.match(/^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+  return m ? m[1] : (/^[\w-]{11}$/.test(x) ? x : '');
+}
+const httpUrl = (u: any) => { const x = String(u || '').trim(); return /^https?:\/\/[^\s<>"']{3,300}$/i.test(x) ? x : ''; };
+function channelPub(st: any) {
+  const ch = st && st.hostChannel; if (!ch || typeof ch !== 'object') return null;
+  const vids = (Array.isArray(ch.videos) ? ch.videos : []).slice(0, 80).map((v: any) => ({ id: ytId(v && v.v), t: String((v && v.t) || '').slice(0, 140), d: String((v && v.d) || '').slice(0, 600), k: String((v && v.k) || '').slice(0, 20), dt: /^\d{4}-\d{2}-\d{2}$/.test(String((v && v.dt) || '')) ? v.dt : '' })).filter((v: any) => v.id);
+  const links = (Array.isArray(ch.links) ? ch.links : []).slice(0, 12).map((l: any) => { const x = String(l || ''), i = x.indexOf(':'); const lab = i > 0 && !/^https?$/i.test(x.slice(0, i).trim()) ? x.slice(0, i).trim() : '', u = httpUrl(i > 0 && lab ? x.slice(i + 1) : x); return u ? { k: lab.slice(0, 40), u } : null; }).filter(Boolean);
+  const o = { name: String(ch.name || '').slice(0, 80), bio: String(ch.bio || '').slice(0, 1200), url: httpUrl(ch.url), links, videos: vids };
+  return (o.name || o.bio || o.url || links.length || vids.length) ? o : null;
+}
 async function hostBoot(c: Ctx, t: any) {
   if (t === PUBTOK) {
     const st0 = await getSettings(c);
     if (st0.hostPublic !== true) return { ok: false, msg: 'الرابط العام متوقف حاليًا. تواصل مع الفرقة للحصول على رابط.' };
-    return { ok: true, org: { name: st0.name || '', logo: st0.logo || '' }, portal: st0.hostPortal || null, host: { name: '' }, reqs: [], pub: true };
+    return { ok: true, org: { name: st0.name || '', logo: st0.logo || '' }, portal: st0.hostPortal || null, channel: channelPub(st0), host: { name: '' }, reqs: [], pub: true };
   }
   const h = await findByTok(c, 'hosts', t);
   if (!h) return { ok: false, msg: 'الرابط غير صالح أو موقوف. تواصل مع الفرقة للحصول على رابط جديد.' };
   const st = await getSettings(c), so = await readCol(c, 'soirees');
   const reqs = (await readCol(c, 'hreq')).filter((r) => r.hostId === h.id).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)).slice(0, 30)
     .map((r) => ({ id: r.id, hon: r.hon, occ: r.occ === 'أخرى' ? r.occx : r.occ, date: r.date, status: hostStatus(r, so), reply: r.reply || '' }));
-  return { ok: true, org: { name: st.name || '', logo: st.logo || '' }, portal: st.hostPortal || null, host: { name: h.name || '' }, reqs };
+  return { ok: true, org: { name: st.name || '', logo: st.logo || '' }, portal: st.hostPortal || null, channel: channelPub(st), host: { name: h.name || '' }, reqs };
 }
 async function hostSubmit(c0: Ctx, t: any, f: any) {
   const isPub = t === PUBTOK;

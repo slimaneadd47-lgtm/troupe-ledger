@@ -720,6 +720,17 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 .ann h4{margin:0 0 4px;font-size:15px}.ann p{margin:4px 0 6px;line-height:1.8;font-size:14px}.ann small{color:var(--muted)}
 .ann-urgent{border-inline-start-color:#dc2626}.ann-event{border-inline-start-color:#0a8a8f}.ann-thanks{border-inline-start-color:#16a34a}
 .landing .annbox{width:min(520px,100%);margin:0 auto 16px;text-align:start}
+
+/* v72 — قناة الفرقة في الاستمارة العامة */
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ch-big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.ch-v{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ch-v:focus-visible{outline:2px solid #D8A830;outline-offset:3px;border-radius:10px}
+.ch-th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1b2b}.ch-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ch-th i{position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ch-v b{font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ch-v small{color:var(--muted);font-size:12px}
+.ch-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ch-av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--surface2)}.ch-av0{display:flex;align-items:center;justify-content:center;font-size:30px}.ch-meta{flex:1;min-width:140px}.ch-meta h2{margin:0}.ch-sub{background:#c4302b;color:#fff;border-color:#c4302b}
+.ch-links,.ch-chips{display:flex;flex-wrap:wrap;gap:8px}.ch-chips{margin:4px 0 12px}.ch-chips .chip{cursor:pointer;border:1px solid var(--line);background:var(--surface)}.ch-chips .chip.on{background:#0B4A7A;color:#fff;border-color:#0B4A7A}
+.ch-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.ch-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -2534,6 +2545,10 @@ document.addEventListener('click',async ev=>{
   if(a==='hwa'){const h=S.hosts.find(x=>x.id===id);if(!h)return;waGo(waLink(h.phone,'السلام عليكم ورحمة الله '+h.name+' \u{1F319}\nهذا رابطك الخاص لطلب إحياء سهرة مع '+(cfg().name||'الفرقة')+' \u{1F3B6}\nمنه تطّلع على التعريف بالفرقة وشروطها ثم تملأ الاستمارة وتتابع حالة طلبك:\n'+hostLink(h)));return}
   if(a==='hprev'){hostPreview(S.hosts.find(x=>x.id===id)||null);return}
   if(a==='hportal')return portalModal();
+  if(a==='chinfo')return chInfoModal();
+  if(a==='chvadd')return chVidModal(-1);
+  if(a==='chvedit')return chVidModal(+id);
+  if(a==='chvup'||a==='chvdel')return chVidAct(a,+id,b);
   if(a==='phreset'){if(await wr(()=>db.doc('settings/main').update({hostPortal:{}}))){closeModal();toast('استُعيدت النصوص الافتراضية')}return}
   if(a==='formf'){formF=id;return render()}
   if(a==='hconv')return hreqConvert(id);
@@ -3143,6 +3158,21 @@ const hpStCls=t=>/مقبول|أُقيمت/.test(t)?'good':/مرفوض|ملغ/.te
 const hpTxt=t=>esc(t).replace(/\n/g,'<br>');
 function hpContacts(P){return P.contacts.map(l=>{const i=String(l).indexOf(':'),k=i>0?l.slice(0,i).trim():'',val=i>0?l.slice(i+1).trim():String(l);const lk=/^https?:\/\//.test(val)?val:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)?'mailto:'+val:'';return `<div class="hp-ct">${k?`<span class="k">${esc(k)}:</span> `:''}${lk?`<a href="${esc(lk)}" target="_blank" rel="noopener">${esc(val)}</a>`:`<bdi>${esc(val)}</bdi>`}</div>`}).join('')}
 function hpSteps(){const n=['التعريف','بيانات الحفل','الشروط','إتمام الطلب'],s=HP.step;return `<ol class="hp-steps">${n.map((l,i)=>`<li class="${i===s?'on':i<s?'ok':''}"><b>${i+1}</b><span>${l}</span></li>`).join('')}</ol>`}
+const CHK={song:'نشيد',show:'حفل',clip:'مقطع',behind:'كواليس',other:'أخرى'};
+const ytId=u=>{const x=String(u||'').trim(),m=x.match(/^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i);return m?m[1]:(/^[\w-]{11}$/.test(x)?x:'')};
+const chanNorm=ch=>{if(!ch||typeof ch!=='object')return null;const vids=(ch.videos||[]).map(v=>({id:ytId(v.v),t:v.t||'',d:v.d||'',k:v.k||'',dt:v.dt||''})).filter(v=>v.id);
+  const links=(ch.links||[]).map(l=>{const x=String(l),i=x.indexOf(':'),lab=i>0&&!/^https?$/i.test(x.slice(0,i).trim())?x.slice(0,i).trim():'',u=(i>0&&lab?x.slice(i+1):x).trim();return /^https?:\/\//i.test(u)?{k:lab,u}:null}).filter(Boolean);
+  const o={name:ch.name||'',bio:ch.bio||'',url:/^https?:\/\//i.test(ch.url||'')?ch.url:'',links,videos:vids};return(o.name||o.bio||o.url||links.length||vids.length)?o:null};
+function chanThumb(v,big){return `<button type="button" class="ch-v" data-hp="play" data-v="${esc(v.id)}" aria-label="تشغيل: ${esc(v.t||'إصدار')}"><span class="ch-th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/${big?'hqdefault':'mqdefault'}.jpg" alt=""><i>\u{25B6}</i></span><b>${esc(v.t||'إصدار للفرقة')}</b><small>${esc([CHK[v.k]||'',v.dt?fdate(v.dt):''].filter(Boolean).join(' · '))}</small></button>`}
+function chanHome(C){if(!C||!C.videos.length)return '';return `<div class="hp-card"><h3>\u{1F4FA} إصدارات الفرقة</h3><div class="ch-grid">${C.videos.slice(0,3).map(v=>chanThumb(v)).join('')}</div><button class="btn ghost" data-hp="chan" type="button" style="margin-top:10px">${C.videos.length>3?'عرض كل الإصدارات ('+C.videos.length+')':'فتح قناة الفرقة'}</button></div>`}
+function chanPage(C,st){if(!C)return '<div class="hp-card"><p class="hp-sm">لا توجد إصدارات منشورة بعد.</p></div>';const kinds=[...new Set(C.videos.map(v=>v.k).filter(Boolean))],f=st.cf||'',L=C.videos.filter(v=>!f||v.k===f),pl=st.play&&C.videos.find(v=>v.id===st.play);
+  const av=HP.org.logo?`<img src="${esc(HP.org.logo)}" alt="" class="ch-av">`:'<span class="ch-av ch-av0">\u{1F3A4}</span>';
+  return `<div class="hp-card ch-head">${av}<div class="ch-meta"><h2>${esc(C.name||HP.org.name||'قناة الفرقة')}</h2><p class="hp-sm">${C.videos.length} إصدار</p></div>${C.url?`<a class="btn ch-sub" href="${esc(C.url)}" target="_blank" rel="noopener">اشترك في القناة</a>`:''}</div>
+  ${C.bio?`<div class="hp-card"><h3>عن الفرقة</h3><p>${hpTxt(C.bio)}</p></div>`:''}
+  ${C.links.length?`<div class="hp-card"><div class="ch-links">${C.links.map(l=>`<a class="chip" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.k||l.u.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))}</a>`).join('')}</div></div>`:''}
+  ${pl?`<div class="hp-card ch-player"><div class="ch-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(pl.id)}?autoplay=1&rel=0" title="${esc(pl.t||'')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><h3 style="margin:10px 0 2px">${esc(pl.t||'')}</h3><p class="hp-sm">${esc([CHK[pl.k]||'',pl.dt?fdate(pl.dt):''].filter(Boolean).join(' · '))}</p>${pl.d?`<p>${hpTxt(pl.d)}</p>`:''}<a class="hp-sm" href="https://www.youtube.com/watch?v=${esc(pl.id)}" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>`:''}
+  ${kinds.length>1?`<div class="ch-chips"><button type="button" class="chip ${f?'':'on'}" data-hp="cf" data-v="">الكل</button>${kinds.map(k=>`<button type="button" class="chip ${f===k?'on':''}" data-hp="cf" data-v="${esc(k)}">${esc(CHK[k]||k)}</button>`).join('')}</div>`:''}
+  <div class="ch-grid ch-big">${L.map(v=>chanThumb(v,true)).join('')}</div>`}
 function hpRender(){
   const el=$('#hostp'),P=HP.portal,org=HP.org.name||'',f=HP.f;el.hidden=false;
   document.title=(P.title||'')+(org?' — '+org:'');
@@ -3152,7 +3182,8 @@ function hpRender(){
   else if(HP.step==='home'){
     b=`<div class="hp-card"><h2>${HP.host.name?`مرحبًا ${esc(HP.host.name)} \u{1F44B}`:'مرحبًا بكم \u{1F44B}'}</h2><p class="hp-lead">يسعدنا اهتمامكم بدعوتنا لإحياء مناسبتكم. اضغطوا على الزر أدناه للاطلاع على التعريف بالفرقة وشروطها ثم ملء الاستمارة.</p><button class="btn hp-cta" data-hp="start" type="button">\u{1F3B6} طلب إحياء سهرة</button></div>`
      +(HP.reqs.length?`<div class="hp-card"><h3>طلباتكم السابقة</h3>${HP.reqs.map(r=>`<div class="hp-req"><div><b>${esc(r.occ||'سهرة')}${r.hon?' — '+esc(r.hon):''}</b><div class="hp-sm">${r.date?fdate(r.date):''}</div>${r.reply?`<div class="hp-reply">رد الفرقة: ${hpTxt(r.reply)}</div>`:''}</div><span class="chip ${hpStCls(r.status)}">${esc(r.status)}</span></div>`).join('')}</div>`:'')
-     +`<div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>`}
+     +chanHome(HP.channel)+`<div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>`}
+  else if(HP.step==='chan'){b=`<div class="hp-nav" style="margin:0 0 10px"><button class="btn ghost" data-hp="home" type="button">رجوع</button></div>`+chanPage(HP.channel,HP)}
   else if(HP.step===0){
     b=hpSteps()+`<div class="hp-card"><h3>\u{1F3B6} تعريف الجمعية</h3><p>${hpTxt(P.about)}</p></div><div class="hp-card"><h3>\u{1F3B6} غايتنا</h3><p>${hpTxt(P.goal)}</p></div><div class="hp-card"><h3>\u{1F3B6} رسالتنا</h3><p>${hpTxt(P.mission)}</p></div><div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>
      <div class="hp-nav"><button class="btn ghost" data-hp="home" type="button">رجوع</button><button class="btn" data-hp="next" type="button">متابعة إلى بيانات الحفل</button></div>`}
@@ -3191,8 +3222,8 @@ function hpValid(s){const f=HP.f,P=HP.portal;
   return ''}
 async function hostRun(tk){
   document.body.classList.add('hostmode');
-  HP={tok:tk,step:'home',org:{},portal:mergePortal(null),host:{name:''},reqs:[],f:hpEmpty(),msg:'',err:''};
-  try{const r=await srv('hostBoot',tk);if(!r||!r.ok){HP.err=(r&&r.msg)||'الرابط غير صالح.'}else{HP.org=r.org||{};HP.portal=mergePortal(r.portal);HP.host=r.host||{name:''};HP.reqs=r.reqs||[];HP.f=hpEmpty()}}
+  HP={tok:tk,step:'home',org:{},portal:mergePortal(null),channel:null,cf:'',play:'',host:{name:''},reqs:[],f:hpEmpty(),msg:'',err:''};
+  try{const r=await srv('hostBoot',tk);if(!r||!r.ok){HP.err=(r&&r.msg)||'الرابط غير صالح.'}else{HP.org=r.org||{};HP.portal=mergePortal(r.portal);HP.channel=chanNorm(r.channel?{name:r.channel.name,bio:r.channel.bio,url:r.channel.url,links:(r.channel.links||[]).map(l=>(l.k?l.k+': ':'')+l.u),videos:(r.channel.videos||[]).map(v=>({v:v.id,t:v.t,d:v.d,k:v.k,dt:v.dt}))}:null);HP.host=r.host||{name:''};HP.reqs=r.reqs||[];HP.f=hpEmpty()}}
   catch(e){HP.err=e.message||'تعذّر الاتصال بالخادم.'}
   hpRender()}
 
@@ -3429,7 +3460,7 @@ async function wrSrv(fn,...a){try{const r=await srv(fn,auth.token,...a);if(!r||!
 async function cmSend(){const t=(CM.draft||'').trim();if(!t||!auth)return;const ch=CM.ch;CM.draft='';const ta=$('#cm_in');if(ta){ta.value='';ta.style.height='auto'}
   try{const r=await srv('chatSend',auth.token,ch,t);if(!r||!r.ok){CM.draft=t;if(ta)ta.value=t;return toast((r&&r.msg)||'تعذّر الإرسال')}await cmPoll(true)}catch(e){CM.draft=t;if(ta)ta.value=t;toast(e.message||'تعذّر الإرسال')}}
 function hostPreview(h){
-  HP={tok:h?h.tok:'',preview:true,step:'home',org:{name:cfg().name||'',logo:cfg().logo||''},portal:portalCfg(),host:{name:h?h.name:''},reqs:h?S.hreq.filter(r=>r.hostId===h.id).map(r=>({occ:r.occ==='أخرى'?r.occx:r.occ,hon:r.hon,date:r.date,status:hostStatusOf(r,S.soirees),reply:r.reply||''})):[],f:null,msg:'',err:''};HP.f=hpEmpty();
+  HP={tok:h?h.tok:'',preview:true,channel:chanNorm(S.settings.hostChannel),cf:'',play:'',step:'home',org:{name:cfg().name||'',logo:cfg().logo||''},portal:portalCfg(),host:{name:h?h.name:''},reqs:h?S.hreq.filter(r=>r.hostId===h.id).map(r=>({occ:r.occ==='أخرى'?r.occx:r.occ,hon:r.hon,date:r.date,status:hostStatusOf(r,S.soirees),reply:r.reply||''})):[],f:null,msg:'',err:''};HP.f=hpEmpty();
   $('#app').hidden=true;document.body.classList.add('hostmode');hpRender();window.scrollTo(0,0)}
 function hostClosePreview(){HP=null;document.body.classList.remove('hostmode');$('#hostp').hidden=true;document.title=document.title.split(' — ')[0];render()}
 document.addEventListener('input',e=>{const t=e.target;if(!HP||!t.dataset)return;
@@ -3442,6 +3473,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!HP||!t.dataset)retur
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hp]');if(!b||!HP)return;const a=b.dataset.hp;HP.msg='';
   if(a==='close')return hostClosePreview();
   if(a==='home'){HP.step='home';if(!HP.preview&&HP.tok)try{const r=await srv('hostBoot',HP.tok);if(r&&r.ok)HP.reqs=r.reqs||[]}catch(x){}HP.f=hpEmpty();hpRender();window.scrollTo(0,0);return}
+  if(a==='chan'){HP.step='chan';HP.play='';hpRender();window.scrollTo(0,0);return}
+  if(a==='cf'){HP.cf=b.dataset.v||'';hpRender();return}
+  if(a==='play'){HP.play=b.dataset.v;if(HP.step!=='chan')HP.step='chan';hpRender();window.scrollTo(0,0);return}
   if(a==='start'){HP.step=0;hpRender();window.scrollTo(0,0);return}
   if(a==='prev'){HP.step=Math.max(0,HP.step-1);hpRender();window.scrollTo(0,0);return}
   if(a==='next'){if(HP.step>=1){const m=hpValid(HP.step);if(m){HP.msg=m;hpRender();return}}HP.step++;hpRender();window.scrollTo(0,0);return}
@@ -3467,6 +3501,9 @@ function vForms(){
   const cnt=h=>S.hreq.filter(r=>r.hostId===h.id).length;
   return`${readOnly()}
   <div class="bar-row"><p>يملأ صاحب السهرة الاستمارة من رابطه الخاص دون أن يرى المنصة. تصل الطلبات هنا، وتُحوَّل بضغطة إلى «الطلبات» في السهرات، ثم تظهر له حالة طلبه تلقائيًا.</p><div class="rowact">${addBtn('hostadd','رابط جديد لصاحب سهرة')}${perms.edit?'<button class="btn ghost" data-act="hportal">نصوص البوابة</button>':''}<button class="btn ghost" data-act="hprev" data-id="">معاينة البوابة</button></div></div>
+  <section class="panel"><header><h3>\u{1F4FA} قناة الفرقة وإصداراتها</h3><small>${(chanNorm(S.settings.hostChannel)||{videos:[]}).videos.length} إصدار</small></header><div class="body"><p class="hint">تظهر في الاستمارة العامة وفي رابط كل صاحب سهرة: تعريف الفرقة وروابط التواصل وإصدارات الفرقة من يوتيوب. الصق رابط الفيديو فقط ويُجلب غلافه تلقائيًا.</p>
+   ${perms.admin?`<div class="rowact"><button class="btn sm" data-act="chvadd">+ إصدار جديد</button><button class="btn ghost sm" data-act="chinfo">معلومات القناة</button></div>`:''}
+   ${((S.settings.hostChannel||{}).videos||[]).map((v,i)=>`<div class="hp-req" style="margin-top:8px"><div>${ytId(v.v)?`<img src="https://i.ytimg.com/vi/${esc(ytId(v.v))}/default.jpg" alt="" style="width:72px;height:54px;object-fit:cover;border-radius:8px;float:inline-start;margin-inline-end:10px">`:'<span class="chip bad">رابط غير صالح</span>'}<b>${esc(v.t||'بدون عنوان')}</b><div class="hp-sm">${esc([CHK[v.k]||'',v.dt?fdate(v.dt):''].filter(Boolean).join(' · '))}</div></div>${perms.admin?`<div class="rowact"><button class="btn ghost sm" data-act="chvedit" data-id="${i}">تعديل</button>${i>0?`<button class="btn ghost sm" data-act="chvup" data-id="${i}">↑</button>`:''}<button class="btn ghost sm" data-act="chvdel" data-id="${i}">حذف</button></div>`:''}</div>`).join('')}</div></section>
   <section class="panel"><header><h3>\u{1F310} الرابط العام لطلب سهرة</h3><small>${S.settings.hostPublic===true?'<span class="chip good">مفعّل</span>':'<span class="chip bad">متوقف</span>'}</small></header><div class="body"><p class="hint">رابط واحد تنشره للجميع (فيسبوك، واتساب، إنستغرام…). من يملؤه تصلك طلبته هنا «جديد» فقط، ولا يُنشَر شيء للأعضاء قبل أن تحوّلها أنت إلى سهرة.</p><div class="rowact"><input readonly dir="ltr" value="${esc(hostLink({tok:'OpenRequestForm'}))}" style="flex:1;min-width:220px" onfocus="this.select()"><button class="btn ghost sm" data-act="pubcopy">نسخ الرابط</button>${isAdminU()?`<button class="btn sm" data-act="pubtog">${S.settings.hostPublic===true?'إيقاف الرابط العام':'تفعيل الرابط العام'}</button>`:''}</div></div></section>
   <section class="panel"><header><h3>روابط أصحاب السهرات</h3><small>${hs.length}</small></header>
   ${hs.length?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th class="r">الطلبات</th><th>الرابط</th><th></th></tr></thead><tbody>${hs.map(h=>`<tr${h.active===false?' style="opacity:.55"':''}><td><b>${esc(h.name)}</b>${h.note?`<br><small>${esc(h.note)}</small>`:''}${h.active===false?' <span class="chip bad">موقوف</span>':''}</td><td dir="ltr" class="num">${esc(h.phone||'—')}</td><td class="r num">${cnt(h)}</td><td><div class="rowact"><button class="btn ghost sm" data-act="hcopy" data-id="${h.id}">نسخ الرابط</button>${h.phone&&waNum(h.phone)?``:''}<button class="btn ghost sm" data-act="hprev" data-id="${h.id}">معاينة</button></div></td>
@@ -3483,6 +3520,22 @@ function hostModal(id){
     const d={name:v('h_n'),phone:v('h_p'),note:v('h_o'),tok:h.tok||newTok(),active:h.active!==false,createdAt:h.createdAt||Date.now()};
     if(await wr(()=>db.doc('hosts/'+(id||db.collection('hosts').doc().id)).set(d))){closeModal();if(!id)toast('أُنشئ الرابط — انسخه أو أرسله من الجدول')}}})}
 const ptLines=a=>(a||[]).join('\n');
+const chGet=()=>{const c=S.settings.hostChannel||{};return{name:c.name||'',bio:c.bio||'',url:c.url||'',links:[...(c.links||[])],videos:[...(c.videos||[])]}};
+const chSave=c=>wr(()=>db.doc('settings/main').update({hostChannel:c}));
+function chInfoModal(){const c=chGet();
+  openModal({title:'معلومات قناة الفرقة',label:'حفظ',html:`${fld('اسم القناة','ch_n','text',c.name,'maxlength="80" placeholder="مثال: تالا آرت الفنية"')}${fld('رابط قناة يوتيوب','ch_u','url',c.url,'dir="ltr" placeholder="https://www.youtube.com/@..."')}
+   <div class="field"><label for="ch_b">نبذة عن الفرقة</label><textarea id="ch_b" rows="5" maxlength="1200" style="width:100%">${esc(c.bio)}</textarea></div>
+   <div class="field"><label for="ch_l">روابط أخرى (سطر لكل رابط بصيغة «الاسم: الرابط»)</label><textarea id="ch_l" rows="4" dir="ltr" style="width:100%" placeholder="فايسبوك: https://facebook.com/...">${esc(c.links.join('\n'))}</textarea></div>`,
+  save:async()=>{const u=v('ch_u');if(u&&!/^https?:\/\//i.test(u))return merr('الرابط يبدأ بـ https://');const d={...chGet(),name:v('ch_n'),url:u,bio:document.getElementById('ch_b').value.trim(),links:document.getElementById('ch_l').value.split('\n').map(x=>x.trim()).filter(Boolean)};merr('جارٍ الحفظ…');if(await chSave(d))closeModal()}})}
+function chVidModal(i){const c=chGet(),o=i>=0?c.videos[i]:{v:'',t:'',d:'',k:'song',dt:today()};if(!o)return;
+  openModal({title:i>=0?'تعديل الإصدار':'إصدار جديد',label:'حفظ',html:`${fld('رابط الفيديو من يوتيوب','cv_u','url',o.v,'dir="ltr" placeholder="https://www.youtube.com/watch?v=..."')}${fld('عنوان الإصدار','cv_t','text',o.t,'maxlength="140"')}
+   <div class="grid2">${sel('النوع','cv_k',Object.entries(CHK),o.k||'song')}${fld('تاريخ النشر','cv_d','date',o.dt||'')}</div>
+   <div class="field"><label for="cv_x">وصف قصير (اختياري)</label><textarea id="cv_x" rows="3" maxlength="600" style="width:100%">${esc(o.d||'')}</textarea></div>`,
+  save:async()=>{const u=v('cv_u');if(!ytId(u))return merr('الصق رابط فيديو يوتيوب صحيحًا (youtube.com أو youtu.be).');const n={v:u,t:v('cv_t'),k:v('cv_k'),dt:v('cv_d'),d:document.getElementById('cv_x').value.trim()};if(i>=0)c.videos[i]=n;else c.videos.unshift(n);merr('جارٍ الحفظ…');if(await chSave(c))closeModal()}})}
+async function chVidAct(a,i,b){const c=chGet();if(!c.videos[i])return;
+  if(a==='chvup'){[c.videos[i-1],c.videos[i]]=[c.videos[i],c.videos[i-1]];return chSave(c)}
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
+  c.videos.splice(i,1);if(await chSave(c))toast('حُذف')}
 function portalModal(){const P=portalCfg();
   openModal({title:'نصوص بوابة صاحب السهرة',label:'حفظ النصوص',html:`<p class="hint" style="margin-top:0">هذه النصوص يراها صاحب السهرة قبل ملء الاستمارة. اتركها كما هي أو عدّلها.</p>
    ${fld('رابط المنصة لبناء روابط أصحاب السهرات','p_url','url',P.appUrl||'','dir="ltr" placeholder="https://troupe-ledger.pages.dev"')}${fld('عنوان الاستمارة','p_title','text',P.title)}
