@@ -721,6 +721,31 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 .ann-urgent{border-inline-start-color:#dc2626}.ann-event{border-inline-start-color:#0a8a8f}.ann-thanks{border-inline-start-color:#16a34a}
 .landing .annbox{width:min(520px,100%);margin:0 auto 16px;text-align:start}
 
+/* v73 — قناة الفرقة بشكل منصة إصدارات داكنة */
+.cx{background:#0e1117;color:#e8e6df;border:1px solid #232a36;border-radius:16px;padding:14px;margin-bottom:14px}.cx button{font-family:inherit}
+.cx-h{margin:18px 0 10px;border-inline-start:4px solid #D8A830;padding-inline-start:10px}.cx-h h3{margin:0;font-size:17px;color:#fff}.cx-h p{margin:2px 0 0;font-size:12.5px;color:#9aa3b2}
+.cx-mini>.cx-h{margin-top:0}
+.cx-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cx-top h2{margin:0;font-size:20px;color:#fff}.cx-av{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#1b2230}.cx-av0{display:flex;align-items:center;justify-content:center;font-size:26px}
+.cx-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:linear-gradient(135deg,#141a25,#0b0f16);border:1px solid #232a36;border-radius:14px;padding:10px}
+@media(min-width:640px){.cx-hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+.cx-cover{all:unset;box-sizing:border-box;position:relative;display:block;cursor:pointer;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:2px solid #7a5d1a}.cx-cover:focus-visible{outline:2px solid #D8A830;outline-offset:3px}
+.cx-cover img{width:100%;height:100%;object-fit:cover;display:block}.cx-cover i{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(216,168,48,.92);color:#111;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:20px}
+.cx-frame{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.cx-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cx-info{min-width:0}.cx-badge{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:99px;border:1px solid #7a5d1a;color:#D8A830;background:#1d1809}
+.cx-info h2{margin:8px 0 2px;font-size:19px;line-height:1.5;color:#fff}.cx-sub{margin:0;color:#9aa3b2;font-size:12.5px}.cx-d{color:#c3c9d4;font-size:13.5px;line-height:1.7;margin:8px 0 0}
+.cx-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cx-b{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:9px;background:#D8A830;color:#111;font-weight:700;font-size:13.5px;font-family:inherit}.cx-b.ghost{background:transparent;color:#e8e6df;border:1px solid #3a4456}.cx-b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cx-all{display:block;margin-top:10px;text-align:center;width:100%}
+.cx-bio{color:#c3c9d4;line-height:1.9;font-size:14px;margin:0 0 12px}
+.cx-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.cx-cat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}.cx-cat:focus-visible{outline:2px solid #D8A830;outline-offset:3px;border-radius:10px}
+.cx-cimg{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:2px solid #7a5d1a;background:#000}.cx-cat.on .cx-cimg{border-color:#D8A830;box-shadow:0 0 0 2px #D8A830}.cx-cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cx-cat b{color:#fff;font-size:14px}.cx-cat em{font-style:normal;color:#e0766a;font-size:11.5px}
+.cx-list{display:flex;flex-direction:column;gap:8px}
+.cx-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #232a36;border-radius:12px;background:#121722}.cx-row:hover,.cx-row.on{border-color:#D8A830}.cx-row:focus-visible{outline:2px solid #D8A830}
+.cx-n{color:#6b7587;font-size:12px;min-width:20px}.cx-row img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}.cx-t{flex:1;min-width:0;display:flex;flex-direction:column}.cx-t b{color:#fff;font-size:14px;line-height:1.5}.cx-t small{color:#9aa3b2;font-size:12px}
+.cx-p{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #3a4456;display:flex;align-items:center;justify-content:center;color:#D8A830;font-size:13px}
+.cx-links{display:flex;flex-wrap:wrap;gap:8px}.cx-chip{padding:7px 14px;border-radius:99px;border:1px solid #3a4456;color:#e8e6df;text-decoration:none;font-size:13px;background:#121722}
+.cx-link{all:unset;cursor:pointer;color:#D8A830;font-size:12.5px}
 /* v72 — قناة الفرقة في الاستمارة العامة */
 .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ch-big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .ch-v{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -3163,16 +3188,26 @@ const ytId=u=>{const x=String(u||'').trim(),m=x.match(/^(?:https?:\/\/)?(?:www\.
 const chanNorm=ch=>{if(!ch||typeof ch!=='object')return null;const vids=(ch.videos||[]).map(v=>({id:ytId(v.v),t:v.t||'',d:v.d||'',k:v.k||'',dt:v.dt||''})).filter(v=>v.id);
   const links=(ch.links||[]).map(l=>{const x=String(l),i=x.indexOf(':'),lab=i>0&&!/^https?$/i.test(x.slice(0,i).trim())?x.slice(0,i).trim():'',u=(i>0&&lab?x.slice(i+1):x).trim();return /^https?:\/\//i.test(u)?{k:lab,u}:null}).filter(Boolean);
   const o={name:ch.name||'',bio:ch.bio||'',url:/^https?:\/\//i.test(ch.url||'')?ch.url:'',links,videos:vids};return(o.name||o.bio||o.url||links.length||vids.length)?o:null};
-function chanThumb(v,big){return `<button type="button" class="ch-v" data-hp="play" data-v="${esc(v.id)}" aria-label="تشغيل: ${esc(v.t||'إصدار')}"><span class="ch-th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/${big?'hqdefault':'mqdefault'}.jpg" alt=""><i>\u{25B6}</i></span><b>${esc(v.t||'إصدار للفرقة')}</b><small>${esc([CHK[v.k]||'',v.dt?fdate(v.dt):''].filter(Boolean).join(' · '))}</small></button>`}
-function chanHome(C){if(!C||!C.videos.length)return '';return `<div class="hp-card"><h3>\u{1F4FA} إصدارات الفرقة</h3><div class="ch-grid">${C.videos.slice(0,3).map(v=>chanThumb(v)).join('')}</div><button class="btn ghost" data-hp="chan" type="button" style="margin-top:10px">${C.videos.length>3?'عرض كل الإصدارات ('+C.videos.length+')':'فتح قناة الفرقة'}</button></div>`}
-function chanPage(C,st){if(!C)return '<div class="hp-card"><p class="hp-sm">لا توجد إصدارات منشورة بعد.</p></div>';const kinds=[...new Set(C.videos.map(v=>v.k).filter(Boolean))],f=st.cf||'',L=C.videos.filter(v=>!f||v.k===f),pl=st.play&&C.videos.find(v=>v.id===st.play);
-  const av=HP.org.logo?`<img src="${esc(HP.org.logo)}" alt="" class="ch-av">`:'<span class="ch-av ch-av0">\u{1F3A4}</span>';
-  return `<div class="hp-card ch-head">${av}<div class="ch-meta"><h2>${esc(C.name||HP.org.name||'قناة الفرقة')}</h2><p class="hp-sm">${C.videos.length} إصدار</p></div>${C.url?`<a class="btn ch-sub" href="${esc(C.url)}" target="_blank" rel="noopener">اشترك في القناة</a>`:''}</div>
-  ${C.bio?`<div class="hp-card"><h3>عن الفرقة</h3><p>${hpTxt(C.bio)}</p></div>`:''}
-  ${C.links.length?`<div class="hp-card"><div class="ch-links">${C.links.map(l=>`<a class="chip" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.k||l.u.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))}</a>`).join('')}</div></div>`:''}
-  ${pl?`<div class="hp-card ch-player"><div class="ch-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(pl.id)}?autoplay=1&rel=0" title="${esc(pl.t||'')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><h3 style="margin:10px 0 2px">${esc(pl.t||'')}</h3><p class="hp-sm">${esc([CHK[pl.k]||'',pl.dt?fdate(pl.dt):''].filter(Boolean).join(' · '))}</p>${pl.d?`<p>${hpTxt(pl.d)}</p>`:''}<a class="hp-sm" href="https://www.youtube.com/watch?v=${esc(pl.id)}" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>`:''}
-  ${kinds.length>1?`<div class="ch-chips"><button type="button" class="chip ${f?'':'on'}" data-hp="cf" data-v="">الكل</button>${kinds.map(k=>`<button type="button" class="chip ${f===k?'on':''}" data-hp="cf" data-v="${esc(k)}">${esc(CHK[k]||k)}</button>`).join('')}</div>`:''}
-  <div class="ch-grid ch-big">${L.map(v=>chanThumb(v,true)).join('')}</div>`}
+const chanTh=(id,q)=>`https://i.ytimg.com/vi/${esc(id)}/${q||'hqdefault'}.jpg`;
+const chanSub=v=>esc([CHK[v.k]||'',v.dt?fdate(v.dt):''].filter(Boolean).join(' · '));
+const chanSec=(t,s)=>`<div class="cx-h"><h3>${t}</h3>${s?`<p>${s}</p>`:''}</div>`;
+function chanHero(C,v,playing){const org=HP.org||{};return `<div class="cx-hero">${playing?`<div class="cx-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" title="${esc(v.t||'')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:`<button type="button" class="cx-cover" data-hp="play" data-v="${esc(v.id)}" aria-label="تشغيل"><img src="${chanTh(v.id)}" alt=""><i>\u{25B6}</i></button>`}
+  <div class="cx-info"><span class="cx-badge">${playing?'\u{25B6} يُشغَّل الآن':'\u{2B50} آخر إصدار'}</span><h2>${esc(v.t||C.name||org.name||'إصدار للفرقة')}</h2><p class="cx-sub">${chanSub(v)}</p>${v.d?`<p class="cx-d">${hpTxt(v.d)}</p>`:''}
+  <div class="cx-btns">${playing?`<a class="cx-b" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">مشاهدة على يوتيوب</a>`:`<button type="button" class="cx-b" data-hp="play" data-v="${esc(v.id)}">\u{25B6} شغّل الآن</button>`}${C.url?`<a class="cx-b ghost" href="${esc(C.url)}" target="_blank" rel="noopener">قناة الفرقة</a>`:''}</div></div></div>`}
+function chanHome(C){if(!C||!C.videos.length)return '';const v=C.videos[0];return `<div class="cx cx-mini">${chanSec('\u{1F4FA} '+esc(C.name||'إصدارات الفرقة'),C.videos.length+' إصدار')}${chanHero(C,v,false)}<button class="cx-b ghost cx-all" data-hp="chan" type="button">عرض كل الإصدارات وتعريف الفرقة</button></div>`}
+function chanPage(C,st){if(!C)return '<div class="cx"><p class="cx-d">لا توجد إصدارات منشورة بعد.</p></div>';
+  const f=st.cf||'',pl=st.play&&C.videos.find(v=>v.id===st.play),feat=pl||C.videos[0],kinds=[...new Set(C.videos.map(v=>v.k).filter(Boolean))],list=C.videos.filter(v=>!f||v.k===f),org=HP.org||{};
+  const av=org.logo?`<img src="${esc(org.logo)}" alt="" class="cx-av">`:'<span class="cx-av cx-av0">\u{1F3A4}</span>';
+  return `<div class="cx">
+  <div class="cx-top">${av}<div><h2>${esc(C.name||org.name||'قناة الفرقة')}</h2><p class="cx-sub">${C.videos.length} إصدار</p></div></div>
+  ${feat?chanHero(C,feat,!!pl):''}
+  ${C.bio||kinds.length?chanSec('أهلاً بكم','تعريف الفرقة وأنواع الإصدارات'):''}
+  ${C.bio?`<p class="cx-bio">${hpTxt(C.bio)}</p>`:''}
+  ${kinds.length?`<div class="cx-cats">${kinds.map(k=>{const vs=C.videos.filter(v=>v.k===k);return `<button type="button" class="cx-cat ${f===k?'on':''}" data-hp="cf" data-v="${f===k?'':esc(k)}"><span class="cx-cimg"><img loading="lazy" src="${chanTh(vs[0].id,'mqdefault')}" alt=""></span><b>${esc(CHK[k]||k)}</b><em>${vs.length} إصدار</em></button>`}).join('')}</div>`:''}
+  ${chanSec(f?esc(CHK[f]||f):'أحدث الإصدارات',f?'<button type="button" class="cx-link" data-hp="cf" data-v="">عرض الكل</button>':'استمع وشاهد أحدث أعمال الفرقة')}
+  <div class="cx-list">${list.map((v,i)=>`<button type="button" class="cx-row ${pl&&pl.id===v.id?'on':''}" data-hp="play" data-v="${esc(v.id)}" aria-label="تشغيل: ${esc(v.t||'')}"><span class="cx-n">${String(i+1).padStart(2,'0')}</span><img loading="lazy" src="${chanTh(v.id,'default')}" alt=""><span class="cx-t"><b>${esc(v.t||'إصدار للفرقة')}</b><small>${chanSub(v)}</small></span><span class="cx-p">\u{25B6}</span></button>`).join('')}</div>
+  ${C.url||C.links.length?`${chanSec('تابعونا')}<div class="cx-links">${C.url?`<a class="cx-chip" href="${esc(C.url)}" target="_blank" rel="noopener">يوتيوب</a>`:''}${C.links.map(l=>`<a class="cx-chip" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.k||l.u.replace(/^https?:\/\/(www\.)?/,'').slice(0,30))}</a>`).join('')}</div>`:''}
+  </div>`}
 function hpRender(){
   const el=$('#hostp'),P=HP.portal,org=HP.org.name||'',f=HP.f;el.hidden=false;
   document.title=(P.title||'')+(org?' — '+org:'');
