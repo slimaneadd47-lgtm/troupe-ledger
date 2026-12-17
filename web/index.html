@@ -746,6 +746,11 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 .cx-p{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #3a4456;display:flex;align-items:center;justify-content:center;color:#D8A830;font-size:13px}
 .cx-links{display:flex;flex-wrap:wrap;gap:8px}.cx-chip{padding:7px 14px;border-radius:99px;border:1px solid #3a4456;color:#e8e6df;text-decoration:none;font-size:13px;background:#121722}
 .cx-link{all:unset;cursor:pointer;color:#D8A830;font-size:12.5px}
+/* v75 — قسمان في الصفحة الرئيسية */
+.hp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.hp-two{grid-template-columns:1fr}}
+.hp-sec{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:20px 12px;border-radius:14px;background:#E3B449;color:#111;border:1px solid #E3B449}
+.hp-sec span{font-size:30px}.hp-sec b{font-size:17px}.hp-sec small{font-size:12.5px;opacity:.8}.hp-sec.alt{background:#0e1117;color:#fff;border-color:#7a5d1a}.hp-sec.alt small{color:#c3c9d4;opacity:1}
+.hp-sec:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* v74 — صفحة القناة عريضة وداكنة */
 body.hp-dkb,body.hp-dkb #hostp{background:#080a0f!important}body.hp-dkb .topbar,body.hp-dkb header.top{background:#080a0f!important}
 #hostp.hp-dk{background:#080a0f;min-height:100vh}.hp-wide{max-width:1120px!important}.hp-dk .hp-hero{display:none}
@@ -3207,13 +3212,14 @@ function chanHero(C,v,playing){const org=HP.org||{};return `<div class="cx-hero"
   <div class="cx-btns">${playing?`<a class="cx-b" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">مشاهدة على يوتيوب</a>`:`<button type="button" class="cx-b" data-hp="play" data-v="${esc(v.id)}">\u{25B6} شغّل الآن</button>`}${C.url?`<a class="cx-b ghost" href="${esc(C.url)}" target="_blank" rel="noopener">قناة الفرقة</a>`:''}</div></div>
   ${playing?`<div class="cx-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0" title="${esc(v.t||'')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:`<button type="button" class="cx-cover" data-hp="play" data-v="${esc(v.id)}" aria-label="تشغيل"><img src="${chanTh(v.id)}" alt=""><i>\u{25B6}</i></button>`}</div>`}
 function chanHome(C){if(!C)return '';const v=C.videos[0];return `<div class="cx cx-mini">${chanSec('\u{1F4FA} '+esc(C.name||'إصدارات الفرقة'),C.videos.length?C.videos.length+' إصدار':'')}${v?chanHero(C,v,false):(C.bio?`<p class="cx-bio">${hpTxt(C.bio.slice(0,220))}</p>`:'')}<button class="cx-b ghost cx-all" data-hp="chan" type="button">عرض كل الإصدارات وتعريف الفرقة</button></div>`}
-function chanPage(C,st){if(!C)return '<div class="cx"><p class="cx-d">لا توجد إصدارات منشورة بعد.</p></div>';
+function chanPage(C,st){C=C||{name:'',bio:'',url:'',links:[],videos:[]};if(!C.bio&&HP.portal&&HP.portal.about)C=Object.assign({},C,{bio:HP.portal.about});
   const f=st.cf||'',pl=st.play&&C.videos.find(v=>v.id===st.play),feat=pl||C.videos[0],kinds=[...new Set(C.videos.map(v=>v.k).filter(Boolean))],list=C.videos.filter(v=>!f||v.k===f),org=HP.org||{};
   const av=org.logo?`<img src="${esc(org.logo)}" alt="" class="cx-av">`:'<span class="cx-av cx-av0">\u{1F3A4}</span>';
   return `<div class="cx cx-page">
   <div class="cx-top">${av}<div><h2>${esc(C.name||org.name||'قناة الفرقة')}</h2><p class="cx-sub">${C.videos.length} إصدار</p></div></div>
   ${feat?chanHero(C,feat,!!pl):''}
   ${C.bio||kinds.length?chanSec('أهلاً بكم','تعريف الفرقة وأنواع الإصدارات'):''}
+  ${C.videos.length?'':'<p class="cx-d" style="text-align:center;padding:14px 0">ستُنشر إصدارات الفرقة هنا قريبًا.</p>'}
   ${C.bio?`<p class="cx-bio">${hpTxt(C.bio)}</p>`:''}
   ${kinds.length?`<div class="cx-cats">${kinds.map(k=>{const vs=C.videos.filter(v=>v.k===k);return `<button type="button" class="cx-cat ${f===k?'on':''}" data-hp="cf" data-v="${f===k?'':esc(k)}"><span class="cx-cimg"><img loading="lazy" src="${chanTh(vs[0].id,'mqdefault')}" alt=""></span><b>${esc(CHK[k]||k)}</b><em>${vs.length} إصدار</em></button>`}).join('')}</div>`:''}
   ${chanSec(f?esc(CHK[f]||f):'أحدث الإصدارات',f?'<button type="button" class="cx-link" data-hp="cf" data-v="">عرض الكل</button>':'استمع وشاهد أحدث أعمال الفرقة')}
@@ -3227,10 +3233,10 @@ function hpRender(){
   let b='';
   if(HP.err)b=`<div class="hp-card"><div class="notice">${esc(HP.err)}</div></div>`;
   else if(HP.step==='home'){
-    b=`<div class="hp-card"><h2>${HP.host.name?`مرحبًا ${esc(HP.host.name)} \u{1F44B}`:'مرحبًا بكم \u{1F44B}'}</h2><p class="hp-lead">يسعدنا اهتمامكم بدعوتنا لإحياء مناسبتكم. اضغطوا على الزر أدناه للاطلاع على التعريف بالفرقة وشروطها ثم ملء الاستمارة.</p><button class="btn hp-cta" data-hp="start" type="button">\u{1F3B6} طلب إحياء سهرة</button></div>`
+    b=`<div class="hp-card"><h2>${HP.host.name?`مرحبًا ${esc(HP.host.name)} \u{1F44B}`:'مرحبًا بكم \u{1F44B}'}</h2><p class="hp-lead">يسعدنا اهتمامكم بدعوتنا لإحياء مناسبتكم. اختاروا القسم الذي يهمّكم:</p><div class="hp-two"><button type="button" class="hp-sec" data-hp="start"><span>\u{1F3A4}</span><b>طلب إحياء سهرة</b><small>التعريف بالشروط ثم ملء الاستمارة</small></button><button type="button" class="hp-sec alt" data-hp="chan"><span>\u{1F4FA}</span><b>تعريف وإصدارات الفرقة</b><small>من نحن، وأحدث أعمالنا</small></button></div></div>`
      +(HP.reqs.length?`<div class="hp-card"><h3>طلباتكم السابقة</h3>${HP.reqs.map(r=>`<div class="hp-req"><div><b>${esc(r.occ||'سهرة')}${r.hon?' — '+esc(r.hon):''}</b><div class="hp-sm">${r.date?fdate(r.date):''}</div>${r.reply?`<div class="hp-reply">رد الفرقة: ${hpTxt(r.reply)}</div>`:''}</div><span class="chip ${hpStCls(r.status)}">${esc(r.status)}</span></div>`).join('')}</div>`:'')
-     +chanHome(HP.channel)+`<div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>`}
-  else if(HP.step==='chan'){b=`<div class="hp-nav" style="margin:0 0 10px"><button class="btn ghost" data-hp="home" type="button">رجوع</button></div>`+chanPage(HP.channel,HP)}
+     +`<div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>`}
+  else if(HP.step==='chan'){b=`<div class="hp-nav" style="margin:0 0 10px;display:flex;gap:8px"><button class="btn ghost" data-hp="home" type="button" style="flex:1">رجوع</button><button class="btn" data-hp="start" type="button" style="flex:2">\u{1F3A4} طلب إحياء سهرة</button></div>`+chanPage(HP.channel,HP)}
   else if(HP.step===0){
     b=hpSteps()+`<div class="hp-card"><h3>\u{1F3B6} تعريف الجمعية</h3><p>${hpTxt(P.about)}</p></div><div class="hp-card"><h3>\u{1F3B6} غايتنا</h3><p>${hpTxt(P.goal)}</p></div><div class="hp-card"><h3>\u{1F3B6} رسالتنا</h3><p>${hpTxt(P.mission)}</p></div><div class="hp-card"><h3>\u{1F4DE} تواصلوا معنا</h3>${hpContacts(P)}</div>
      <div class="hp-nav"><button class="btn ghost" data-hp="home" type="button">رجوع</button><button class="btn" data-hp="next" type="button">متابعة إلى بيانات الحفل</button></div>`}
