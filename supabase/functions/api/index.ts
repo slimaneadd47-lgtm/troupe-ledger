@@ -345,7 +345,7 @@ function ytId(u: any) {
 const httpUrl = (u: any) => { const x = String(u || '').trim(); return /^https?:\/\/[^\s<>"']{3,300}$/i.test(x) ? x : ''; };
 function channelPub(st: any) {
   const ch = st && st.hostChannel; if (!ch || typeof ch !== 'object') return null;
-  const vids = (Array.isArray(ch.videos) ? ch.videos : []).slice(0, 80).map((v: any) => ({ id: ytId(v && v.v), t: String((v && v.t) || '').slice(0, 140), d: String((v && v.d) || '').slice(0, 600), k: String((v && v.k) || '').slice(0, 20), dt: /^\d{4}-\d{2}-\d{2}$/.test(String((v && v.dt) || '')) ? v.dt : '' })).filter((v: any) => v.id);
+  const vids = (Array.isArray(ch.videos) ? ch.videos : []).slice(0, 80).map((v: any) => ({ id: ytId(v && v.v), t: String((v && v.t) || '').slice(0, 140), d: String((v && v.d) || '').slice(0, 600), k: String((v && v.k) || '').slice(0, 20), a: String((v && v.a) || '').slice(0, 80), o: String((v && v.o) || '').slice(0, 120), p: /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{20,60000}|https?:\/\/[^\s<>"']{3,300})$/.test(String((v && v.p) || '')) ? String(v.p) : '', dt: /^\d{4}-\d{2}-\d{2}$/.test(String((v && v.dt) || '')) ? v.dt : '' })).filter((v: any) => v.id);
   const links = (Array.isArray(ch.links) ? ch.links : []).slice(0, 12).map((l: any) => { const x = String(l || ''), i = x.indexOf(':'); const lab = i > 0 && !/^https?$/i.test(x.slice(0, i).trim()) ? x.slice(0, i).trim() : '', u = httpUrl(i > 0 && lab ? x.slice(i + 1) : x); return u ? { k: lab.slice(0, 40), u } : null; }).filter(Boolean);
   const o = { name: String(ch.name || '').slice(0, 80), bio: String(ch.bio || '').slice(0, 1200), url: httpUrl(ch.url), links, videos: vids };
   return (o.name || o.bio || o.url || links.length || vids.length) ? o : null;
