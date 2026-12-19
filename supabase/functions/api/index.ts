@@ -194,6 +194,7 @@ async function login(c: Ctx, u: any, code: any) {
       if (x) { const h = await mkCode(String(code)); x.salt = h.salt; x.hash = h.hash; x.it = h.it; x.alg = h.alg; await saveCol(lc, 'users', us); await bump(lc); }
     });
   }
+  await auditAdd(c, { user: { id: doc.id, name: doc.name } }, [{ act: 'login', col: '', id: '', label: '' }]);
   return { ok: true, token: await newToken(c, { kind: 'user', u: doc.id }), user: pub(doc) };
 }
 async function setup(_c0: Ctx, name: any, u: any, code: any) {
@@ -215,6 +216,7 @@ async function ownerLogin(c: Ctx, key: any) {
   const real = await secretGet(c, 'OWNER_KEY');
   if (!real || !safeEq(String(key || ''), real)) return { ok: false, msg: 'مفتاح المالك غير صحيح.' };
   await rlDel(c, 'ow');
+  await auditAdd(c, { kind: 'owner', user: null }, [{ act: 'login', col: '', id: '', label: '' }]);
   return { ok: true, token: await newToken(c, { kind: 'owner' }) };
 }
 async function whoami(c: Ctx, token: any) { const a = await auth(c, token); if (!a) return { ok: false }; return { ok: true, kind: a.kind, user: a.user ? pub(a.user) : null }; }
@@ -261,10 +263,26 @@ async function pull(c: Ctx, token: any, v0: any, have: any) {
 }
 
 /* ---------- الكتابة ---------- */
+/* ---------- سجل العمليات ---------- */
+const AUD_LBL = (x: any) => String((x && (x.name || x.title || x.label || x.n || x.who || x.place || x.city || x.kind)) || '').slice(0, 120);
+async function auditAdd(c: Ctx, a: any, rows: any[]) {
+  try {
+    const uid = a && a.user ? String(a.user.id) : 'owner', nm = a && a.user ? String(a.user.name || a.user.id) : 'المالك';
+    for (const r of rows.slice(0, 40)) await c.q`insert into audit(uid, name, act, col, did, label) values (${uid}, ${nm}, ${String(r.act).slice(0, 30)}, ${String(r.col || '').slice(0, 30)}, ${String(r.id || '').slice(0, 120)}, ${String(r.label || '').slice(0, 160)})`;
+    if (Math.random() < 0.02) await c.q`delete from audit where ts < now() - interval '365 days'`;
+  } catch (_e) { /* السجل لا يُعطّل العملية */ }
+}
+async function auditList(c: Ctx, token: any, before: any, uidF: any, colF: any, lim: any) {
+  const a = await auth(c, token); if (!a || !a.admin) return { ok: false, msg: 'للمدير فقط.' };
+  const b = Number(before) > 0 ? Number(before) : 9e15, n = Math.min(Math.max(Number(lim) || 60, 1), 200), u = String(uidF || ''), k = String(colF || '');
+  const rows = await c.q`select id, ts, uid, name, act, col, did, label from audit where id < ${b} and (${u} = '' or uid = ${u}) and (${k} = '' or col = ${k}) order by id desc limit ${n}`;
+  const who = await c.q`select uid, max(name) as name, count(*)::int as n from audit group by uid order by n desc limit 60`;
+  return { ok: true, rows, who, more: rows.length === n };
+}
 async function write(c0: Ctx, token: any, ops: any) {
   const a = await auth(c0, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
   if (!ops || !ops.length || ops.length > 1500) return { ok: false, msg: 'عدد العمليات غير صالح.' };
-  const taskNotes: any[] = [], annNotes: any[] = [];
+  const taskNotes: any[] = [], annNotes: any[] = [], logs: any[] = [];
   const res: any = await withLock(async (c) => {
     const touched: any = {}, cols: any = {}, prev: any = {}, okA = allowedCols(a);
     async function get(col: string) { if (!cols[col]) { prev[col] = await tok(c, col, a, okA); cols[col] = await readCol(c, col); } return cols[col]; }
@@ -291,7 +309,7 @@ async function write(c0: Ctx, token: any, ops: any) {
       }
       const list = await get(col); let idx = -1;
       for (let j = 0; j < list.length; j++) if (list[j].id === id) { idx = j; break; }
-      if (o === 'delete') { if (idx >= 0) list.splice(idx, 1); touched[col] = 1; continue; }
+      if (o === 'delete') { if (idx >= 0) { logs.push({ act: 'delete', col, id, label: AUD_LBL(list[idx]) }); list.splice(idx, 1); } touched[col] = 1; continue; }
       const nd: any = {}; for (const f in d) nd[f] = d[f];
       if (isUsers) {
         delete nd.salt; delete nd.hash; delete nd.it; delete nd.plain; delete nd.alg; const code = nd.code; delete nd.code; delete nd.id;
@@ -307,6 +325,7 @@ async function write(c0: Ctx, token: any, ops: any) {
       if (col === 'ann' && idx < 0 && out.notify) { annNotes.push({ title: String(out.title || ''), text: String(out.text || '') }); }
       if (col === 'ann') out.notify = false;
       if (col === 'tasks' && out.owner && !out.done && (idx < 0 || (cur as any).owner !== out.owner)) taskNotes.push({ owner: String(out.owner), title: String(out.title || ''), due: String(out.due || '') });
+      logs.push({ act: idx >= 0 ? 'update' : 'create', col, id, label: AUD_LBL(out) || AUD_LBL(cur) });
       if (idx >= 0) list[idx] = out; else list.push(out);
       touched[col] = 1;
     }
@@ -318,6 +337,7 @@ async function write(c0: Ctx, token: any, ops: any) {
     for (const c2 in touched) { await saveCol(c, c2, cols[c2]); st2[c2] = await tok(c, c2, a, okA); }
     return { ok: true, ver: await bump(c), st: st2, pv: prev };
   });
+  if (res && res.ok && logs.length) { let L = logs; if (L.length > 30) { const g: any = {}; for (const x of L) { const kk = x.act + '|' + x.col; g[kk] = (g[kk] || 0) + 1; } L = Object.keys(g).map((kk) => ({ act: kk.split('|')[0] + '*', col: kk.split('|')[1], id: '', label: g[kk] + ' عنصر' })); } await auditAdd(c0, a, L); }
   if (res && res.ok && annNotes.length) await withTimeout(pushAnn(c0, a, annNotes[0]), 3500);
   if (res && res.ok && taskNotes.length) await withTimeout(pushTasks(c0, a, taskNotes.slice(0, 20)), 3000);
   return res;
@@ -624,6 +644,7 @@ async function spCode(c0: Ctx, token: any, uid: any) {
     const code = String(100000 + (b[0] % 900000)), h = await mkCode(code);
     Object.assign(u, h); delete u.plain; u.active = true; u.pending = false;
     await saveCol(c, 'users', users); await bump(c);
+    await auditAdd(c, a, [{ act: 'code-new', col: 'users', id: u.id, label: String(u.name || '') }]);
     return { ok: true, code, name: u.name };
   });
 }
@@ -638,6 +659,7 @@ async function spEdit(c0: Ctx, token: any, uid: any, un: any, code: any) {
     if (un && users.some((x) => x.id !== u.id && (x.id === un || x.un === un))) return { ok: false, msg: 'اسم المستخدم مستعمل.' };
     Object.assign(u, await mkCode(code)); delete u.plain; u.active = true; u.pending = false; if (un) u.un = un;
     await saveCol(c, 'users', users); await bump(c);
+    await auditAdd(c, a, [{ act: 'code-set', col: 'users', id: u.id, label: String(u.name || '') }]);
     return { ok: true, code, un: u.un || u.id, name: u.name };
   });
 }
@@ -646,6 +668,7 @@ async function spReject(c0: Ctx, token: any, uid: any) {
   return await withLock(async (c) => {
     const users = await readCol(c, 'users'), i = users.findIndex((x) => x.id === String(uid || '') && x.sp === true && x.pending === true);
     if (i < 0) return { ok: false, msg: 'الطلب غير موجود.' };
+    await auditAdd(c, a, [{ act: 'reject', col: 'users', id: users[i].id, label: String(users[i].name || '') }]);
     users.splice(i, 1); await saveCol(c, 'users', users); await bump(c); return { ok: true };
   });
 }
@@ -842,7 +865,9 @@ async function restoreDocs(c0: Ctx, token: any, col: any, docs: any, replace: an
   if (!a || !(a.kind === 'owner' || (a.user && a.user.role === 'admin'))) return { ok: false, msg: 'للمدير فقط.' };
   col = String(col || ''); if (!DATA_COLS.includes(col) || col === 'users') return { ok: false, msg: 'قسم غير مسموح.' };
   if (!Array.isArray(docs) || docs.length > 400) return { ok: false, msg: 'دفعة غير صالحة.' };
-  return await importCore(c0, col, docs, replace === true);
+  const rr = await importCore(c0, col, docs, replace === true);
+  if (rr && rr.ok) await auditAdd(c0, a, [{ act: 'restore', col, id: '', label: docs.length + ' عنصر' + (replace === true ? ' (استبدال)' : '') }]);
+  return rr;
 }
 async function importCore(c0: Ctx, col: any, docs: any, replace: any) {
   col = String(col || ''); if (!/^[a-z]{2,20}$/.test(col) || !Array.isArray(docs)) return { ok: false, msg: 'بيانات الاستيراد غير صالحة.' };
@@ -985,7 +1010,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 

@@ -2139,9 +2139,28 @@ function roleModal(id){
     const pp={};SECS.forEach(k=>pp[k]=num(v('pm_'+k)));const ff={};for(const k in FLAGS)ff[k]=document.getElementById('pf_'+k).checked?1:0;
     const item={id:id||('r'+Date.now().toString(36)),name,perms:pp,flags:ff},out=id?rs.map(x=>x.id===id?item:x):[...rs,item];
     merr('جارٍ الحفظ…');if(await wr(async()=>{await saveSettings({roles:out});if(id)await db.batch(S.users.filter(u=>u.role===id).map(u=>['update','users/'+u.id,{perms:pp,flags:ff}]))}))closeModal()}})}
+const AUDA={create:'أضاف',update:'عدّل',delete:'حذف','create*':'أضاف (جماعي)','update*':'عدّل (جماعي)','delete*':'حذف (جماعي)',login:'دخل المنصة','code-new':'ولّد رمزًا جديدًا','code-set':'عيّن رمزًا','reject':'رفض طلب حساب',restore:'استعاد نسخة احتياطية'};
+const AUDC={members:'الأعضاء',events:'الفعاليات',att:'الحضور',soirees:'السهرات',expenses:'المصاريف',bank:'البنك',grantpay:'المنحة',users:'المستخدمون',archive:'الأرشيف',pools:'الاستطلاعات',meetings:'الجلسات',repertoire:'المحفوظات',gear:'العتاد',tasks:'المهام',watpl:'قوالب واتساب',hosts:'أصحاب السهرات',hreq:'طلبات السهرات',camps:'التربصات',trips:'الخرجات',mctx:'المنشطون',ann:'الإعلانات',settings:'الإعدادات'};
+let AUD={rows:[],who:[],uid:'',col:'',more:false,busy:false};
+const audAct=(a)=>{const k=a.act;const L=AUDA[k]||k;return k==='delete'||k==='delete*'?`<span class="chip bad">${esc(L)}</span>`:k==='login'?`<span class="chip">${esc(L)}</span>`:`<span class="chip ok">${esc(L)}</span>`};
+const audDt=t=>{try{const d=new Date(t);return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return String(t||'')}};
+function audDraw(){const B=document.getElementById('aud_body');if(!B)return;
+  const uopt=`<option value="">كل المستخدمين</option>`+AUD.who.map(w=>`<option value="${esc(w.uid)}" ${AUD.uid===w.uid?'selected':''}>${esc(w.name||w.uid)} (${w.n})</option>`).join('');
+  const copt=`<option value="">كل الأقسام</option>`+Object.entries(AUDC).map(([k,l])=>`<option value="${k}" ${AUD.col===k?'selected':''}>${l}</option>`).join('');
+  B.innerHTML=`<div class="grid2"><div class="field"><label for="aud_u">المستخدم</label><select id="aud_u">${uopt}</select></div><div class="field"><label for="aud_c">القسم</label><select id="aud_c">${copt}</select></div></div>
+  ${AUD.rows.length?`<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>العملية</th><th>القسم</th><th>العنصر</th></tr></thead><tbody>${AUD.rows.map(r=>`<tr><td class="num" dir="ltr">${esc(audDt(r.ts))}</td><td>${esc(r.name||r.uid)}</td><td>${audAct(r)}</td><td>${esc(AUDC[r.col]||r.col||'—')}</td><td>${esc(r.label||'—')}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty"><b>${AUD.busy?'جارٍ التحميل…':'لا توجد عمليات مسجّلة'}</b>تُسجَّل العمليات من الآن فصاعدًا.</div>`}
+  ${AUD.more?'<button class="btn ghost" id="aud_more" type="button" style="margin-top:10px">عرض المزيد</button>':''}`;
+  const f=()=>{AUD.uid=document.getElementById('aud_u').value;AUD.col=document.getElementById('aud_c').value;audLoad(true)};
+  document.getElementById('aud_u').onchange=f;document.getElementById('aud_c').onchange=f;const m=document.getElementById('aud_more');if(m)m.onclick=()=>audLoad(false)}
+async function audLoad(reset){if(reset){AUD.rows=[];}AUD.busy=true;audDraw();
+  const before=AUD.rows.length?AUD.rows[AUD.rows.length-1].id:0;
+  try{const r=await srv('auditList',auth.token,before,AUD.uid,AUD.col,60);if(r&&r.ok){AUD.rows=AUD.rows.concat(r.rows||[]);AUD.who=r.who||AUD.who;AUD.more=!!r.more}else toast((r&&r.msg)||'تعذّر تحميل السجل.')}catch(e){toast('تعذّر تحميل السجل.')}
+  AUD.busy=false;audDraw()}
+function audOpen(){AUD={rows:[],who:[],uid:'',col:'',more:false,busy:true};
+  openModal({title:'سجل العمليات',label:'إغلاق',html:'<p class="hint">من قام بكل عملية وفي أي وقت: الإضافة والتعديل والحذف ودخول المنصة وتوليد الرموز. يُحفظ السجل سنة كاملة.</p><div id="aud_body"></div>',save:()=>closeModal(),onOpen:()=>audLoad(true)})}
 function vUsers(){
   if(!perms.admin)return '';
-  return`<section class="panel"><header><h3>المستخدمون والصلاحيات</h3><button class="btn" data-act="useradd">إضافة مستخدم</button></header>
+  return`<section class="panel"><header><h3>المستخدمون والصلاحيات</h3><div class="rowact"><button class="btn ghost" data-act="auditopen">\u{1F4DC} سجل العمليات</button><button class="btn" data-act="useradd">إضافة مستخدم</button></div></header>
   ${S.users.some(u=>!u.sp)?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>المنصب</th><th>الرمز السري</th><th>الحالة</th><th></th></tr></thead><tbody>
   ${[...S.users].filter(u=>!u.sp).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(u=>`<tr><td>${esc(u.name)}</td><td dir="ltr" class="num">${esc(u.id)}</td><td>${esc(roleName(u.role))}</td><td dir="ltr" class="num">${u.code?esc(u.code):'<small class="hint">مشفّر — اضغط «رمز جديد»</small>'}</td><td>${u.pending?'<span class="chip warn">بانتظار الموافقة</span>':u.active===false?'<span class="chip bad">موقوف</span>':'<span class="chip good">نشط</span>'}${u.mid?` <small>← ${esc(memName(u.mid))}</small>`:''}</td>
   <td><div class="rowact">${u.pending?`<button class="btn sm" data-act="userok" data-id="${esc(u.id)}">موافقة</button>`:''}<button class="btn ghost sm" data-act="useredit" data-id="${esc(u.id)}">الصلاحيات</button><button class="btn ghost sm" data-act="codereset" data-id="${esc(u.id)}">رمز جديد</button><button class="btn danger sm" data-act="userrm" data-id="${esc(u.id)}">إزالة</button></div></td></tr>`).join('')}</tbody></table></div>`
@@ -2707,6 +2726,7 @@ document.addEventListener('click',async ev=>{
   if(a==='expcats')return catsModal();
   if(a==='catadd'){catSync();window.__catRows.push(['c'+Date.now().toString(36),'']);catRedraw();return}
   if(a==='catrm'){catSync();window.__catRows.splice(+id,1);catRedraw();return}
+  if(a==='auditopen')return audOpen();
   if(a==='useradd')return userModal(null);
   if(a==='useredit')return userModal(id);
   if(a==='restorepick'){const i=$('#rs_file');if(i)i.click();return}
