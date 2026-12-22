@@ -714,6 +714,11 @@ nav#tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--gold)}
 
 /* v71 — لوحة الإعلانات */
 @media(max-width:700px){body.hasbn #bakbar{bottom:78px}}
+.annlist{display:flex;flex-direction:column;gap:6px}
+.annrow{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface2,rgba(0,0,0,.03));border:1px solid var(--line);border-inline-start:4px solid #d8a830}
+.annrow:hover{border-color:#d8a830}.annrow:focus-visible{outline:2px solid #d8a830;outline-offset:2px}
+.annrow b{flex:1;min-width:0;font-size:14px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.annrow small{color:var(--muted);font-size:12px;white-space:nowrap}.annrow em{font-style:normal;color:var(--muted);font-size:20px}
+.annrow.ann-urgent{border-inline-start-color:#d23b3a}.annrow.ann-thanks{border-inline-start-color:#0e9f6e}.annrow.ann-event{border-inline-start-color:#2a78d6}
 .annbox{margin:0 0 18px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.05)}
 .annbox h3{margin:0 0 10px;font-size:16px}
 .ann{padding:12px 14px;border-radius:14px;background:var(--surface2,#f4efe6);border-inline-start:4px solid #D8A830;margin-top:8px}
@@ -1042,6 +1047,15 @@ function rtStart(){
   const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js';sc.onload=go;sc.onerror=()=>{};document.head.appendChild(sc)}
 async function startSync(){stopSync();verCur=0;HAVE={};pSig='';await pull(true);rtStart();pollT=setInterval(()=>{if(!document.hidden)pull()},30000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth&&pollT)pull()});
+function resetUI(){
+  try{const m=document.getElementById('modal');if(m){m.hidden=true;const sh=m.querySelector('.sheet');if(sh)sh.remove()}}catch(e){}
+  try{document.querySelectorAll('#bakbar,.sysbar,.toast,#toast').forEach(x=>x.remove())}catch(e){}
+  try{WIN=false;tab='home';homeSeen=0;selEv=null;attDrafts={};campSel='';campV='';tripSel='';tripV='prog';soTab='requests';waSo='';waCamp=''}catch(e){}
+  try{for(const k of Object.keys(CD))delete CD[k]}catch(e){}
+  try{MS={view:'chats',q:'',up:'',prof:null,pr:0,pph:undefined}}catch(e){}
+  try{document.body.classList.remove('win');history.replaceState(null,'',location.pathname+location.search.replace(/[?&](go|item|ch)=[^&]*/g,'').replace(/^&/,'?'))}catch(e){}
+  try{const V=document.getElementById('view');if(V)V.innerHTML='';const L=document.getElementById('launch');if(L){L.innerHTML='';delete L.dataset.h}}catch(e){}
+}
 function wipe(){HAVE={};pSig='';for(const c of COLS)S[c]=[];S.settings=BOOT?{name:BOOT.name,logo:BOOT.logo}:{};S.mgrs=[]}
 const SESS=(()=>{try{sessionStorage.removeItem('troupe_auth');return localStorage}catch(e){return null}})();
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1562,8 +1576,10 @@ function annSeenGet(){try{return num(localStorage.getItem('troupe_annseen'))}cat
 function annUnseen(){const sn=annSeenGet();return ANN.filter(x=>num(x.at)>sn).length}
 function annSeen(){try{localStorage.setItem('troupe_annseen',String(Math.max(0,...ANN.map(x=>num(x.at)))))}catch(e){}}
 function annBox(inner){if(!ANN.length)return '';
-  const h=ANN.map(x=>{const k=ANNK[x.kind]||ANNK.info;return `<article class="ann ann-${esc(x.kind||'info')}"><h4><span>${k[0]}</span> ${esc(x.title)}${x.pin?' <i title="مثبّت">\u{1F4CC}</i>':''}</h4>${x.text?`<p>${esc(x.text).replace(/\n/g,'<br>')}</p>`:''}<small>${esc(k[1])}${x.date?' · '+esc(fdate(x.date)):''}${x.until?' · حتى '+esc(fdate(x.until)):''}</small></article>`}).join('');
-  return inner?h:`<section class="annbox" aria-label="إعلانات الفرقة"><h3>\u{1F4E2} إعلانات الفرقة</h3>${h}</section>`}
+  const h=ANN.map(x=>{const k=ANNK[x.kind]||ANNK.info;return `<button type="button" class="annrow ann-${esc(x.kind||'info')}" data-act="annview" data-id="${esc(x.id)}"><span class="annic">${k[0]}</span><b>${esc(x.title)}${x.pin?' <i title="مثبّت">\u{1F4CC}</i>':''}</b><small>${esc(x.date?fdate(x.date):'')}</small><em aria-hidden="true">\u{2039}</em></button>`}).join('');
+  return inner?`<div class="annlist">${h}</div>`:`<section class="annbox" aria-label="إعلانات الفرقة"><h3>\u{1F4E2} إعلانات الفرقة</h3><div class="annlist">${h}</div></section>`}
+function annView(id){const x=ANN.find(y=>y.id===id)||S.ann.find(y=>y.id===id);if(!x)return;const k=ANNK[x.kind]||ANNK.info;
+  openModal({title:k[0]+' '+x.title,label:'إغلاق',html:`<div class="annd"><div class="rowact" style="margin-bottom:8px"><span class="chip">${esc(k[1])}</span>${x.date?`<span class="chip">${esc(fdate(x.date))}</span>`:''}${x.until?`<span class="chip warn">حتى ${esc(fdate(x.until))}</span>`:''}${x.pin?'<span class="chip good">\u{1F4CC} مثبّت</span>':''}</div>${x.text?`<p style="white-space:pre-wrap;line-height:1.9;margin:0">${esc(x.text)}</p>`:'<p class="hint">لا تفاصيل إضافية.</p>'}</div>`,save:async()=>closeModal()})}
 function annState(x){const td=today();return x.draft?['مسودة','']:x.start&&x.start>td?['مجدول','warn']:x.until&&x.until<td?['منتهٍ','']:['منشور','good']}
 function vAnn(){const ed=perms.edit&&lvl('ann')>=2,L=[...S.ann].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.date||'').localeCompare(String(a.date||'')));
   return `<div class="bar-row"><p>الإعلانات تظهر لجميع الأعضاء: في صفحة الدخول، وفي الصفحة الرئيسية، وفي «الإعلانات» داخل فضاء الأعضاء. أنشئ إعلانًا واضغط «نشر» وسيصل إشعار لمن فعّل الإشعارات.</p>${ed?'<button class="btn" data-act="annnew">+ إعلان جديد</button>':''}</div>
@@ -1575,6 +1591,7 @@ function annModal(id){const x=id?S.ann.find(y=>y.id===id):null,o=x||{title:'',te
     const nid=id||newId('ann');merr('جارٍ الحفظ…');if(await wr(()=>db.doc('ann/'+nid).set(d))){closeModal();annLoad(true)}}})}
 async function annAct(a,id,b){const x=S.ann.find(y=>y.id===id);
   if(a==='annnew')return annModal('');
+  if(a==='annview')return annView(id);
   if(!x)return;
   if(a==='annedit')return annModal(id);
   const upd=p=>wr(()=>db.doc('ann/'+id).update(p)).then(ok=>{if(ok){toast('تم');annLoad(true)}});
@@ -2228,7 +2245,7 @@ function renderLanding(){
   else if(mode==='login'&&landReg)card=`<p class="hint" style="margin:0">اختر اسمك من قائمة أعضاء الفرقة وأرسل طلبك. بعد موافقة المدير يعطيك رمز الدخول الخاص بك.</p>${sel('اسمك','rg_m',[['','اختر اسمك…'],...(BOOT.mlist||[]).map(m=>[m.id,m.name])],'')}${(BOOT.mlist||[]).length?'':'<div class="hint">لا توجد أسماء متاحة. إما أن كل الأعضاء سجّلوا، أو لم تُضف الأسماء بعد. تواصل مع المدير.</div>'}<button class="btn" data-act="doreg">إرسال الطلب</button><div class="merr" id="rgmsg"></div><button class="btn ghost" data-act="regback">رجوع لتسجيل الدخول</button>`
   else if(mode==='login')card=`${SPACE?'<p class="hint" style="margin:0">فضاء الأعضاء: المحادثات ومواعيدي ومهامي. اختر اسمك وأدخل الرمز الذي أعطاك إياه المدير، أو سجّل طلبك إن كنت جديدًا.</p>'+sel('اسمك','lg_u',[['','اختر اسمك…'],...(BOOT.spUsers||[]).map(u=>[u.id,u.name])],'')+fld('أو اسم المستخدم (بالإنجليزية)','lg_un','text','','dir="ltr" autocomplete="username" autocapitalize="none"'):sel('المستخدم','lg_u',[['','اختر اسمك…'],...(BOOT.users||[]).map(u=>[u.id,u.name])],'')}${fld('الرمز','lg_c','password','','dir="ltr" autocomplete="current-password"')}<button class="btn" data-act="login">دخول</button><div class="merr" id="lgmsg"></div>${ownerBtn}${SPACE?'<button class="btn" data-act="regshow">إنشاء حساب عضو جديد</button>':''}${SPACE?'':'<p class="hint" style="margin:0">لا يظهر اسمك في القائمة؟ اطلب من المدير إضافتك وإعطاءك رمزك.</p>'}`;
   else card=`<p class="hint" style="margin:0">لا يوجد مستخدمون بعد. أنشئ حساب المدير ليدير الأعضاء والصلاحيات.</p>${fld('الاسم الظاهر','su_n','text','')}${fld('اسم المستخدم (إنجليزي)','su_u','text','','dir="ltr" autocomplete="off" autocapitalize="none"')}${fld('الرمز (٤ إلى ١٢ خانة)','su_c','password','','dir="ltr" maxlength="12" autocomplete="new-password"')}<button class="btn" data-act="setup">إنشاء حساب المدير</button><div class="merr" id="lgmsg"></div>${ownerBtn}`;
-  L.innerHTML=`<div class="landing">${mark}<div><h1>${esc(cf.appTitle||cf.name||'دفتر الفرقة')}</h1><div class="eyebrow" style="margin:6px 0 0">${SPACE?'فضاء الأعضاء':esc(cf.appSub||'التسيير المالي للفرقة الإنشادية')}</div></div>${annBox()}<div class="logincard">${card}</div></div>`}
+  L.innerHTML=`<div class="landing">${mark}<div><h1>${esc(cf.appTitle||cf.name||'دفتر الفرقة')}</h1><div class="eyebrow" style="margin:6px 0 0">${SPACE?'فضاء الأعضاء':esc(cf.appSub||'التسيير المالي للفرقة الإنشادية')}</div></div><div class="logincard">${card}</div></div>`}
 async function doLogin(){
   const u=(($('#lg_un')&&$('#lg_un').value.trim())||$('#lg_u').value||'').trim().toLowerCase(),c=$('#lg_c').value,msg=$('#lgmsg');if(!msg)return;
   if(Date.now()<lockUntil){msg.textContent='محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.';return}
@@ -2671,7 +2688,7 @@ document.addEventListener('click',async ev=>{
   if(a==='login')return doLogin();
   if(a==='setup')return doSetup();
   if(a==='ownerin'){try{const ok_=prompt('مفتاح المالك:');if(!ok_)return;const r=await srv('ownerLogin',ok_.trim());if(!r.ok)return toast(r.msg||'هذا الحساب ليس مالك المنصة.');auth={kind:'owner',token:r.token,user:null};saveAuth();landSig='';await startSync();render()}catch(e){toast(e.message||'تعذّر الدخول')}return}
-  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};GAV={};AVSIG='';IMGC={};PR=null;try{pushSubCur().then(sb=>{if(sb)srv('pushUnsub',auth.token,sb.endpoint)}).catch(()=>{})}catch(e){}try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
+  if(a==='logout'){CM={ch:'g',users:[],msgs:[],groups:[],can:false,ver:0,me:'',admin:false,view:'chat',conv:false,draft:'',mine:null,unread:0,err:''};AV={};GAV={};AVSIG='';IMGC={};PR=null;try{pushSubCur().then(sb=>{if(sb)srv('pushUnsub',auth.token,sb.endpoint)}).catch(()=>{})}catch(e){}try{srv('logout',auth.token)}catch(e){}stopSync();auth=null;clearAuth();wipe();resetUI();landSig='';render();srv('boot').then(x=>{BOOT=x;adminLvl=!!x.owner;landSig='';render()}).catch(()=>{});return}
   if(a==='wagrp'){waGrp=id;const R=waRecipientsSel();waSel=new Set(R.filter(r=>r.n).map(r=>r.k));return render()}
   if(a==='waall'){waRecipientsSel().forEach(r=>r.n&&waSel.add(r.k));return render()}
   if(a==='wanone'){waSel=new Set();return render()}
@@ -2704,7 +2721,7 @@ document.addEventListener('click',async ev=>{
   if(a==='repf'){repF=id;return render()}
   if(a.startsWith('camp'))return campAct(a,id,b);
   if(a.startsWith('trip'))return tripAct(a,id,b);
-  if(a==='annnew'||a==='annedit'||a==='annpin'||a==='anndraft'||a==='anndel')return annAct(a,id,b);
+  if(a==='annview'||a==='annnew'||a==='annedit'||a==='annpin'||a==='anndraft'||a==='anndel')return annAct(a,id,b);
   if(a.startsWith('mn'))return mcAct(a,id,b);
   if(a==='gear')return gearModal(id);
   if(a==='gearf'){gearF=id;return render()}
