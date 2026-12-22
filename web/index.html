@@ -1521,7 +1521,7 @@ async function pushOn(){try{const k=await srv('pushKey');if(!k||!k.ok)return toa
 async function pushOff(){try{const sub=await pushSubCur();if(sub){try{await srv('pushUnsub',auth.token,sub.endpoint)}catch(e){}await sub.unsubscribe()}toast('أُوقفت الإشعارات على هذا الجهاز.');await bellRefresh();closeModal();pushModal()}catch(e){toast('تعذّر الإيقاف.')}}
 let _pOnce=false;
 async function pushOnce(){if(_pOnce||!auth)return;_pOnce=true;
-  try{const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+(g!=='home'?'#'+g:''));goTo(g)}}catch(e){}
+  try{const q=new URLSearchParams(location.search),g=q.get('go');if(g){history.replaceState(null,'',location.pathname+(g!=='home'?'#'+g:''));goItem(g,q.get('item')||'',q.get('ch')||'')}}catch(e){}
   try{if(PUSHOK()&&Notification.permission==='granted'){const sub=await pushSubCur();if(sub)await srv('pushSub',auth.token,sub.toJSON(),pushPrefsL())}}catch(e){}
   bellRefresh()}
 const BN_ITEMS=['home','soirees','attendance','community','members'],BN_L={home:'الرئيسية',soirees:'السهرات',attendance:'الحضور',community:'الفضاء',members:'الأعضاء'};
@@ -1578,8 +1578,19 @@ async function annAct(a,id,b){const x=S.ann.find(y=>y.id===id);
   if(a==='anndraft')return upd({draft:x.draft?0:1,at:Date.now()});
   if(a==='anndel'){if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
     if(await wr(()=>db.doc('ann/'+id).delete())){toast('حُذف');annLoad(true)}}}
+function goItem(g,it,ch){
+  if(ch){CM.ch=ch;CM.conv=true;CM.view='chat';if(msgrOn()){MS.view='chats';try{msgrDraw()}catch(e){}return}return goTo('community')}
+  goTo(g);if(!it)return;let n=0;
+  const t=setInterval(()=>{n++;try{
+    const L={soirees:S.soirees,attendance:S.events,trips:S.trips,forms:S.hreq,camp:S.camps}[g]||[];
+    if(L.find(x=>x.id===it)){clearInterval(t);
+      if(g==='trips'){tripSel=it;render()}
+      else if(perms.edit&&g==='soirees'){const so=S.soirees.find(x=>x.id===it);if(so&&so.st==='request')requestModal(it);else soireeModal(it)}
+      else if(perms.edit&&g==='attendance')eventModal(it);
+      setTimeout(()=>{const e=document.querySelector('[data-id="'+it+'"]');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'})},250)}
+    else if(n>25)clearInterval(t)}catch(e){clearInterval(t)}},300)}
 function goTo(id){if(auth&&id==='ann'&&msgrOn()){MS.view='ann';CM.conv=false;return msgrDraw()}if(!auth||!TABS.some(t=>t[0]===id)||lvl(id)<1||msgrOn())return;if(id==='home'){WIN=false;tab='home';try{history.replaceState(null,'','#')}catch(e){}return render()}tab=id;WIN=true;try{history.replaceState(null,'','#'+id)}catch(e){}render()}
-try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goTo(e.data.go)})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goItem(e.data.go,e.data.item||'',e.data.ch||'')})}catch(e){}
 
 const APPV='2026.12.12';
 const NEWS=[['\u{1F4F2}','تثبيت المنصة كتطبيق','تظهر لك أيقونة بشعار الجمعية على الهاتف والحاسوب (من خيار «تثبيت» أو «إضافة إلى الشاشة الرئيسية»).'],['\u{1F4AC}','فضاء الأعضاء بنمط الواتساب','بحث ومرشحات وصور للأعضاء والمجموعات وملف شخصي يملؤه كل عضو.'],['\u{1F68C}','الخرجات والسفريات','برنامج ومشاركون ومدفوعات وميزانية ونقل وتجهيزات ودعوة جاهزة للواتساب.'],['\u{1F399}\u{FE0F}','تبويب المنشطين','20 نموذج كلمة تنشيط و33 عبارة وأبيات، تُملأ بيانات صاحب الحفل تلقائيًا.'],['\u{1F4B0}','أسعار السهرات والتنبيهات','جدول أسعار حسب النوع، وتنبيه للسهرات بلا منشّط، وسهرات مجانية.'],['\u{1F310}','رابط عام لطلب سهرة','يُنشر للناس ويصلك الطلب في «بوابة أصحاب السهرات».'],['\u{1F4BE}','نسخة احتياطية كاملة','من الإعدادات: تنزيل ملف بكل بيانات الفرقة بضغطة.']];

@@ -408,13 +408,14 @@ async function hostSubmit(c0: Ctx, t: any, f: any) {
       d.id = uid20(); d.hostId = 'open'; d.hostName = 'رابط عام'; d.createdAt = Date.now(); d.st = 'new'; d.agree = true;
       list.push(d); await saveCol(c, 'hreq', list); await bump(c);
     });
-    await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || 'من الرابط العام') + (d.date ? ' — ' + d.date : ''), './?go=forms'), 3000);
+    await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || 'من الرابط العام') + (d.date ? ' — ' + d.date : ''), './?go=forms&item=' + d.id), 3000);
     return { ok: true };
   }
+  let sidOut = '';
   await withLock(async (c) => {
     const list = await readCol(c, 'hreq');
     d.id = uid20(); d.hostId = h.id; d.hostName = h.name || ''; d.createdAt = Date.now(); d.st = 'new'; d.agree = true;
-    const occ = (d.occ === 'أخرى' ? d.occx : d.occ) || 'سهرة', title = occ + (d.hon ? ' — ' + d.hon : ''), sid = uid20();
+    const occ = (d.occ === 'أخرى' ? d.occx : d.occ) || 'سهرة', title = occ + (d.hon ? ' — ' + d.hon : ''), sid = uid20(); sidOut = sid;
     const sl = await readCol(c, 'soirees');
     sl.push({ id: sid, title, date: d.date, time: d.time || '', kind: 'local', style: d.style, venue: d.venue, hn: d.name, hp: d.phone, ha: '', amount: '',
       note: ['المحتفى به: ' + (d.hon || '—'), 'علاقة المنسق به: ' + (d.rel || '—'), d.msg ? 'ملاحظة: ' + d.msg : ''].filter(Boolean).join(' · '),
@@ -426,7 +427,7 @@ async function hostSubmit(c0: Ctx, t: any, f: any) {
     cl.push({ id: uid20(), ch: 'g', from: 'sys', fn: 'الإدارة', adm: true, text: '', at: Date.now(), poll: { kind: 'soiree', ref: sid, title, date: d.date, time: d.time || '', place: d.venue, tr: false }, votes: {} });
     await saveCol(c, 'chat', cl); await bump(c); await chatBump(c);
   });
-  await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || '') + (d.date ? ' — ' + d.date : ''), './?go=forms'), 3000);
+  await withTimeout(pushAdmins(c0, 'طلب سهرة جديد', String(d.name || '') + (d.date ? ' — ' + d.date : ''), './?go=soirees&item=' + sidOut), 3000);
   return { ok: true };
 }
 
@@ -932,7 +933,7 @@ async function pushMsg(c: Ctx, ch: string, me: string, name: string, text: strin
   else if (ch.indexOf('d:') === 0) { to = ch.slice(2).split('|'); }
   else if (ch.indexOf('c:') === 0) { const g = (await readCol(c, 'cgrp')).find((x) => x.id === ch.slice(2)); if (!g) return; to = g.members || []; title = (g.name || 'مجموعة') + ' — ' + name; }
   to = to.filter((x) => x !== me); if (!to.length) return;
-  await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community', k: 'msg', silent: false }, { kind: 'msg', ttl: 86400 });
+  await pushSend(c, to, { t: title, b: hasImg && !text ? '📷 صورة' : text.slice(0, 110), tag: 'ch:' + ch, url: './?go=community&ch=' + encodeURIComponent(ch), k: 'msg', silent: false }, { kind: 'msg', ttl: 86400 });
 }
 async function pushAnn(c: Ctx, a: any, n: any) {
   const users = (await readCol(c, 'users')).filter((u) => u.active !== false).map((u) => u.id).filter((id) => !a.user || id !== a.user.id);
@@ -995,16 +996,16 @@ async function cronPush(c: Ctx, key: any) {
   let sent = 0;
   for (const uid of ids) {
     const u = users.find((x) => x.id === uid), adm = uid === 'owner' || (u && u.role === 'admin'); if (uid !== 'owner' && (!u || u.active === false)) continue;
-    const mid = u && u.mid, L: string[] = [];
-    evs.forEach((e) => L.push((e.title || 'حصة') + (e.time ? ' ' + e.time : '')));
-    sos.forEach((x) => { if (adm || (mid && x.plan && x.plan[mid])) L.push('سهرة: ' + (x.title || '') + (x.time ? ' ' + x.time : '')); });
-    camps.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid])) L.push('تربص: ' + (x.title || '')); });
-    trips.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid] && x.ppl[mid].go)) L.push('خرجة: ' + (x.title || '') + (x.depTime ? ' ' + x.depTime : '')); });
+    const mid = u && u.mid, L: string[] = [], T: any = {};
+    evs.forEach((e) => { T.ev = T.ev || e.id; L.push((e.title || 'حصة') + (e.time ? ' ' + e.time : '')); });
+    sos.forEach((x) => { if (adm || (mid && x.plan && x.plan[mid])) { T.so = T.so || x.id; } if (adm || (mid && x.plan && x.plan[mid])) L.push('سهرة: ' + (x.title || '') + (x.time ? ' ' + x.time : '')); });
+    camps.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid])) { T.camp = T.camp || x.id; } if (adm || (mid && x.ppl && x.ppl[mid])) L.push('تربص: ' + (x.title || '')); });
+    trips.forEach((x) => { if (adm || (mid && x.ppl && x.ppl[mid] && x.ppl[mid].go)) { T.trip = T.trip || x.id; } if (adm || (mid && x.ppl && x.ppl[mid] && x.ppl[mid].go)) L.push('خرجة: ' + (x.title || '') + (x.depTime ? ' ' + x.depTime : '')); });
     tasks.forEach((k) => { if (mid && k.owner === mid) L.push('مهمة: ' + (k.title || '')); });
     if (mid) polls.forEach((m) => { if (!(m.votes && m.votes[uid])) L.push('لم تصوّت بعد: ' + (m.poll.title || '') + ' (' + m.poll.date + ')'); });
     if (!L.length) continue;
     const dk = `${uid}|${td}|${stage}`, ins = await c.q`insert into push_sent(key) values (${dk}) on conflict do nothing returning key`; if (!ins.length) continue;
-    sent += await pushSend(c, [uid], { t: word + ': ' + L.length + (L.length > 2 ? ' مواعيد' : L.length === 2 ? ' موعدان' : ' موعد'), b: L.slice(0, 4).join(' • ') + (L.length > 4 ? ' …' : ''), tag: 'ev:' + stage, url: './?go=home', k: 'ev' }, { kind: 'ev', ttl: 21600 });
+    sent += await pushSend(c, [uid], { t: word + ': ' + L.length + (L.length > 2 ? ' مواعيد' : L.length === 2 ? ' موعدان' : ' موعد'), b: L.slice(0, 4).join(' • ') + (L.length > 4 ? ' …' : ''), tag: 'ev:' + stage, url: T.so ? './?go=soirees&item=' + T.so : T.trip ? './?go=trips&item=' + T.trip : T.camp ? './?go=camp&item=' + T.camp : T.ev ? './?go=attendance&item=' + T.ev : './?go=home', k: 'ev' }, { kind: 'ev', ttl: 21600 });
   }
   await c.q`delete from push_sent where at < now() - interval '3 days'`;
   return { ok: true, sent };
