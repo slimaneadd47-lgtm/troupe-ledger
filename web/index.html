@@ -1053,7 +1053,7 @@ async function startSync(){stopSync();verCur=0;HAVE={};pSig='';await pull(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth&&pollT)pull()});
 function resetUI(){
   try{const m=document.getElementById('modal');if(m){m.hidden=true;const sh=m.querySelector('.sheet');if(sh)sh.remove()}}catch(e){}
-  try{document.querySelectorAll('#bakbar,.sysbar,.toast,#toast').forEach(x=>x.remove())}catch(e){}
+  try{document.querySelectorAll('#bakbar,.sysbar').forEach(x=>x.remove());const tt=document.querySelector('#toast span');if(tt){tt.textContent='';tt.classList.remove('on')}}catch(e){}
   try{WIN=false;tab='home';homeSeen=0;selEv=null;attDrafts={};campSel='';campV='';tripSel='';tripV='prog';soTab='requests';waSo='';waCamp=''}catch(e){}
   try{for(const k of Object.keys(CD))delete CD[k]}catch(e){}
   try{MS={view:'chats',q:'',up:'',prof:null,pr:0,pph:undefined}}catch(e){}
@@ -1088,7 +1088,7 @@ const memName=id=>{const m=S.members.find(x=>x.id===id);return m?m.name:'عضو 
 const activeMembers=()=>S.members.filter(m=>m.active!==false);
 const coreMembers=()=>S.members.filter(m=>m.active!==false&&m.cat!=='external');
 const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id).localeCompare(String(a.id));
-const toast=t=>{const e=$('#toast span');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const toast=t=>{let e=$('#toast span');if(!e){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.setAttribute('aria-live','polite');document.body.appendChild(b)}b.innerHTML='<span></span>';e=b.firstChild}e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ---------- حسابات ---------- */
 function soireeParts(s){if(s.amts){const net=r2(Object.values(s.amts).reduce((a,b)=>a+num(b),0));return{fund:r2(num(s.amount)-net),net}}const fund=r2(num(s.amount)*num(s.fundPct)/100);return{fund,net:r2(num(s.amount)-fund)}}
