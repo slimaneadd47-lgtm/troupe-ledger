@@ -34,7 +34,7 @@ function permLvl(p: any, s: string): number {
 
 /* ---------- أدوات عامة ---------- */
 class Ctx {
-  q: any; snap: Record<string, Map<string, string>> = {}; meta: Record<string, string> | null = null;
+  ip = ''; q: any; snap: Record<string, Map<string, string>> = {}; meta: Record<string, string> | null = null;
   constructor(q: any) { this.q = q; }
 }
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -77,8 +77,9 @@ async function secretSet(c: Ctx, k: string, v: string) {
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const unb64 = (t: string) => Uint8Array.from(atob(t), (x) => x.charCodeAt(0));
 async function codeKey(c: Ctx) {
-  let k = await secretGet(c, 'CODE_KEY');
+  let k = (Deno.env.get('CODE_KEY') || '').trim() || await secretGet(c, 'CODE_KEY');
   if (!k) { k = hex(crypto.getRandomValues(new Uint8Array(32))); await secretSet(c, 'CODE_KEY', k); }
+  if (!/^[0-9a-f]{64}$/i.test(k)) { k = await sha256hex('ck|' + k); }
   return await crypto.subtle.importKey('raw', Uint8Array.from(k.match(/../g)!.map((h) => parseInt(h, 16))), 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 async function codeKeep(c: Ctx, uid: string, code: string) {
@@ -144,7 +145,7 @@ async function verifyCode(doc: any, code: string) {
   return h === doc.hash;
 }
 function safeEq(a: string, b: string) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
-const validCode = (c: any) => typeof c === 'string' && c.length >= 4 && c.length <= 12;
+const validCode = (c: any) => typeof c === 'string' && c.length >= 6 && c.length <= 12;
 const validUser = (u: any) => typeof u === 'string' && /^[a-z0-9_.-]{3,30}$/.test(u);
 
 /* ---------- الجلسات وحدّ المحاولات ---------- */
@@ -163,6 +164,7 @@ async function rlHit(c: Ctx, k: string, ttl: number): Promise<number> {
     returning n`;
   return Number(r[0].n);
 }
+async function rlGet(c: Ctx, k: string): Promise<number> { const r = await c.q`select n from rate_limits where key=${k} and expires_at > now()`; return r.length ? Number(r[0].n) : 0; }
 async function rlDel(c: Ctx, k: string) { await c.q`delete from rate_limits where key=${k}`; }
 
 const pub = (u: any) => ({ id: u.id, name: u.name, role: u.role, perms: u.perms || {}, flags: u.flags || {}, active: u.active !== false, pending: u.pending === true, mid: u.mid || '', sp: u.sp === true, un: u.un || '' });
@@ -205,12 +207,16 @@ async function boot(c: Ctx) {
 }
 async function login(c: Ctx, u: any, code: any) {
   u = String(u || '').toLowerCase();
-  const fk = 'f_' + u, n = await rlHit(c, fk, 60);
-  if (n > 5) return { ok: false, msg: 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.' };
+  const fk = 'f_' + u + '_' + c.ip, n = await rlHit(c, fk, 60), gk = 'F_' + u;
+  if (n > 5 || (await rlGet(c, gk)) > 60) return { ok: false, msg: 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.' };
   const r = await c.q`select id, data from docs where collection='users' and (id = ${u} or data->>'un' = ${u}) limit 1`;
   const doc = r.length ? { ...r[0].data, id: r[0].id } : null;
   const ok = !!doc && doc.active !== false && await verifyCode(doc, String(code || ''));
-  if (!ok) { return { ok: false, msg: 'اسم المستخدم أو الرمز غير صحيح.' }; }
+  if (!ok) {
+    await rlHit(c, gk, 3600);
+    if (n <= 3) await auditAdd(c, { user: { id: u.slice(0, 30), name: u.slice(0, 30) } }, [{ act: 'login-fail', col: '', id: '', label: doc ? 'محاولة فاشلة على حساب موجود' : 'اسم غير موجود' }]);
+    return { ok: false, msg: 'اسم المستخدم أو الرمز غير صحيح.' };
+  }
   await rlDel(c, fk);
   if (doc.alg !== 'p2') { // ترقية التجزئة القديمة تلقائيًا
     await withLock(async (lc) => {
@@ -226,7 +232,7 @@ async function setup(_c0: Ctx, name: any, u: any, code: any) {
     if ((await readCol(c, 'users')).length) return { ok: false, msg: 'الإعداد الأول مكتمل من قبل. سجّل الدخول.' };
     u = String(u || '').toLowerCase(); name = String(name || '').trim();
     if (!name || !validUser(u)) return { ok: false, msg: 'اسم المستخدم: ٣ إلى ٣٠ حرفًا إنجليزيًا صغيرًا أو أرقامًا.' };
-    if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' };
+    if (!validCode(code)) return { ok: false, msg: 'الرمز من ٦ إلى ١٢ خانة.' };
     const perms: any = {}; SECS.forEach((s) => { perms[s] = 2; });
     const doc: any = { id: u, name, role: 'admin', perms, flags: { exp: 1, imp: 1, del: 1, arc: 1, cats: 1, gcat: 1, wa: 1 }, active: true, createdAt: Date.now() };
     Object.assign(doc, await mkCode(String(code))); await codeKeep(c, u, String(code));
@@ -235,15 +241,28 @@ async function setup(_c0: Ctx, name: any, u: any, code: any) {
   });
 }
 async function ownerLogin(c: Ctx, key: any) {
-  const n = await rlHit(c, 'ow', 60);
+  const n = await rlHit(c, 'ow_' + c.ip, 60);
   if (n > 5) return { ok: false, msg: 'محاولات كثيرة. انتظر دقيقة.' };
   const real = await secretGet(c, 'OWNER_KEY');
   if (!real || !safeEq(String(key || ''), real)) return { ok: false, msg: 'مفتاح المالك غير صحيح.' };
-  await rlDel(c, 'ow');
+  await rlDel(c, 'ow_' + c.ip);
   await auditAdd(c, { kind: 'owner', user: null }, [{ act: 'login', col: '', id: '', label: '' }]);
   return { ok: true, token: await newToken(c, { kind: 'owner' }) };
 }
 async function whoami(c: Ctx, token: any) { const a = await auth(c, token); if (!a) return { ok: false }; return { ok: true, kind: a.kind, user: a.user ? pub(a.user) : null }; }
+async function killSessions(c: Ctx, token: any, scope: any) {
+  const a = await auth(c, token); if (!a) return { ok: false, msg: 'انتهت الجلسة.' };
+  const mine = await sha256hex(String(token));
+  if (scope === 'all') {
+    if (!a.admin) return { ok: false, msg: 'للمدير فقط.' };
+    const r = await c.q`delete from sessions where token_hash <> ${mine} returning 1`;
+    await auditAdd(c, a, [{ act: 'sessions-kill', col: '', id: '', label: 'كل الجلسات' }]);
+    return { ok: true, n: r.length };
+  }
+  const uid = a.user ? a.user.id : '';
+  const r = a.user ? await c.q`delete from sessions where token_hash <> ${mine} and data->>'u' = ${uid} returning 1` : await c.q`delete from sessions where token_hash <> ${mine} and data->>'kind' = 'owner' returning 1`;
+  return { ok: true, n: r.length };
+}
 async function logout(c: Ctx, token: any) { if (token) await c.q`delete from sessions where token_hash = ${await sha256hex(String(token))}`; return { ok: true }; }
 
 /* ---------- القراءة ---------- */
@@ -338,7 +357,7 @@ async function write(c0: Ctx, token: any, ops: any) {
       if (isUsers) {
         delete nd.salt; delete nd.hash; delete nd.it; delete nd.plain; delete nd.alg; const code = nd.code; delete nd.code; delete nd.id;
         const willSp = (nd.sp !== undefined ? nd.sp : (idx >= 0 ? list[idx].sp : false)) === true;
-        if (code !== undefined) { if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' }; Object.assign(nd, await mkCode(code)); await codeKeep(c, id, String(code)); }
+        if (code !== undefined) { if (!validCode(code)) return { ok: false, msg: 'الرمز من ٦ إلى ١٢ خانة.' }; Object.assign(nd, await mkCode(code)); await codeKeep(c, id, String(code)); }
         if (o === 'set' && idx < 0 && (!validUser(id) || code === undefined)) return { ok: false, msg: 'بيانات المستخدم ناقصة.' };
         if (o === 'set' && idx >= 0 && code === undefined) { for (const f of ['salt', 'hash', 'it', 'alg', 'plain']) if (list[idx][f] !== undefined) nd[f] = list[idx][f]; }
         if (nd.role !== undefined && !/^[A-Za-z0-9_\-]{1,40}$/.test(nd.role)) return { ok: false, msg: 'منصب غير صالح.' };
@@ -677,7 +696,7 @@ async function spEdit(c0: Ctx, token: any, uid: any, un: any, code: any) {
   const a = await auth(c0, token); if (!a || !(a.admin || a.flag('codes'))) return { ok: false, msg: 'لا تملك صلاحية توليد الرموز.' };
   un = String(un || '').trim().toLowerCase(); code = String(code || '');
   if (un && !validUser(un)) return { ok: false, msg: 'اسم المستخدم من ٣ إلى ٣٠ حرفًا إنجليزيًا صغيرًا أو أرقامًا.' };
-  if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' };
+  if (!validCode(code)) return { ok: false, msg: 'الرمز من ٦ إلى ١٢ خانة.' };
   return await withLock(async (c) => {
     const users = await readCol(c, 'users'), u = users.find((x) => x.id === String(uid || ''));
     if (!u || u.sp !== true) return { ok: false, msg: 'الحساب غير موجود.' };
@@ -875,11 +894,11 @@ async function pollVote(c0: Ctx, token: any, msgId: any, v: any, why: any) {
 
 /* ---------- أدوات المالك: استيراد وتصدير ونسخ احتياطي ---------- */
 async function ownerOnly(c: Ctx, key: any) {
-  const n = await rlHit(c, 'ow', 60);
+  const n = await rlHit(c, 'ow_' + c.ip, 60);
   if (n > 5) throw new Error('محاولات كثيرة.');
   const real = await secretGet(c, 'OWNER_KEY');
   if (!real || !safeEq(String(key || ''), real)) throw new Error('مفتاح المالك غير صحيح.');
-  await rlDel(c, 'ow'); // نجاح: تصفير العدّاد كي لا تُحجب دفعات الاستيراد المتتالية
+  await rlDel(c, 'ow_' + c.ip); // نجاح: تصفير العدّاد كي لا تُحجب دفعات الاستيراد المتتالية
 }
 async function importAll(c0: Ctx, key: any, col: any, docs: any, replace: any) {
   await ownerOnly(c0, key);
@@ -1035,7 +1054,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { killSessions, auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
@@ -1048,7 +1067,8 @@ Deno.serve(async (req: Request) => {
     const fn = String(body.fn || '');
     if (!Object.prototype.hasOwnProperty.call(API, fn)) return J({ error: 'عملية غير معروفة' }, 400);
     const args = Array.isArray(body.args) ? body.args : [];
-    const r = await API[fn](new Ctx(sql), ...args);
+    const cx = new Ctx(sql); cx.ip = (req.headers.get('cf-connecting-ip') || String(req.headers.get('x-forwarded-for') || '').split(',').pop() || '').trim().slice(0, 64);
+    const r = await API[fn](cx, ...args);
     return J(r === undefined ? null : r);
   } catch (e: any) {
     console.error(e);
