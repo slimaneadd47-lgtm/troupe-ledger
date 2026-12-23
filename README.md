@@ -3,7 +3,7 @@
 ```
 web/        الواجهة (ملف واحد) + owner.html لأدوات المالك  → GitHub Pages
 supabase/   الجداول (migrations) + دالة api (Edge Function)
-tools/      apps-script-export.gs لتصدير البيانات من Google Sheets
+archive/    apps-script-export.gs (مؤرشف) لتصدير البيانات من Google Sheets
 docs/       دليل الانتقال
 ```
 
@@ -14,4 +14,4 @@ docs/       دليل الانتقال
 4. بعد أول دفع إلى `main` يظهر الرابط في تبويب Actions: `https://<user>.github.io/<repo>/` (وافتح `/owner.html` للاستيراد).
 5. `OWNER_KEY` موجود في Supabase → Table Editor → `app_secrets`. غيّره بعد الانتقال.
 
-التفاصيل: `docs/CUTOVER.md`.
+التفاصيل: `archive/CUTOVER.md`.

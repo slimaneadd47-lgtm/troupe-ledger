@@ -7,8 +7,7 @@
 <script src="config.js"></script>
 <script>try{var __t=localStorage.getItem('troupe_theme');if(__t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Cairo:wght@700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 [hidden]{display:none!important}img{max-width:100%}
 /* Layout: ledger-style single column. Sticky tab bar, summary strip on top, one working panel below. */
@@ -1045,11 +1044,12 @@ function rtStart(){
   if(RT||!window.TROUPE||!TROUPE.supabaseUrl||!TROUPE.anonKey)return;
   const go=()=>{try{
     const cl=window.supabase.createClient(TROUPE.supabaseUrl,TROUPE.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
-    RT=cl.channel('troupe-meta').on('postgres_changes',{event:'*',schema:'public',table:'meta'},()=>{clearTimeout(RTT);RTT=setTimeout(()=>{if(auth&&!document.hidden){pull();cmPoll(false)}},250)}).subscribe();
+    RT=cl.channel('troupe-meta').on('postgres_changes',{event:'*',schema:'public',table:'meta'},()=>{clearTimeout(RTT);RTT=setTimeout(()=>{if(auth&&!document.hidden){pull();cmPoll(false)}},250)}).subscribe(st=>{RTOK=(st==='SUBSCRIBED')});
   }catch(e){RT=null}};
   if(window.supabase)return go();
-  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js';sc.onload=go;sc.onerror=()=>{};document.head.appendChild(sc)}
-async function startSync(){stopSync();verCur=0;HAVE={};pSig='';await pull(true);rtStart();pollT=setInterval(()=>{if(!document.hidden)pull()},30000)}
+  const sc=document.createElement('script');sc.src='vendor/supabase.js';sc.onload=go;sc.onerror=()=>{};document.head.appendChild(sc)}
+let RTOK=false,PN=0;
+async function startSync(){stopSync();verCur=0;HAVE={};pSig='';await pull(true);rtStart();pollT=setInterval(()=>{PN++;if(!document.hidden&&(!RTOK||PN%4===0))pull()},30000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth&&pollT)pull()});
 function resetUI(){
   try{const m=document.getElementById('modal');if(m){m.hidden=true;const sh=m.querySelector('.sheet');if(sh)sh.remove()}}catch(e){}
@@ -1298,7 +1298,7 @@ function vSoExec(){
   const mt=activeMembers().map(m=>({m,t:tot[m.id]||{sum:0,n:0}})).concat(Object.keys(tot).filter(k=>!S.members.some(m=>m.id===k)).map(k=>({m:{id:k,name:'عضو محذوف'},t:tot[k]})));
   return`${readOnly()}
   <div class="bar-row"><p>السهرات المنفَّذة وأجورها. تحدّد حصة كل عضو بالمبلغ أو بالنسبة، وما يبقى من الثمن يدخل صندوق الجمعية. تنتقل السهرة إلى هنا من «المواعيد» بزر «نفذ»، ولا تُضاف مباشرة.</p></div>
-  ${list.length?`<div class="cards">${cards}</div>`:`<div class="panel"><div class="empty"><b>لا سهرات في ${year}</b>${perms.edit?'أضف أول سهرة لتُوزَّع حصصها على الأعضاء.':'لم تُسجَّل سهرات لهذه السنة بعد.'}${perms.admin&&!S.members.length?'<br><br><button class="btn ghost" data-act="seed">تحميل بيانات تجريبية</button>':''}</div></div>`}
+  ${list.length?`<div class="cards">${cards}</div>`:`<div class="panel"><div class="empty"><b>لا سهرات في ${year}</b>${perms.edit?'أضف أول سهرة لتُوزَّع حصصها على الأعضاء.':'لم تُسجَّل سهرات لهذه السنة بعد.'}${perms.admin&&!S.members.length?'':''}</div></div>`}
   ${list.length?`<section class="panel"><header><h3>مجموع ما استحقه كل عضو في ${year}</h3><small>إجمالي ${money(g-f)}</small></header><div class="tablewrap"><table><thead><tr><th>العضو</th><th class="r">عدد السهرات</th><th class="r">المجموع</th></tr></thead><tbody>
   ${mt.map(x=>`<tr><td>${esc(x.m.name)}</td><td class="r num">${x.t.n}</td><td class="r">${money(x.t.sum)}</td></tr>`).join('')}</tbody></table></div></section>`:''}`}
 
@@ -1457,7 +1457,7 @@ function vMembers(){
   ${ms.length?`<div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الصنف</th><th class="r">الوزن</th><th class="r">النسبة المقترحة</th><th>الحالة</th><th></th></tr></thead><tbody>
   ${ms.map(m=>`<tr><td><button class="btn ghost sm" data-act="mcard" data-id="${m.id}" style="border:0;padding:2px 4px;font-weight:600">${esc(m.name)}</button>${m.office?' <span class="chip local">مكتب</span>':''}</td><td>${esc(m.role||'')}</td><td><span class="chip ${m.cat==='external'?'warn':m.cat==='secondary'?'':'local'}">${CATM[m.cat||'primary']}</span></td><td class="r num">${fmt(num(m.weight,1))}</td><td class="r num">${m.active!==false&&m.cat!=='external'&&totW?fmt(num(m.weight,1)/totW*100)+'٪':'—'}</td><td>${m.active===false?'<span class="chip">معطَّل</span>':'<span class="chip good">نشط</span>'}</td>
   <td><div class="rowact"><button class="btn ghost sm" data-act="mcard" data-id="${m.id}">البطاقة والسجل</button>${waNum(m.phone)?`<a class="btn ghost sm" href="${waLink(m.phone,'')}" rel="noopener" title="مراسلة على واتساب">واتساب</a>`:''}${perms.edit?`<button class="btn ghost sm" data-act="member" data-id="${m.id}">تعديل</button>${perms.del?`<button class="btn danger sm" data-act="del" data-c="members" data-id="${m.id}">حذف</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`
-  :`<div class="empty"><b>لا أعضاء بعد</b>أضف أعضاء الفرقة لتبدأ.${perms.admin?'<br><br><button class="btn ghost" data-act="seed">تحميل بيانات تجريبية</button>':''}</div>`}</section>
+  :`<div class="empty"><b>لا أعضاء بعد</b>أضف أعضاء الفرقة لتبدأ.${perms.admin?'':''}</div>`}</section>
 `}
 
 
@@ -1649,7 +1649,7 @@ function vSettings(){
    <div class="field"><label>اسم الفرقة</label><div style="font-weight:600">${esc(cf.name||'غير مسمّاة')}</div></div>
    <div class="field"><label>نسبة الصندوق المقترحة</label><div style="font-weight:600"><bdi class="num">${fmt(cf.fundPct)}٪</bdi></div></div>
    <div class="field"><label>الشعار</label>${cf.logo?`<img class="logoprev" src="${esc(cf.logo)}" alt="الشعار">`:'<div style="font-weight:600">لم يُرفع</div>'}</div></div>
-   ${perms.admin?`<div class="rowact" style="margin-top:12px"><button class="btn" data-act="settings">الإعدادات والشعار</button><button class="btn ghost" data-act="tabord">ترتيب التبويبات</button><button class="btn ghost" data-fxopen type="button">\u{1F3A8} خيارات الإصدار (خطوط وألوان وتنسيق)</button><button class="btn ghost" data-act="brand">اسم المنصة وعنوانها</button>${hasDemo?'<button class="btn danger" data-act="cleardemo">حذف البيانات التجريبية</button>':''}</div>`:''}</div></section>${vRoles()}${vUsers()}`}
+   ${perms.admin?`<div class="rowact" style="margin-top:12px"><button class="btn" data-act="settings">الإعدادات والشعار</button><button class="btn ghost" data-act="tabord">ترتيب التبويبات</button><button class="btn ghost" data-fxopen type="button">\u{1F3A8} خيارات الإصدار (خطوط وألوان وتنسيق)</button><button class="btn ghost" data-act="brand">اسم المنصة وعنوانها</button>${hasDemo?'':''}</div>`:''}</div></section>${vRoles()}${vUsers()}`}
 
 
 
@@ -2951,7 +2951,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur)closeModal()
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&(h!==tab||!WIN)){tab=h;WIN=true;render()}});
 
 /* ---------- الاستيراد والتصدير ---------- */
-const LIBS={xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX'],h2c:['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'],pdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf']};
+const LIBS={xlsx:['vendor/xlsx.full.min.js','XLSX'],h2c:['vendor/html2canvas.min.js','html2canvas'],pdf:['vendor/jspdf.umd.min.js','jspdf']};
 const libP={};
 function loadLib(k){const[u,g]=LIBS[k];if(window[g])return Promise.resolve();return libP[k]||(libP[k]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>{delete libP[k];rej(new Error('تعذّر تحميل أداة '+(k==='xlsx'?'Excel':'PDF')+'. تحقق من الاتصال.'))};document.head.appendChild(e)}))}
 async function saveFile(name,data){if(!dls)throw new Error('حفظ الملفات غير متاح في هذا العرض.');
