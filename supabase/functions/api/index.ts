@@ -73,6 +73,30 @@ async function secretGet(c: Ctx, k: string): Promise<string> {
 async function secretSet(c: Ctx, k: string, v: string) {
   await c.q`insert into app_secrets(key,val) values (${k}, ${v}) on conflict (key) do update set val = excluded.val`;
 }
+/* حفظ الرموز الجديدة مشفّرة (AES-GCM) ليراها المدير فقط. المفتاح في app_secrets ولا يغادر الخادم. */
+const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
+const unb64 = (t: string) => Uint8Array.from(atob(t), (x) => x.charCodeAt(0));
+async function codeKey(c: Ctx) {
+  let k = await secretGet(c, 'CODE_KEY');
+  if (!k) { k = hex(crypto.getRandomValues(new Uint8Array(32))); await secretSet(c, 'CODE_KEY', k); }
+  return await crypto.subtle.importKey('raw', Uint8Array.from(k.match(/../g)!.map((h) => parseInt(h, 16))), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function codeKeep(c: Ctx, uid: string, code: string) {
+  try {
+    const key = await codeKey(c), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc(code)));
+    await secretSet(c, 'CODE:' + uid, b64(iv) + '.' + b64(ct));
+  } catch (_e) { /* لا يمنع الحفظ */ }
+}
+async function codesAll(c: Ctx): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  try {
+    const rows = await c.q`select key, val from app_secrets where key like 'CODE:%'`; if (!rows.length) return out;
+    const key = await codeKey(c);
+    for (const r of rows) { try { const [i, t] = String(r.val).split('.'); out[String(r.key).slice(5)] = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(i) }, key, unb64(t))); } catch (_e) { /* */ } }
+  } catch (_e) { /* */ }
+  return out;
+}
 async function readCol(c: Ctx, name: string): Promise<any[]> {
   const rows = await c.q`select id, data from docs where collection = ${name} order by seq`;
   const snap = new Map<string, string>(); const out: any[] = [];
@@ -205,7 +229,7 @@ async function setup(_c0: Ctx, name: any, u: any, code: any) {
     if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' };
     const perms: any = {}; SECS.forEach((s) => { perms[s] = 2; });
     const doc: any = { id: u, name, role: 'admin', perms, flags: { exp: 1, imp: 1, del: 1, arc: 1, cats: 1, gcat: 1, wa: 1 }, active: true, createdAt: Date.now() };
-    Object.assign(doc, await mkCode(String(code)));
+    Object.assign(doc, await mkCode(String(code))); await codeKeep(c, u, String(code));
     await saveCol(c, 'users', [doc]); await bump(c);
     return { ok: true, token: await newToken(c, { kind: 'user', u }), user: pub(doc) };
   });
@@ -256,7 +280,7 @@ async function pull(c: Ctx, token: any, v0: any, have: any) {
     }
   }
   const users = await readCol(c, 'users');
-  if (have.users !== st.users) data.users = a.admin ? users.map((u) => { const o: any = pub(u); o.code = ''; return o; }) : (a.flag('codes') ? users.filter((u) => u.sp === true).map(pub) : []);
+  if (have.users !== st.users) data.users = a.admin ? (await (async () => { const cm = await codesAll(c); return users.map((u) => { const o: any = pub(u); o.code = cm[u.id] || ''; return o; }); })()) : (a.flag('codes') ? users.filter((u) => u.sp === true).map(pub) : []);
   const sto: any = await getSettings(c); delete sto.id;
   const mgrs = users.filter((u) => u.role !== 'admin' && u.active !== false && permLvl(u.perms, 'bank') >= 2).map((u) => u.name);
   return { ver: v, data, st, settings: sto, mgrs, me: a.user ? pub(a.user) : null };
@@ -314,7 +338,7 @@ async function write(c0: Ctx, token: any, ops: any) {
       if (isUsers) {
         delete nd.salt; delete nd.hash; delete nd.it; delete nd.plain; delete nd.alg; const code = nd.code; delete nd.code; delete nd.id;
         const willSp = (nd.sp !== undefined ? nd.sp : (idx >= 0 ? list[idx].sp : false)) === true;
-        if (code !== undefined) { if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' }; Object.assign(nd, await mkCode(code)); }
+        if (code !== undefined) { if (!validCode(code)) return { ok: false, msg: 'الرمز من ٤ إلى ١٢ خانة.' }; Object.assign(nd, await mkCode(code)); await codeKeep(c, id, String(code)); }
         if (o === 'set' && idx < 0 && (!validUser(id) || code === undefined)) return { ok: false, msg: 'بيانات المستخدم ناقصة.' };
         if (o === 'set' && idx >= 0 && code === undefined) { for (const f of ['salt', 'hash', 'it', 'alg', 'plain']) if (list[idx][f] !== undefined) nd[f] = list[idx][f]; }
         if (nd.role !== undefined && !/^[A-Za-z0-9_\-]{1,40}$/.test(nd.role)) return { ok: false, msg: 'منصب غير صالح.' };
@@ -643,7 +667,7 @@ async function spCode(c0: Ctx, token: any, uid: any) {
     if (!u || u.sp !== true) return { ok: false, msg: 'الحساب غير موجود.' };
     const b = new Uint32Array(1); crypto.getRandomValues(b);
     const code = String(100000 + (b[0] % 900000)), h = await mkCode(code);
-    Object.assign(u, h); delete u.plain; u.active = true; u.pending = false;
+    Object.assign(u, h); delete u.plain; u.active = true; u.pending = false; await codeKeep(c, u.id, code);
     await saveCol(c, 'users', users); await bump(c);
     await auditAdd(c, a, [{ act: 'code-new', col: 'users', id: u.id, label: String(u.name || '') }]);
     return { ok: true, code, name: u.name };
@@ -658,7 +682,7 @@ async function spEdit(c0: Ctx, token: any, uid: any, un: any, code: any) {
     const users = await readCol(c, 'users'), u = users.find((x) => x.id === String(uid || ''));
     if (!u || u.sp !== true) return { ok: false, msg: 'الحساب غير موجود.' };
     if (un && users.some((x) => x.id !== u.id && (x.id === un || x.un === un))) return { ok: false, msg: 'اسم المستخدم مستعمل.' };
-    Object.assign(u, await mkCode(code)); delete u.plain; u.active = true; u.pending = false; if (un) u.un = un;
+    Object.assign(u, await mkCode(code)); delete u.plain; u.active = true; u.pending = false; if (un) u.un = un; await codeKeep(c, u.id, code);
     await saveCol(c, 'users', users); await bump(c);
     await auditAdd(c, a, [{ act: 'code-set', col: 'users', id: u.id, label: String(u.name || '') }]);
     return { ok: true, code, un: u.un || u.id, name: u.name };

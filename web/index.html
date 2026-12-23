@@ -1036,6 +1036,8 @@ async function pull(force){if(!auth)return;
     if(ch||dirtyR){if(typing())dirtyR=true;else{dirtyR=false;render()}}}
   catch(e){}}
 function stopSync(){clearInterval(pollT);pollT=0}
+/* زر الخروج بضغطة واحدة حتى لو كانت نافذة مفتوحة تغطيه */
+document.addEventListener('click',e=>{try{if(!document.body.classList.contains('win')||!e.target||e.target.id!=='wback')return;const b=document.getElementById('outbtn');if(!b)return;const r=b.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.stopPropagation();b.click()}}catch(_){}},true);
 let RT=null,RTT=0;
 function rtStart(){
   if(RT||!window.TROUPE||!TROUPE.supabaseUrl||!TROUPE.anonKey)return;
