@@ -1604,6 +1604,20 @@ async function annAct(a,id,b){const x=S.ann.find(y=>y.id===id);
   if(a==='anndraft')return upd({draft:x.draft?0:1,at:Date.now()});
   if(a==='anndel'){if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return}
     if(await wr(()=>db.doc('ann/'+id).delete())){toast('حُذف');annLoad(true)}}}
+function viewItem(g,it){
+  const row=(k,v)=>v===''||v==null?'':`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:96px">${k}</b><span style="flex:1">${v}</span></div>`;
+  let title='',body='',edit='';
+  if(g==='soirees'){const so=S.soirees.find(x=>x.id===it);if(!so)return false;
+    const pl=S.members.filter(m=>so.plan&&so.plan[m.id]).map(m=>esc(m.name)).join('، ');
+    title=so.title||'سهرة';edit=(so.st==='request'?'request':'soiree');
+    body=row('الحالة',esc(STSO[stOf(so)]||''))+row('التاريخ',esc(fdate(so.date))+(so.time?' · '+esc(so.time):''))+row('النوع',esc(KINDS[so.kind]||''))+row('صاحب السهرة',esc(so.hn||''))+row('الهاتف',so.hp?`<bdi dir="ltr">${esc(so.hp)}</bdi>`:'')+row('المكان',esc(so.venue||''))+row('العنوان',esc(so.ha||''))+row('المبلغ',so.amount!==''&&so.amount!=null?money(so.amount):'')+row('الأعضاء المخطَّطون',pl)+row('ملاحظة',esc(so.note||''))}
+  else if(g==='attendance'){const e=S.events.find(x=>x.id===it);if(!e)return false;
+    const rs=(S.att||[]).filter(a=>a.eventId===it);title=e.title||'حصة';edit='event';
+    const names=()=>rs.filter(a=>a.status==='present'||a.status==='late').map(a=>{const m=S.members.find(x=>x.id===a.memberId);return m?esc(m.name):''}).filter(Boolean).join('، ');
+    body=row('التاريخ',esc(fdate(e.date))+(e.time?' · '+esc(e.time):''))+row('النوع',esc(KINDS[e.kind]||''))+row('المكان',esc(e.place||''))+row('المسجَّلون',String(rs.length))+row('الحاضرون',names())}
+  else return false;
+  openModal({title,label:'إغلاق',html:`<div>${body||'<p class="hint">لا تفاصيل.</p>'}</div>${perms.edit&&edit?`<div class="rowact" style="margin-top:14px"><button class="btn ghost sm" data-act="${edit}" data-id="${esc(it)}">تعديل</button></div>`:''}`,save:async()=>closeModal()});
+  return true}
 function goItem(g,it,ch){
   if(ch){CM.ch=ch;CM.conv=true;CM.view='chat';if(msgrOn()){MS.view='chats';try{msgrDraw()}catch(e){}return}return goTo('community')}
   goTo(g);if(!it)return;let n=0;
@@ -1611,8 +1625,7 @@ function goItem(g,it,ch){
     const L={soirees:S.soirees,attendance:S.events,trips:S.trips,forms:S.hreq,camp:S.camps}[g]||[];
     if(L.find(x=>x.id===it)){clearInterval(t);
       if(g==='trips'){tripSel=it;render()}
-      else if(perms.edit&&g==='soirees'){const so=S.soirees.find(x=>x.id===it);if(so&&so.st==='request')requestModal(it);else soireeModal(it)}
-      else if(perms.edit&&g==='attendance')eventModal(it);
+      else if(g==='soirees'||g==='attendance')viewItem(g,it);
       setTimeout(()=>{const e=document.querySelector('[data-id="'+it+'"]');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'})},250)}
     else if(n>25)clearInterval(t)}catch(e){clearInterval(t)}},300)}
 function goTo(id){if(auth&&id==='ann'&&msgrOn()){MS.view='ann';CM.conv=false;return msgrDraw()}if(!auth||!TABS.some(t=>t[0]===id)||lvl(id)<1||msgrOn())return;if(id==='home'){WIN=false;tab='home';try{history.replaceState(null,'','#')}catch(e){}return render()}tab=id;WIN=true;try{history.replaceState(null,'','#'+id)}catch(e){}render()}
