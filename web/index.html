@@ -1422,10 +1422,10 @@ function vAttendance(){
   const rec=new Set(S.att.map(a=>a.eventId));
   if(ev&&perms.edit&&!rec.has(ev.id)&&!attDrafts[ev.id])attDrafts[ev.id]={map:{}};
   const dr=ev&&perms.edit?attDrafts[ev.id]:null;
-  if(dr)for(const m of S.members){const k=ev.id+'_'+m.id;if(am[k]&&!dr.map[m.id]&&dr.fromSaved)dr.map[m.id]={s:am[k],mins:mm[k]||0,reason:rm[k]||''}}
+  if(dr)for(const m of S.members){const k=ev.id+'_'+m.id;if(am[k]&&!dr.map[m.id]&&dr.fromSaved&&!(dr.rm&&dr.rm[m.id]))dr.map[m.id]={s:am[k],mins:mm[k]||0,reason:rm[k]||''}}
   const gs=m=>dr?(dr.map[m.id]||{}).s:am[ev.id+'_'+m.id],gm=m=>dr?num((dr.map[m.id]||{}).mins):(mm[ev.id+'_'+m.id]||0);
-  const inD=m=>!!(dr&&dr.map[m.id]);
-  const pln=ev?attPlan(ev.id):null,roster=ev?sortedMembers(S.members).filter(m=>(pln?pln[m.id]:(m.active!==false&&m.cat!=='external'))||am[ev.id+'_'+m.id]||inD(m)):[],extAvail=ev?S.members.filter(m=>m.active!==false&&(pln?true:m.cat==='external')&&!roster.includes(m)&&!am[ev.id+'_'+m.id]&&!inD(m)):[];
+  const inD=m=>!!(dr&&dr.map[m.id]),rmd=m=>!!(dr&&dr.rm&&dr.rm[m.id]);
+  const pln=ev?attPlan(ev.id):null,roster=ev?sortedMembers(S.members).filter(m=>!rmd(m)&&((pln?pln[m.id]:(m.active!==false&&m.cat!=='external'))||am[ev.id+'_'+m.id]||inD(m))):[],extAvail=ev?S.members.filter(m=>m.active!==false&&(pln?true:m.cat==='external')&&(rmd(m)||(!roster.includes(m)&&!am[ev.id+'_'+m.id]&&!inD(m)))):[];
   const cnt=ev?Object.keys(STAT).map(k=>[k,roster.filter(m=>gs(m)===k).length]):[];
   const st=attStats(year);
   const k3=(r,k)=>{const b=r.by[k];return b.total?`<bdi class="num">${b.present+b.late}/${b.total}</bdi>`:'—'};
@@ -1438,7 +1438,7 @@ function vAttendance(){
    ${evs.map(e=>`<button data-act="selev" data-id="${e.id}" aria-current="${e.id===selEv}"><b>${esc(e.title)}</b><span><span class="chip ${e.kind}">${KINDS[e.kind]}</span> <small class="num">${fdate(e.date)}${e.time?' · '+esc(e.time):''}</small>${attMeta(e).place?` <small>· ${esc(attMeta(e).place)}</small>`:''}${attMeta(e).host?`<br><small>\u{1F464} صاحب السهرة: <b>${esc(attMeta(e).host)}</b></small>`:''}${attSo(e.id)?' <span class="chip">\u{1F3A4} سهرة'+(attPlan(e.id)?' · '+Object.keys(attPlan(e.id)).filter(k=>attPlan(e.id)[k]).length+' مخطَّط':'')+'</span>':''}${rec.has(e.id)?'':' <span class="chip warn">غير مسجَّلة</span>'}</span></button>`).join('')}</div></section>
   <section class="panel"><header><div><h3>${esc(ev.title)}</h3><small><span class="chip ${ev.kind}">${KINDS[ev.kind]}</span> <span class="num">${fdate(ev.date)}</span>${ev.time?` · <bdi class="num">${esc(ev.time)}</bdi>`:''}${attMeta(ev).place?` · \u{1F4CD} ${esc(attMeta(ev).place)}`:''}${attMeta(ev).host?` · \u{1F464} صاحب السهرة: <b>${esc(attMeta(ev).host)}</b>`:''}</small></div>
    ${perms.edit?`<div class="rowact">${dr?`<button class="btn sm" data-act="attsave">حفظ</button>${rec.has(ev.id)?'<button class="btn ghost sm" data-act="attcancel">إلغاء التعديل</button>':''}<button class="btn ghost sm" data-act="allpresent">الكل حاضر</button>`:'<button class="btn sm" data-act="attedit">تعديل الحضور</button>'}${ev.virt?`<button class="btn ghost sm" data-act="soiree" data-id="${ev.id.slice(2)}">فتح السهرة</button>`:`<button class="btn ghost sm" data-act="event" data-id="${ev.id}">تعديل الحصة</button><button class="btn ghost sm" data-act="plpost" data-k="event" data-id="${ev.id}">استطلاع للأعضاء</button>${perms.del?`<button class="btn danger sm" data-act="delevent" data-id="${ev.id}">حذف</button>`:''}`}</div>`:''}</header>
-   ${attSo(ev.id)?`<div class="body"><small class="hint">${pln?'الأعضاء المخطَّط حضورهم لهذه السهرة ('+roster.length+'). لإضافة عضو آخر استعمل «استدعاء».':'لم تُحدَّد خطة حضور لهذه السهرة بعد، فتظهر قائمة الأعضاء كاملة.'}</small></div>`:''}<div class="tablewrap"><table><tbody>${roster.map(m=>{const v=gs(m);return`<tr><td>${esc(m.name)}${m.cat==='external'?' <span class="chip warn">خارجي</span>':''}</td><td class="r"><div class="seg" role="group" aria-label="حالة ${esc(m.name)}">
+   ${attSo(ev.id)?`<div class="body"><small class="hint">${pln?'الأعضاء المخطَّط حضورهم لهذه السهرة ('+roster.length+'). لإضافة عضو آخر استعمل «استدعاء».':'لم تُحدَّد خطة حضور لهذه السهرة بعد، فتظهر قائمة الأعضاء كاملة.'}</small></div>`:''}<div class="tablewrap"><table><tbody>${roster.map(m=>{const v=gs(m);return`<tr><td>${esc(m.name)}${m.cat==='external'?' <span class="chip warn">خارجي</span>':''}${dr&&pln?` <button class="btn danger sm" data-act="attrm" data-m="${m.id}" aria-label="إزالة ${esc(m.name)} من السهرة">\u2715</button>`:''}</td><td class="r"><div class="seg" role="group" aria-label="حالة ${esc(m.name)}">
    ${Object.entries(STAT).map(([k,l])=>`<button class="${k}" data-act="att" data-m="${m.id}" data-s="${k}" aria-pressed="${v===k}" ${dr?'':'disabled'}>${l}</button>`).join('')}</div>${v==='absent'||v==='excused'?(dr?`<input class="reason" data-reason="${m.id}" value="${esc((dr.map[m.id]||{}).reason||'')}" placeholder="${v==='excused'?'العذر':'سبب الغياب (اختياري)'}" aria-label="عذر ${esc(m.name)}">`:(rm[ev.id+'_'+m.id]?`<div class="reason-t"><small>${v==='excused'?'العذر':'السبب'}: ${esc(rm[ev.id+'_'+m.id])}</small></div>`:'')):''}${v==='late'?`<label class="mins"><input type="number" min="0" step="1" data-mins="${m.id}" value="${gm(m)||''}" placeholder="0" ${dr?'':'disabled'} aria-label="دقائق تأخر ${esc(m.name)}"> دقيقة</label>`:''}</td></tr>`}).join('')||'<tr><td>لا أعضاء مضافون بعد.</td></tr>'}</tbody></table></div>
    ${dr&&extAvail.length?`<div class="body" style="border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label for="extsel">${pln?'استدعاء عضو غير مخطَّط':'استدعاء عضو خارجي'}</label><select id="extsel">${extAvail.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="callext">استدعاء</button></div>`:''}
    <div class="body" style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)">${cnt.map(([k,n])=>`<span class="chip ${k==='present'?'good':k==='absent'?'bad':k==='late'?'warn':''}">${STAT[k]}: <bdi class="num">${n}</bdi></span>`).join('')}<span class="chip warn">مجموع التأخر: <bdi class="num">${roster.reduce((a,m)=>a+(gs(m)==='late'?gm(m):0),0)}</bdi> دقيقة</span></div>
@@ -2812,7 +2812,8 @@ document.addEventListener('click',async ev=>{
   if(a==='bakdl')return backupDownload();
   if(a==='import')return importModal(id);
   if(a==='tmpl'){try{await exportTemplate(IMPT||tab)}catch(e){merr(e.message||'تعذّر إنشاء القالب.')}return}
-  if(a==='callext'){const mid=($('#extsel')||{}).value,d=attDrafts[selEv];if(!mid||!d)return;d.map[mid]={s:'present',mins:0};return render()}
+  if(a==='callext'){const mid=($('#extsel')||{}).value,d=attDrafts[selEv];if(!mid||!d)return;d.map[mid]={s:'present',mins:0};if(d.rm)delete d.rm[mid];(d.inv=d.inv||{})[mid]=true;return render()}
+  if(a==='attrm'){const d=attDrafts[selEv],mid=b.dataset.m;if(!d||!mid)return;(d.rm=d.rm||{})[mid]=true;delete d.map[mid];if(d.inv)delete d.inv[mid];return render()}
   if(a==='logorm'){logoDraft='';const p=$('#logoprev');if(p){p.hidden=true;p.removeAttribute('src')}return}
   if(a==='msave'||a==='msave2'){if(!cur)return;b.disabled=true;merr('');cont=a==='msave2';try{await cur.save()}finally{cont=false;b.disabled=false}return}
   if(a==='selev'){selEv=id;return render()}
@@ -2897,16 +2898,24 @@ document.addEventListener('click',async ev=>{
   if(a==='att'){const d=attDrafts[selEv];if(!d)return;const mid=b.dataset.m,cur=d.map[mid]||{};d.map[mid]=cur.s===b.dataset.s?{}:{s:b.dataset.s,mins:cur.mins||0,reason:cur.reason||''};if(!d.map[mid].s)delete d.map[mid];return render()}
   if(a==='attedit'){const d={map:{},fromSaved:false};for(const x of S.att.filter(x=>x.eventId===selEv))d.map[x.memberId]={s:x.status,mins:num(x.mins),reason:x.reason||''};attDrafts[selEv]=d;return render()}
   if(a==='attcancel'){delete attDrafts[selEv];return render()}
-  if(a==='attsave'){const d=attDrafts[selEv];if(!d)return;let ev0=selEv;
+  if(a==='attsave'){const d=attDrafts[selEv];if(!d)return;let ev0=selEv;const so0=attSo(selEv),plan0=attPlan(selEv),evKey=selEv;
     try{
       const ops=[];
       if(String(ev0).startsWith('s:')){const sid=ev0.slice(2),so=S.soirees.find(x=>x.id===sid);if(!so)return toast('السهرة غير موجودة.');
         const nid=db.collection('events').doc().id;ops.push(['set','events/'+nid,{title:so.title||'سهرة',date:so.date,time:so.time||'',place:so.venue||'',kind:KINDS[so.kind]?so.kind:'local',remind:false,soireeId:sid}]);{const sx={...so,eventId:nid};delete sx.id;ops.push(['set','soirees/'+sid,sx])}
         delete attDrafts[ev0];attDrafts[nid]=d;ev0=nid;selEv=nid}
-      const ids=attIds(ev0,d.map);
+      const ids=attIds(evKey,d.map).filter(mid=>!(d.rm&&d.rm[mid]));
+      for(const mid in (d.rm||{}))if(S.att.some(x=>x.id===ev0+'_'+mid))ops.push(['delete','att/'+ev0+'_'+mid]);
+      if(so0){
+        const mat=ops.find(o=>o[0]==='set'&&o[1]==='soirees/'+so0.id);
+        const sx2=mat?mat[2]:(()=>{const c={...so0};delete c.id;return c})();let chg=!!mat;
+        if(stOf(so0)==='accepted'&&ids.length){sx2.st='done';sx2.doneAt=Date.now();chg=true}
+        if(plan0){const np={...plan0},pa={...(so0.planAt||{})};Object.keys(d.inv||{}).forEach(k=>{if(!np[k]){np[k]=true;pa[k]=Date.now()}});Object.keys(d.rm||{}).forEach(k=>{delete np[k];delete pa[k]});
+          if(JSON.stringify(np)!==JSON.stringify(plan0)){sx2.plan=np;sx2.planAt=pa;chg=true}}
+        if(chg&&!mat)ops.push(['set','soirees/'+so0.id,sx2])}
       ids.forEach(mid=>{const c=d.map[mid]||{},st=c.s||'absent';ops.push(['set','att/'+ev0+'_'+mid,{eventId:ev0,memberId:mid,status:st,...(st==='late'?{mins:Math.max(0,Math.round(num(c.mins)))}:{}),...((st==='absent'||st==='excused')&&c.reason?{reason:c.reason}:{})}])});
       await db.batch(ops);delete attDrafts[ev0];toast('تم حفظ الحضور');render()}catch(er){toast('تعذّر الحفظ: '+(er.message||''))}return}
-  if(a==='allpresent'){const d=attDrafts[selEv];if(!d)return;const pl=attPlan(selEv);(pl?S.members.filter(m=>pl[m.id]):coreMembers()).forEach(m=>{d.map[m.id]={s:'present',mins:0}});return render()}
+  if(a==='allpresent'){const d=attDrafts[selEv];if(!d)return;const pl=attPlan(selEv);(pl?S.members.filter(m=>pl[m.id]):coreMembers()).filter(m=>!(d.rm&&d.rm[m.id])).forEach(m=>{d.map[m.id]={s:'present',mins:0}});return render()}
   if(a==='savepool'){try{await db.doc('pools/'+year).set({year,amount:Math.max(0,num(v('pool'))),...(num(v('gbase'))>0?{base:num(v('gbase'))}:{}),...(v('gth')!==''?{threshold:Math.min(100,Math.max(0,num(v('gth'))))}:{})});toast('حُفظت إعدادات المنحة')}catch(e){toast('تعذّر الحفظ')}return}
   if(a==='paid'){const key=year+'_'+id,p=S.grantpay.find(x=>x.id===key);
     try{await db.doc('grantpay/'+key).set({year,memberId:id,amount:num(b.dataset.amt),paid:!(p&&p.paid)})}catch(e){toast('تعذّر الحفظ')}return}
