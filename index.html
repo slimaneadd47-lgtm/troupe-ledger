@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>دفتر الفرقة</title>
+<script src="config.js"></script>
+<script>try{var __t=localStorage.getItem('troupe_theme');if(__t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر الفرقة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#view" onclick="var m=document.getElementById('view');if(m){m.focus();event.preventDefault()}">تخطَّ إلى المحتوى</a><div class="wrap"><div class="clockbar" aria-label="التاريخ والوقت"><span id="dday"></span><div class="gsearch"><span class="ico" aria-hidden="true">🔍</span><input id="gq" type="search" autocomplete="off" placeholder="ابحث عن عضو، سهرة، تربص، نشيد…" aria-label="بحث شامل"><kbd>Ctrl K</kbd><div id="gres" role="listbox"></div></div><span class="sync" title="حالة المزامنة"><i class="dot" id="syncDot"></i><span id="syncTxt">جاهز</span></span><button class="themebtn" id="themebtn" type="button" aria-label="تبديل الوضع الليلي"></button><bdi id="dtime" class="num"></bdi></div></div>
+<div class="wrap" id="landing" hidden></div>
+<div class="wrap" id="hostp" hidden></div>
+<div class="wrap" id="app" hidden>
+  <aside class="side"><header class="top">
+    <div class="brand"><img id="logo" alt="شعار الفرقة" hidden><div><div class="eyebrow" id="orgline">التسيير المالي للفرقة الإنشادية</div><h1 id="apptitle">دفتر الفرقة</h1></div><button class="btn ghost sm" id="brandbtn" data-act="brand" title="تعديل اسم المنصة وعنوانها" aria-label="تعديل اسم المنصة" hidden>✎</button></div>
+    <div class="yearbox"><span class="chip good" id="rolebadge"></span><button class="btn ghost sm" id="bellbtn" data-act="bell" aria-label="الإشعارات">🔕</button><button class="btn ghost sm" id="helpbtn" data-act="help" aria-label="مساعدة وما الجديد" title="مساعدة وما الجديد">؟</button><button class="btn ghost sm" id="outbtn" data-act="logout">خروج</button><label for="year">السنة</label><select id="year"></select></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الدفتر"></nav><button class="btn ghost sm" data-fxopen type="button" style="margin-top:8px">🎨 خيارات الإصدار (خطوط وألوان)</button></aside>
+  <div class="mainc"><section class="kpis" id="kpis" aria-label="ملخص السنة"></section>
+  <div id="launch" aria-label="أقسام المنصة"></div>
+  <main id="view" tabindex="-1" role="dialog" aria-modal="true" aria-label="نافذة القسم"><div class="empty"><b>جارٍ التحميل</b>تُجلَب بيانات الفرقة…</div></main></div>
+</div>
+<nav id="mbar" aria-label="تنقل سريع"></nav><div id="msheet" aria-hidden="true"></div>
+<div id="wback" data-act="winclose"></div>
+<div id="modal" hidden></div><div id="fxm" hidden></div>
+<div id="toast" aria-live="polite"><span></span></div>
+<div id="tip" hidden></div>
+
+<div id="buildver" aria-hidden="true" style="position:fixed;bottom:3px;left:8px;font-size:10px;opacity:.55;pointer-events:none;z-index:5">نسخة 67</div>
+<div id="diag" style="display:none;margin:12px;padding:12px;border:1px solid #e34948;background:#fff;color:#a22;font:13px/1.6 monospace;direction:ltr;white-space:pre-wrap"></div>
+
+<script>
+(function(){
+var d=document.getElementById("diag"),src="";
+function show(m,l,c){if(!d)return;d.style.display="block";var ln=(src.split("\n")[l-1]||"");d.textContent="JS error: "+m+" @"+l+":"+c+"\n"+ln.slice(Math.max(0,c-60),c+60)+"\n"+"-".repeat(Math.min(60,Math.max(0,c-1)))+"^"}
+window.addEventListener("error",function(e){show(e.message||"",e.lineno||0,e.colno||0)});
+fetch("app.js",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){src=t;var s=document.createElement("script");s.text=t;document.body.appendChild(s)}).catch(function(e){show("تعذّر تحميل التطبيق: "+e.message,0,0)});
+})();
+</script>
+<script>(function(){
+var st=document.createElement('style');st.textContent='.sysbar{position:fixed;z-index:9999;inset-inline:12px;bottom:12px;margin:auto;max-width:460px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#10243A;color:#fff;border:1px solid #D8A830;border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 14px/1.6 inherit}.sysbar button{border:0;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer;background:#D8A830;color:#10243A}.sysbar button.x{background:transparent;color:#fff;padding:7px 8px}#offbar{position:fixed;z-index:9998;top:0;inset-inline:0;background:#b42318;color:#fff;text-align:center;padding:6px 10px;font:600 13px/1.5 inherit}';document.head.appendChild(st);
+function bar(id,msg,btn,fn,x){var o=document.getElementById(id);if(o)return;var d=document.createElement('div');d.id=id;d.className='sysbar';d.setAttribute('role','status');var s=document.createElement('span');s.textContent=msg;d.appendChild(s);var b=document.createElement('button');b.textContent=btn;b.onclick=fn;d.appendChild(b);if(x){var c=document.createElement('button');c.className='x';c.textContent='✕';c.setAttribute('aria-label','إغلاق');c.onclick=function(){d.remove();try{localStorage.setItem('troupe_noinst','1')}catch(e){}};d.appendChild(c)}document.body.appendChild(d)}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)bar('updbar','تم تحديث التطبيق إلى نسخة أحدث.','تحديث الآن',function(){location.reload()});had=true});addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+function off(){var o=document.getElementById('offbar');if(navigator.onLine){if(o)o.remove();return}if(o)return;o=document.createElement('div');o.id='offbar';o.setAttribute('role','alert');o.textContent='لا يوجد اتصال بالإنترنت — لن تُحفظ التغييرات حتى يعود الاتصال.';document.body.appendChild(o)}
+addEventListener('online',off);addEventListener('offline',off);addEventListener('load',off);
+var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var no=0;try{no=localStorage.getItem('troupe_noinst')}catch(x){}if(no||matchMedia('(display-mode: standalone)').matches)return;setTimeout(function(){bar('instbar','ثبّت المنصة كتطبيق على جهازك.','تثبيت',function(){var d=document.getElementById('instbar');if(d)d.remove();dp.prompt()},1)},4000)});
+addEventListener('appinstalled',function(){var d=document.getElementById('instbar');if(d)d.remove()});
+})()</script></body>
+</html>
