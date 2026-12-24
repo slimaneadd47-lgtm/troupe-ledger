@@ -639,7 +639,7 @@ async function pushOnce(){if(_pOnce||!auth)return;_pOnce=true;
   try{if(PUSHOK()&&Notification.permission==='granted'){const sub=await pushSubCur();if(sub)await srv('pushSub',auth.token,sub.toJSON(),pushPrefsL())}}catch(e){}
   bellRefresh()}
 const BN_ITEMS=['home','soirees','attendance','community','members'],BN_L={home:'الرئيسية',soirees:'السهرات',attendance:'الحضور',community:'الفضاء',members:'الأعضاء'};
-function bnavSync(){let n=document.getElementById('bnav');const on=!!auth&&!SPACE&&innerWidth<=700;
+function bnavSync(){let n=document.getElementById('bnav');const on=false;/* أُزيل الشريط السفلي بطلب المالك */
   if(!on){document.body.classList.remove('hasbn');if(n)n.hidden=true;return}
   if(!n){n=document.createElement('nav');n.id='bnav';n.setAttribute('aria-label','تنقّل سريع');document.body.appendChild(n)}
   n.hidden=false;const cur=(!WIN&&tab==='home')?'home':(WIN?tab:'');
