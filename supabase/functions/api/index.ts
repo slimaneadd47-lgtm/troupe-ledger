@@ -939,6 +939,22 @@ async function exportAll(c: Ctx, key: any) {
   rows.forEach((r: any) => { (out[r.collection] = out[r.collection] || []).push({ ...r.data, id: r.id }); });
   return { ok: true, data: out };
 }
+/* نسخة احتياطية يومية إلى مستودع GitHub خاص (خارج Supabase). تحتاج سرّ BACKUP_GH_TOKEN في أسرار الدالة. */
+async function cronOffsite(c: Ctx, key: any) {
+  if (!key || key !== await secretGet(c, 'CRON_KEY')) return { ok: false, msg: 'غير مصرّح.' };
+  const tk = (Deno.env.get('BACKUP_GH_TOKEN') || '').trim(); if (!tk) return { ok: false, msg: 'BACKUP_GH_TOKEN غير مضبوط.' };
+  const repo = (Deno.env.get('BACKUP_GH_REPO') || 'slimaneadd47-lgtm/troupe-backups').trim();
+  const rows = await c.q`select collection, id, data from docs order by collection, seq`; const out: any = {};
+  rows.forEach((r: any) => { (out[r.collection] = out[r.collection] || []).push({ ...r.data, id: r.id }); });
+  const body = JSON.stringify({ at: new Date().toISOString(), data: out });
+  const day = new Date().toISOString().slice(0, 10), url = `https://api.github.com/repos/${repo}/contents/backup-${day}.json`;
+  const h = { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json', 'User-Agent': 'troupe-backup', 'Content-Type': 'application/json' };
+  let sha: string | undefined; const g = await fetch(url, { headers: h }); if (g.ok) sha = (await g.json()).sha;
+  const bytes = new TextEncoder().encode(body); let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  const r = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'backup ' + day, content: btoa(bin), sha }) });
+  const ok = r.ok; await secretSet(c, 'OFFSITE_LAST', (ok ? 'ok ' : 'fail ' + r.status + ' ') + new Date().toISOString());
+  return { ok, status: r.status };
+}
 async function ownerKeySet(c: Ctx, token: any, nk: any) {
   const a = await auth(c, token); if (!a || a.kind !== 'owner') return { ok: false, msg: 'للمالك فقط.' };
   nk = String(nk || ''); if (nk.length < 10 || nk.length > 80) return { ok: false, msg: 'المفتاح من ١٠ إلى ٨٠ خانة.' };
@@ -1054,7 +1070,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { killSessions, auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { cronOffsite, killSessions, auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
