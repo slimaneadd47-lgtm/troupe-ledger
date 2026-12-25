@@ -10,7 +10,7 @@ const y = new Date().getFullYear();
 await p.route('**/functions/v1/api', async (r) => { const q = JSON.parse(r.request().postData()); let o = { ok: true };
   if (q.fn === 'whoami') o = { ok: true, kind: 'owner' };
   if (q.fn === 'annList') o = { ok: true, ann: [] };
-  if (q.fn === 'pull') o = { ok: true, ver: 1, data: { members: [1, 2, 3].map((i) => ({ id: 'm' + i, name: 'عضو' + i, active: true, cat: 'primary' })), soirees: [{ id: 'so1', title: 'عرس', hn: 'السيد محمد', venue: 'قاعة', date: y + '-06-10', time: '20:00', kind: 'local', st: 'accepted', plan: { m1: true } }], events: [], att: [], settings: [{ id: 'main', name: 'فرقة' }] } };
+  if (q.fn === 'pull') o = { ok: true, ver: 1, data: { members: [1, 2, 3].map((i) => ({ id: 'm' + i, name: 'عضو' + i, active: true, cat: 'primary' })), soirees: [{ id: 'so1', title: 'عرس', hn: 'السيد محمد', venue: 'قاعة', date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), time: '20:00', kind: 'local', st: 'accepted', plan: { m1: true, m2: true }, rsvp: { m1: 'y' }, need: 3, chk: [{ t: 'ميكروفون', d: false }] }], events: [], att: [], settings: [{ id: 'main', name: 'فرقة' }] } };
   r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) }); });
 await p.addInitScript(() => localStorage.setItem('troupe_auth', JSON.stringify({ kind: 'owner', token: 't' })));
 await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(2500);
@@ -18,6 +18,13 @@ ok((await p.evaluate(() => document.body.innerText.length)) > 100, 'الواجه
 const tabs = await p.$$eval('[data-act="tab"]', (e) => e.map((x) => x.dataset.id)); ok(tabs.length > 5, 'توجد تبويبات: ' + tabs.length);
 for (const t of [...new Set(tabs)]) { await p.evaluate((t) => document.querySelector(`[data-act="tab"][data-id="${t}"]`).click(), t); await p.waitForTimeout(150); }
 ok(errs.length === 0, 'لا أخطاء جافاسكربت أثناء التنقل بين التبويبات ' + errs.slice(0, 2).join(' | '));
+await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(2200);
+ok(await p.evaluate(() => /سهرة اليوم/.test(document.body.innerText)), 'تظهر «سهرة اليوم» في الرئيسية');
+await p.evaluate(() => document.querySelector('[data-act="soview"]')?.click()); await p.waitForTimeout(400);
+ok(await p.evaluate(() => /جاهزية الفرقة/.test(document.body.innerText) && /ميكروفون/.test(document.body.innerText) && /ينقص/.test(document.body.innerText)), 'نافذة السهرة: الجاهزية والتجهيز والنقص');
+await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click()); await p.waitForTimeout(200);
+await p.evaluate(() => document.querySelector('[data-act="monthsum"]')?.click()); await p.waitForTimeout(400);
+ok(await p.evaluate(() => /لوحة شرف الحضور/.test(document.body.innerText)), 'نافذة ملخص الشهر ولوحة الشرف');
 await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.dataset.act === 'logout')?.click()); await p.waitForTimeout(800);
 const diag = await p.$eval('#diag', (e) => e.style.display); ok(diag === 'none' || diag === '', 'لا لوحة خطأ بعد الخروج');
 ok(errs.length === 0, 'لا أخطاء بعد الخروج ' + errs.slice(0, 2).join(' | '));

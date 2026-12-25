@@ -406,25 +406,57 @@ function ytId(u: any) {
   return m ? m[1] : (/^[\w-]{11}$/.test(x) ? x : '');
 }
 const httpUrl = (u: any) => { const x = String(u || '').trim(); return /^https?:\/\/[^\s<>"']{3,300}$/i.test(x) ? x : ''; };
-function channelPub(st: any) {
+function channelPub(st: any, stats: any = {}) {
   const ch = st && st.hostChannel; if (!ch || typeof ch !== 'object') return null;
-  const vids = (Array.isArray(ch.videos) ? ch.videos : []).slice(0, 80).map((v: any) => ({ id: ytId(v && v.v), t: String((v && v.t) || '').slice(0, 140), d: String((v && v.d) || '').slice(0, 600), k: String((v && v.k) || '').slice(0, 20), a: String((v && v.a) || '').slice(0, 80), o: String((v && v.o) || '').slice(0, 120), p: /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{20,60000}|https?:\/\/[^\s<>"']{3,300})$/.test(String((v && v.p) || '')) ? String(v.p) : '', dt: /^\d{4}-\d{2}-\d{2}$/.test(String((v && v.dt) || '')) ? v.dt : '' })).filter((v: any) => v.id);
+  const vids = (Array.isArray(ch.videos) ? ch.videos : []).slice(0, 80).map((v: any) => ({ id: ytId(v && v.v), t: String((v && v.t) || '').slice(0, 140), d: String((v && v.d) || '').slice(0, 600), k: String((v && v.k) || '').slice(0, 20), a: String((v && v.a) || '').slice(0, 80), o: String((v && v.o) || '').slice(0, 120), p: /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{20,60000}|https?:\/\/[^\s<>"']{3,300})$/.test(String((v && v.p) || '')) ? String(v.p) : '', dt: /^\d{4}-\d{2}-\d{2}$/.test(String((v && v.dt) || '')) ? v.dt : '', w: !!(v && v.w === true) })).filter((v: any) => v.id).map((v: any) => ({ ...v, pl: Number((stats[v.id] || {}).p || 0), lk: Number((stats[v.id] || {}).l || 0) }));
   const links = (Array.isArray(ch.links) ? ch.links : []).slice(0, 12).map((l: any) => { const x = String(l || ''), i = x.indexOf(':'); const lab = i > 0 && !/^https?$/i.test(x.slice(0, i).trim()) ? x.slice(0, i).trim() : '', u = httpUrl(i > 0 && lab ? x.slice(i + 1) : x); return u ? { k: lab.slice(0, 40), u } : null; }).filter(Boolean);
   const o = { name: String(ch.name || '').slice(0, 80), bio: String(ch.bio || '').slice(0, 1200), url: httpUrl(ch.url), links, videos: vids };
   return (o.name || o.bio || o.url || links.length || vids.length) ? o : null;
+}
+async function chStats(c: Ctx): Promise<any> { try { return JSON.parse((await secretGet(c, 'CHSTATS')) || '{}') || {}; } catch (_e) { return {}; } }
+async function upcomingPub(c: Ctx) {
+  const td = todayAlg();
+  return (await readCol(c, 'soirees')).filter((x) => x.pub === true && (x.st || 'done') === 'accepted' && x.date >= td).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 12)
+    .map((x) => ({ title: String(x.title || 'سهرة').slice(0, 100), date: x.date, time: x.time || '', kind: x.kind || '', venue: String(x.venue || '').slice(0, 80) }));
+}
+async function chReact(c: Ctx, vid: any, kind: any) {
+  vid = String(vid || '').slice(0, 20); kind = kind === 'like' ? 'l' : kind === 'play' ? 'p' : '';
+  if (!vid || !kind) return { ok: false };
+  const st = await getSettings(c); const ok = ((st.hostChannel && st.hostChannel.videos) || []).some((v: any) => ytId(v && v.v) === vid);
+  if (!ok) return { ok: false };
+  if ((await rlHit(c, 'cr_' + kind + '_' + c.ip + '_' + vid, 3600)) > (kind === 'l' ? 2 : 6)) return { ok: true, skipped: true };
+  const s = await chStats(c); s[vid] = s[vid] || { p: 0, l: 0 }; s[vid][kind] = Number(s[vid][kind] || 0) + 1;
+  await secretSet(c, 'CHSTATS', JSON.stringify(s)); return { ok: true, pl: s[vid].p, lk: s[vid].l };
+}
+async function rsvp(c: Ctx, token: any, sid: any, ans: any) {
+  const a = await auth(c, token); if (!a || !a.user || !a.user.mid) return { ok: false, msg: 'غير مصرّح.' };
+  if (ans !== 'y' && ans !== 'n') return { ok: false, msg: 'جواب غير صالح.' };
+  const x = (await readCol(c, 'soirees')).find((k) => k.id === sid); const mid = a.user.mid;
+  if (!x || !x.plan || !x.plan[mid]) return { ok: false, msg: 'السهرة غير مسندة إليك.' };
+  x.rsvp = { ...(x.rsvp || {}), [mid]: ans }; x.rsvpAt = { ...(x.rsvpAt || {}), [mid]: Date.now() }; await saveCol(c, 'soirees', [x]);
+  const m = (await readCol(c, 'members')).find((k) => k.id === mid);
+  await pushAdmins(c, ans === 'y' ? 'تأكيد حضور' : 'اعتذار عن سهرة', `${(m && m.name) || a.user.name || 'عضو'}: ${ans === 'y' ? 'سيحضر' : 'يعتذر'} — ${x.title || 'سهرة'}`, `./?go=soirees&item=${sid}`);
+  return { ok: true, ans };
+}
+async function askRsvp(c: Ctx, token: any, sid: any) {
+  const a = await auth(c, token); if (!a || !a.admin) return { ok: false, msg: 'للمدير فقط.' };
+  const x = (await readCol(c, 'soirees')).find((k) => k.id === sid); if (!x || !x.plan) return { ok: false, msg: 'لا أعضاء مخطَّطون.' };
+  const uids = (await readCol(c, 'users')).filter((u) => u.active !== false && u.mid && x.plan[u.mid] && !(x.rsvp && x.rsvp[u.mid])).map((u) => u.id);
+  const n = await pushSend(c, uids, { t: 'هل ستحضر؟', b: `${x.title || 'سهرة'} — ${x.date}${x.time ? ' ' + x.time : ''}${x.venue ? ' · ' + x.venue : ''}. افتح فضاء الأعضاء ثم «مواعيدي» وأكّد.`, tag: 'rsvp' + sid, url: './?go=community', k: 'ev' }, { kind: 'ev', ttl: 86400 });
+  return { ok: true, n, asked: uids.length };
 }
 async function hostBoot(c: Ctx, t: any) {
   if (t === PUBTOK) {
     const st0 = await getSettings(c);
     if (st0.hostPublic !== true) return { ok: false, msg: 'الرابط العام متوقف حاليًا. تواصل مع الفرقة للحصول على رابط.' };
-    return { ok: true, org: { name: st0.name || '', logo: st0.logo || '' }, portal: st0.hostPortal || null, channel: channelPub(st0), host: { name: '' }, reqs: [], pub: true };
+    return { ok: true, org: { name: st0.name || '', logo: st0.logo || '' }, portal: st0.hostPortal || null, channel: channelPub(st0, await chStats(c)), host: { name: '' }, reqs: [], pub: true, upcoming: await upcomingPub(c) };
   }
   const h = await findByTok(c, 'hosts', t);
   if (!h) return { ok: false, msg: 'الرابط غير صالح أو موقوف. تواصل مع الفرقة للحصول على رابط جديد.' };
   const st = await getSettings(c), so = await readCol(c, 'soirees');
   const reqs = (await readCol(c, 'hreq')).filter((r) => r.hostId === h.id).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)).slice(0, 30)
     .map((r) => ({ id: r.id, hon: r.hon, occ: r.occ === 'أخرى' ? r.occx : r.occ, date: r.date, status: hostStatus(r, so), reply: r.reply || '' }));
-  return { ok: true, org: { name: st.name || '', logo: st.logo || '' }, portal: st.hostPortal || null, channel: channelPub(st), host: { name: h.name || '' }, reqs };
+  return { ok: true, org: { name: st.name || '', logo: st.logo || '' }, portal: st.hostPortal || null, channel: channelPub(st, await chStats(c)), host: { name: h.name || '' }, reqs, upcoming: await upcomingPub(c) };
 }
 async function hostSubmit(c0: Ctx, t: any, f: any) {
   const isPub = t === PUBTOK;
@@ -621,7 +653,7 @@ async function mySpace(c: Ctx, token: any) {
   const mid = a.user.mid; if (!mid) return { ok: true, linked: false };
   const td = todayAlg();
   let tasks = (await readCol(c, 'tasks')).filter((k) => k.owner === mid && !k.done).sort(cmpDue).map((k) => ({ title: k.title || '', due: k.due || '', note: k.note || '' }));
-  const so = (await readCol(c, 'soirees')).filter((x) => (x.st || 'done') === 'accepted' && x.planned && x.date >= td && x.plan && x.plan[mid]).sort((a, b) => String(a.date).localeCompare(String(b.date))).map((x) => ({ title: x.title || 'سهرة', date: x.date, time: x.time || '', venue: x.venue || '' }));
+  const so = (await readCol(c, 'soirees')).filter((x) => (x.st || 'done') === 'accepted' && x.planned && x.date >= td && x.plan && x.plan[mid]).sort((a, b) => String(a.date).localeCompare(String(b.date))).map((x) => ({ title: x.title || 'سهرة', date: x.date, time: x.time || '', venue: x.venue || '', id: x.id, rsvp: (x.rsvp && x.rsvp[mid]) || '' }));
   let evs = (await readCol(c, 'events')).filter((e) => e.date >= td).sort(cmpDate).slice(0, 10).map((e) => ({ title: e.title || '', date: e.date, time: e.time || '', place: e.place || '' }));
   const cp = await campSpace(c, mid, td);
   tasks = tasks.concat(cp.tk).sort(cmpDue); evs = evs.concat(cp.ev).sort(cmpDate).slice(0, 10);
@@ -1070,7 +1102,7 @@ async function cronPush(c: Ctx, key: any) {
   return { ok: true, sent };
 }
 
-const API: any = { cronOffsite, killSessions, auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
+const API: any = { chReact, rsvp, askRsvp, cronOffsite, killSessions, auditList, restoreDocs, annList, boot, login, setup, ownerLogin, whoami, logout, pull, write, register, spCode, spEdit, spReject, memBoot, memSend, mySpace, hostBoot, hostSubmit,
   chatPull, chatSend, chatEdit, chatDel, chatImg, chatAvs, myProfile, mySave, grpSave, grpDel, pollPost, pollVote, waCfg, waSend, remInstall, cronRemind, cronPush, pushKey, pushSub, pushUnsub, pushPrefs, pushStatus, pushTest, importAll, exportAll, ownerKeySet,
   ping: async () => ({ ok: true }) };
 
