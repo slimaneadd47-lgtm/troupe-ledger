@@ -902,3 +902,15 @@ body.hp-dkb,body.hp-dkb #hostp{background:#080a0f!important}body.hp-dkb .topbar,
  #launch .tile .tw{top:2px!important;inset-inline-end:2px!important;padding:0 4px!important;font-size:9px!important}
  #launch .lgrp{padding:10px 8px}
 }
+
+/* v83 — نافذة القسم: لا حشو يفصل الشريط عن الحافة، وجداول تُمرَّر أفقيًا بدل أن تنضغط */
+body.win #view{padding:0!important}
+@media(max-width:700px){
+ body.win #view .wbody{padding-bottom:40px}
+ .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .tablewrap table{min-width:640px}
+ .tablewrap th:first-child,.tablewrap td:first-child{min-width:150px}
+ .tablewrap td:last-child{min-width:320px;white-space:nowrap}
+ .tablewrap td:last-child .btn{display:inline-flex!important;width:auto!important;margin:2px 3px;height:34px;padding:0 10px}
+ .tablewrap td{vertical-align:middle}
+}
