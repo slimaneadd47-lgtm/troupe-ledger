@@ -917,3 +917,6 @@ body.win #view .wbody{padding-bottom:40px}
 .dgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-bottom:10px;font-size:14px}
 .dgrid span{opacity:.65}
 .dbody .rowact{display:flex;flex-wrap:wrap;gap:6px}
+.drow summary>*{max-width:100%}
+.dgrid b{font-weight:600;word-break:break-word}
+.dgrid b.r{text-align:start}

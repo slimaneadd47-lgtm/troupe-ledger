@@ -25,6 +25,8 @@ ok(await p.evaluate(() => /جاهزية الفرقة/.test(document.body.innerTe
 await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click()); await p.waitForTimeout(200);
 await p.evaluate(() => document.querySelector('[data-act="monthsum"]')?.click()); await p.waitForTimeout(400);
 ok(await p.evaluate(() => /لوحة شرف الحضور/.test(document.body.innerText)), 'نافذة ملخص الشهر ولوحة الشرف');
+await p.evaluate(() => { const w = document.createElement('div'); w.id = 'tt'; w.innerHTML = '<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>الفئة</th><th>المبلغ</th><th></th></tr></thead><tbody><tr><td>01</td><td>كراء</td><td>نقل</td><td>500</td><td><div class="rowact"><button data-act="x">تعديل</button></div></td></tr></tbody></table></div>'; document.body.appendChild(w); }); await p.waitForTimeout(300);
+ok(await p.evaluate(() => !!document.querySelector('#tt details.drow summary') && document.querySelector('#tt .dgrid').textContent.includes('500') && !!document.querySelector('#tt .dbody button')), 'الجداول العريضة تتحول إلى قوائم مطوية على الجوال');
 await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.dataset.act === 'logout')?.click()); await p.waitForTimeout(800);
 const diag = await p.$eval('#diag', (e) => e.style.display); ok(diag === 'none' || diag === '', 'لا لوحة خطأ بعد الخروج');
 ok(errs.length === 0, 'لا أخطاء بعد الخروج ' + errs.slice(0, 2).join(' | '));

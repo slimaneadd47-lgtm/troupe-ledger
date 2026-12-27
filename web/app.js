@@ -3090,3 +3090,30 @@ setTimeout(()=>{if(!BOOT&&!HP){BOOT={err:'لم يستجب الخادم. تحقق
 })();
 
 })();
+
+/* ---- الجوال: تحويل الجداول العريضة إلى قوائم مطوية (الاسم فقط، والتفاصيل عند الضغط) ---- */
+function cardTables(root){
+  if(innerWidth>700)return;
+  (root||document).querySelectorAll('.tablewrap table:not([data-cd])').forEach(t=>{
+    t.dataset.cd='1';
+    if(t.closest('#wa_tbl')||t.querySelector('input,select,textarea'))return;
+    const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+    if(hs.length<4)return;
+    const rows=[...t.querySelectorAll('tbody tr')];
+    if(!rows.length||rows.some(r=>r.children.length!==hs.length))return;
+    const list=document.createElement('div');list.className='dlist';
+    rows.forEach(r=>{
+      const c=[...r.children],d=document.createElement('details');d.className='drow';
+      if(r.getAttribute('style'))d.setAttribute('style',r.getAttribute('style'));
+      const sm=document.createElement('summary'),b=document.createElement('div');b.className='dbody';
+      const g=document.createElement('div');g.className='dgrid';const act=document.createElement('div');act.className='rowact';
+      c.forEach((td,i)=>{
+        if(i===0){[...td.childNodes].forEach(n=>sm.appendChild(n));return}
+        if(i===1&&hs[0]==='التاريخ'){sm.appendChild(document.createTextNode(' — '));[...td.childNodes].forEach(n=>sm.appendChild(n));return}
+        if(!hs[i]){[...td.querySelectorAll('.rowact')].length?[...td.querySelector('.rowact').childNodes].forEach(n=>act.appendChild(n)):[...td.childNodes].forEach(n=>act.appendChild(n));return}
+        if(!td.textContent.trim()&&!td.querySelector('button,a'))return;
+        const l=document.createElement('span');l.textContent=hs[i];const v=document.createElement('b');v.className=td.className;[...td.childNodes].forEach(n=>v.appendChild(n));g.append(l,v)});
+      d.appendChild(sm);if(g.children.length)b.appendChild(g);if(act.children.length)b.appendChild(act);d.appendChild(b);list.appendChild(d)});
+    t.replaceWith(list)});
+}
+try{let _ct;new MutationObserver(()=>{clearTimeout(_ct);_ct=setTimeout(()=>{try{cardTables()}catch(e){}},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
