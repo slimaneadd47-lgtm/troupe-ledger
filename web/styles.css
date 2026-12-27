@@ -870,3 +870,21 @@ body.hp-dkb,body.hp-dkb #hostp{background:#080a0f!important}body.hp-dkb .topbar,
 .ch-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ch-av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--surface2)}.ch-av0{display:flex;align-items:center;justify-content:center;font-size:30px}.ch-meta{flex:1;min-width:140px}.ch-meta h2{margin:0}.ch-sub{background:#c4302b;color:#fff;border-color:#c4302b}
 .ch-links,.ch-chips{display:flex;flex-wrap:wrap;gap:8px}.ch-chips{margin:4px 0 12px}.ch-chips .chip{cursor:pointer;border:1px solid var(--line);background:var(--surface)}.ch-chips .chip.on{background:#0B4A7A;color:#fff;border-color:#0B4A7A}
 .ch-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.ch-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* v81 — سهرات قريبة مدمجة + شريط علوي مضغوط في الجوال */
+.nowbox{padding:10px 12px}.nowbox h3{margin:0 0 8px;font-size:14px}
+.nowrow{display:block;position:relative;width:100%;text-align:right;padding:9px 12px;margin:0 0 6px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.nowrow b{display:block;font-size:15px;line-height:1.4;padding-inline-end:52px}
+.nowrow small{display:block;margin-top:3px;opacity:.85;line-height:1.55;font-size:12px}
+.nowrow .nwd{position:absolute;top:9px;inset-inline-end:12px;font-size:11px;padding:1px 8px;border-radius:99px;background:rgba(245,196,83,.18);color:#F5C453}
+@media(max-width:700px){
+ .clockbar{padding:4px 10px!important;gap:6px!important;row-gap:4px!important}
+ .clockbar .brand{flex:1 1 auto;min-width:0}
+ .clockbar .brand img{width:28px;height:28px}
+ .clockbar .brand h1{font-size:14px;max-width:none}
+ .clockbar .yearbox{gap:4px}
+ .clockbar .yearbox select{min-width:60px;height:30px;font-size:13px;padding:2px 6px}
+ .clockbar .yearbox .btn,.clockbar #outbtn{height:30px;padding:0 8px;font-size:13px;min-width:0}
+ .clockbar .gsearch input{height:32px;font-size:13px}
+ .clockbar .sync{transform:scale(.8)}
+}
