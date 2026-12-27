@@ -920,3 +920,7 @@ body.win #view .wbody{padding-bottom:40px}
 .drow summary>*{max-width:100%}
 .dgrid b{font-weight:600;word-break:break-word}
 .dgrid b.r{text-align:start}
+@media(max-width:700px){
+ .panel.attfloat{position:fixed;inset:10px 8px;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6);background:var(--surface);padding-top:44px}
+ .attx{position:absolute;top:8px;inset-inline-start:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line,#2a3a55);background:transparent;color:inherit;font-size:18px}
+}
