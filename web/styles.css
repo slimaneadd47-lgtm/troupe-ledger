@@ -888,3 +888,17 @@ body.hp-dkb,body.hp-dkb #hostp{background:#080a0f!important}body.hp-dkb .topbar,
  .clockbar .gsearch input{height:32px;font-size:13px}
  .clockbar .sync{transform:scale(.8)}
 }
+
+/* v82 — خمس أيقونات في الصف على الجوال */
+@media(max-width:700px){
+ #launch .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ #launch .tile{min-height:0!important;padding:8px 2px 6px!important;gap:3px!important;border-radius:14px!important}
+ #launch .tile .tic{width:38px!important;height:38px!important}
+ #launch .tile .tic i{font-size:24px!important}
+ #launch .tile .tic i img,#launch .tile .tic i svg{width:100%;height:100%}
+ #launch .tile b{font-size:10px!important;line-height:1.25;overflow-wrap:normal;word-break:keep-all}
+ #launch .tile small{display:none!important}
+ #launch .tile .tn{top:2px!important;inset-inline-start:2px!important;min-width:16px!important;padding:0 4px!important;font-size:10px!important;line-height:15px}
+ #launch .tile .tw{top:2px!important;inset-inline-end:2px!important;padding:0 4px!important;font-size:9px!important}
+ #launch .lgrp{padding:10px 8px}
+}
