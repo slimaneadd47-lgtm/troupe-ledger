@@ -19,7 +19,7 @@ const tabs = await p.$$eval('[data-act="tab"]', (e) => e.map((x) => x.dataset.id
 for (const t of [...new Set(tabs)]) { await p.evaluate((t) => document.querySelector(`[data-act="tab"][data-id="${t}"]`).click(), t); await p.waitForTimeout(150); }
 ok(errs.length === 0, 'لا أخطاء جافاسكربت أثناء التنقل بين التبويبات ' + errs.slice(0, 2).join(' | '));
 await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(2200);
-ok(await p.evaluate(() => /سهرة اليوم/.test(document.body.innerText)), 'تظهر «سهرة اليوم» في الرئيسية');
+ok(await p.evaluate(() => /سهرات قريبة/.test(document.body.innerText)), 'تظهر بطاقة «سهرات قريبة»');
 await p.evaluate(() => document.querySelector('[data-act="soview"]')?.click()); await p.waitForTimeout(400);
 ok(await p.evaluate(() => /جاهزية الفرقة/.test(document.body.innerText) && /ميكروفون/.test(document.body.innerText) && /ينقص/.test(document.body.innerText)), 'نافذة السهرة: الجاهزية والتجهيز والنقص');
 await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click()); await p.waitForTimeout(200);
