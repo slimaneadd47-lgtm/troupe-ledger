@@ -431,12 +431,17 @@ async function chReact(c: Ctx, vid: any, kind: any) {
 async function rsvp(c: Ctx, token: any, sid: any, ans: any) {
   const a = await auth(c, token); if (!a || !a.user || !a.user.mid) return { ok: false, msg: 'غير مصرّح.' };
   if (ans !== 'y' && ans !== 'n') return { ok: false, msg: 'جواب غير صالح.' };
-  const x = (await readCol(c, 'soirees')).find((k) => k.id === sid); const mid = a.user.mid;
-  if (!x || !x.plan || !x.plan[mid]) return { ok: false, msg: 'السهرة غير مسندة إليك.' };
-  x.rsvp = { ...(x.rsvp || {}), [mid]: ans }; x.rsvpAt = { ...(x.rsvpAt || {}), [mid]: Date.now() }; await saveCol(c, 'soirees', [x]);
-  const m = (await readCol(c, 'members')).find((k) => k.id === mid);
-  await pushAdmins(c, ans === 'y' ? 'تأكيد حضور' : 'اعتذار عن سهرة', `${(m && m.name) || a.user.name || 'عضو'}: ${ans === 'y' ? 'سيحضر' : 'يعتذر'} — ${x.title || 'سهرة'}`, `./?go=soirees&item=${sid}`);
-  return { ok: true, ans };
+  const mid = a.user.mid;
+  const r: any = await withLock(async (c2) => {
+    const sl = await readCol(c2, 'soirees'), x = sl.find((k) => k.id === sid);
+    if (!x || !x.plan || !x.plan[mid]) return { ok: false, msg: 'السهرة غير مسندة إليك.' };
+    x.rsvp = { ...(x.rsvp || {}), [mid]: ans }; x.rsvpAt = { ...(x.rsvpAt || {}), [mid]: Date.now() };
+    await saveCol(c2, 'soirees', sl); await bump(c2);
+    const m = (await readCol(c2, 'members')).find((k) => k.id === mid);
+    return { ok: true, ans, who: (m && m.name) || a.user.name || 'عضو', title: x.title || 'سهرة' };
+  });
+  if (r.ok) await pushAdmins(c, ans === 'y' ? 'تأكيد حضور' : 'اعتذار عن سهرة', `${r.who}: ${ans === 'y' ? 'سيحضر' : 'يعتذر'} — ${r.title}`, `./?go=soirees&item=${sid}`);
+  return r.ok ? { ok: true, ans } : r;
 }
 async function askRsvp(c: Ctx, token: any, sid: any) {
   const a = await auth(c, token); if (!a || !a.admin) return { ok: false, msg: 'للمدير فقط.' };
