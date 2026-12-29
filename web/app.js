@@ -2800,6 +2800,7 @@ function mySoInfo(id){const x=((CM.mine||{}).soirees||[]).find(y=>y.id===id);if(
   row=(k,v)=>v?`<div class="dgrid" style="margin:0 0 8px"><span>${k}</span><b>${esc(v)}</b></div>`:'';
   openModal({title:x.title||'سهرة',label:'إغلاق',html:`${row('التاريخ',fdate(x.date)+(x.time?' · '+x.time:''))}${row('المكان',x.venue)}${row('صاحب الحفل',x.host)}${row('المنشّط',mcs.map(m=>m.name).join('، ')||'لم يُحدَّد بعد')}${row('جهاز الصوت',SNDL[x.snd]||'')}${row('مهندس الصوت',x.eng)}
   <h4 style="margin:14px 0 6px">الأعضاء المشاركون (${x.team.length})</h4><div class="dlist">${x.team.map(m=>`<div class="drow" style="padding:10px 4px;display:flex;justify-content:space-between;gap:8px"><b>${esc(m.name)}${m.me?' (أنت)':''}</b><span class="chip ${isM(m)?'warn':''}">${esc(m.role||'عضو')}</span></div>`).join('')||'<small>لا قائمة بعد.</small>'}</div>`,save:()=>closeModal()})}
+window.__tst={get CM(){return CM},mySoInfo};
 function cmMine(){const el=$('#cm_mine');if(!el)return;
   if(!CM.mine){el.innerHTML='<div class="panel"><div class="empty"><b>جارٍ التحميل…</b></div></div>';return}
   const r=CM.mine;if(!r.linked){el.innerHTML='<div class="panel"><div class="empty"><b>حسابك غير مرتبط بعضو</b>اطلب من المدير ربط حسابك بعضويتك في الفرقة لتظهر هنا مهامك ومواعيدك.</div></div>';return}
