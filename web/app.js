@@ -51,9 +51,9 @@ const secName=k=>SECNAME[k]||TABFULL[k]||k;
 const permLvl=(p,sec)=>{p=p||{};if(sec==='soirees')return Math.max(...SOSUB.map(k=>permLvl(p,k)));if(SOSUB.includes(sec)&&p[sec]===undefined)return num(p.soirees);if((sec==='camp'||sec==='trips')&&p[sec]===undefined)return num(p.attendance);if(sec==='ann'&&p.ann===undefined)return num(p.members);if(sec==='mc'&&p.mc===undefined)return permLvl(p,'soirees');return num(p[sec])};
 const mkp=o=>Object.fromEntries(SECS.map(k=>[k,o[k]||0]));
 const PRESETS={
- admin:{perms:mkp(Object.fromEntries(SECS.map(k=>[k,2]))),flags:{exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
- treasurer:{perms:mkp({...so(2),expenses:2,grant:2,bank:1,attendance:1,camp:1,analytics:1,members:1,meetings:2,repertoire:1,gear:2,forms:2,archive:1}),flags:{exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
- bank:{perms:mkp({...so(1),expenses:1,grant:1,bank:2,attendance:1,analytics:1,repertoire:1,gear:1,archive:1}),flags:{exp:1,imp:1,del:0,arc:1}},
+ admin:{perms:mkp(Object.fromEntries(SECS.map(k=>[k,2]))),flags:{fin:1,exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
+ treasurer:{perms:mkp({...so(2),expenses:2,grant:2,bank:1,attendance:1,camp:1,analytics:1,members:1,meetings:2,repertoire:1,gear:2,forms:2,archive:1}),flags:{fin:1,exp:1,imp:1,del:1,arc:1,cats:1,gcat:1,wa:1}},
+ bank:{perms:mkp({...so(1),expenses:1,grant:1,bank:2,attendance:1,analytics:1,repertoire:1,gear:1,archive:1}),flags:{fin:1,exp:1,imp:1,del:0,arc:1}},
  attendance:{perms:mkp({attendance:2,camp:2,members:1,meetings:2,repertoire:2,gear:1,forms:1,analytics:1,archive:1}),flags:{exp:1,imp:1,del:1,arc:1,wa:1}},
  member:{perms:mkp({...so(1),expenses:1,grant:1,bank:1,attendance:1,camp:1,analytics:1,members:1,meetings:1,repertoire:1,gear:1,archive:1}),flags:{exp:1,imp:0,del:0,arc:0}}};
 const ROLES={admin:'المدير',treasurer:'أمين المال',bank:'مسؤول الرصيد البنكي',attendance:'مسؤول الحضور',member:'عضو (قراءة فقط)',custom:'صلاحيات مخصّصة'};
@@ -61,7 +61,7 @@ const DEF_ROLES=['treasurer','bank','attendance','member'].map(k=>({id:k,name:RO
 const roleList=()=>[{id:'admin',name:'المدير',perms:PRESETS.admin.perms,flags:PRESETS.admin.flags,fixed:true},...(Array.isArray(cfg().roles)?cfg().roles:DEF_ROLES)];
 const roleName=id=>{const r=roleList().find(x=>x.id===id);return r?r.name:(id==='custom'?'صلاحيات مخصّصة':(id||''))};
 const LV={0:'لا يظهر',1:'عرض فقط',2:'عرض وتعديل'};
-const FLAGS={exp:'التصدير',imp:'الاستيراد',del:'الحذف',arc:'الحفظ في الأرشيف',cats:'تحرير فئات المصاريف',gcat:'تحرير فئات العتاد وقطعها',wa:'الإرسال عبر واتساب',sort:'ترتيب الأعضاء',tabs:'ترتيب التبويبات',brand:'تغيير اسم المنصة وعنوانها',codes:'توليد رموز دخول الأعضاء (فضاء الأعضاء)',groups:'إنشاء مجموعات المحادثة وتغيير عناوينها'};
+const FLAGS={exp:'التصدير',imp:'الاستيراد',del:'الحذف',arc:'الحفظ في الأرشيف',cats:'تحرير فئات المصاريف',gcat:'تحرير فئات العتاد وقطعها',wa:'الإرسال عبر واتساب',sort:'ترتيب الأعضاء',tabs:'ترتيب التبويبات',brand:'تغيير اسم المنصة وعنوانها',codes:'توليد رموز دخول الأعضاء (فضاء الأعضاء)',groups:'إنشاء مجموعات المحادثة وتغيير عناوينها',fin:'رؤية الإحصاءات المالية (الصندوق والإيرادات والمصاريف والرصيد)'};
 const CATM={primary:'أساسي',secondary:'ثانوي',external:'خارجي'};
 const COLS=['members','events','att','soirees','expenses','bank','grantpay','users','archive','pools','meetings','repertoire','gear','tasks','watpl','hosts','hreq','mmsg','camps','trips','mctx','ann'];
 const DATA_COLS=COLS.filter(c=>c!=='users');
@@ -276,10 +276,11 @@ function render(){
   const exp=inY(S.expenses).reduce((a,x)=>a+num(x.amount),0),bal=bankLedger().balance;
   const fundIn=DS().reduce((a,s)=>a+soireeParts(s).fund,0),expAll=S.expenses.reduce((a,x)=>a+num(x.amount),0),paidAll=S.grantpay.filter(p=>p.paid).reduce((a,p)=>a+num(p.amount),0),fb=r2(fundIn-expAll-paidAll);
   const T=[];
-  if(lvl('soirees')>=1&&lvl('expenses')>=1&&lvl('grant')>=1)T.push(`<div class="kpi" style="--k:var(--k1)"><div class="l">صندوق الجمعية</div><div class="v ${fb<0?'neg':'pos'}">${money(fb)}</div><div class="s">صندوق واحد لكل السنوات: الباقي من السهرات − المصاريف − المنح المصروفة</div></div>`);
-  if(lvl('bank')>=1)T.push(`<div class="kpi" style="--k:var(--k2)"><div class="l">الرصيد البنكي الحالي</div><div class="v ${bal<0?'neg':''}">${money(bal)}</div><div class="s">كل السنوات</div></div>`);
-  if(lvl('soirees')>=1)T.push(`<div class="kpi" style="--k:var(--k3)"><div class="l">إيرادات السهرات ${year}</div><div class="v">${money(gross)}</div><div class="s">${inY(DS()).length} سهرة</div></div>`);
-  if(lvl('expenses')>=1)T.push(`<div class="kpi" style="--k:var(--k4)"><div class="l">مصاريف ${year}</div><div class="v">${money(exp)}</div><div class="s">${inY(S.expenses).length} عملية</div></div>`);
+  const cu=curUser(),FIN=flag('fin')||!!(cu&&cu.flags&&cu.flags.fin===undefined&&['treasurer','bank'].includes(cu.role));
+  if(FIN&&lvl('soirees')>=1&&lvl('expenses')>=1&&lvl('grant')>=1)T.push(`<div class="kpi" style="--k:var(--k1)"><div class="l">صندوق الجمعية</div><div class="v ${fb<0?'neg':'pos'}">${money(fb)}</div><div class="s">صندوق واحد لكل السنوات: الباقي من السهرات − المصاريف − المنح المصروفة</div></div>`);
+  if(FIN&&lvl('bank')>=1)T.push(`<div class="kpi" style="--k:var(--k2)"><div class="l">الرصيد البنكي الحالي</div><div class="v ${bal<0?'neg':''}">${money(bal)}</div><div class="s">كل السنوات</div></div>`);
+  if(FIN&&lvl('soirees')>=1)T.push(`<div class="kpi" style="--k:var(--k3)"><div class="l">إيرادات السهرات ${year}</div><div class="v">${money(gross)}</div><div class="s">${inY(DS()).length} سهرة</div></div>`);
+  if(FIN&&lvl('expenses')>=1)T.push(`<div class="kpi" style="--k:var(--k4)"><div class="l">مصاريف ${year}</div><div class="v">${money(exp)}</div><div class="s">${inY(S.expenses).length} عملية</div></div>`);
   $('#kpis').innerHTML=T.join('');$('#kpis').hidden=!T.length;
   const cnt={community:CM.unread||0,soirees:inY(DS()).length,expenses:inY(S.expenses).length,bank:S.bank.length,attendance:inY(S.events).length,members:activeMembers().length,meetings:inY(S.meetings).length,repertoire:S.repertoire.length,gear:S.gear.length,camp:S.camps.filter(c=>(c.end||c.start)>=today()).length,forms:S.hreq.filter(r=>(r.st||'new')==='new').length,archive:S.archive.length};
   const wasNew=NEWTABS[tab]&&!TSEEN[tab];if(wasNew){TSEEN[tab]=1;try{localStorage.setItem('tseen',JSON.stringify(TSEEN))}catch(e){}}
@@ -1964,6 +1965,7 @@ document.addEventListener('click',async ev=>{
   if(a==='msave'||a==='msave2'){if(!cur)return;b.disabled=true;merr('');cont=a==='msave2';try{await cur.save()}finally{cont=false;b.disabled=false}return}
   if(a==='selev'){selEv=id;attFloat=innerWidth<=700;return render()}
   if(a==='attclose'){attFloat=false;return render()}
+  if(a==='mysoinfo'){return mySoInfo(id)}
   if(a==='gosel'){const ev=S.events.find(x=>x.id===id);if(ev){selEv=id;attFloat=innerWidth<=700;attSub=isTrain(ev.kind)?'train':'show';year=yearOf(ev.date)||year;tab='attendance';history.replaceState(null,'','#attendance');return render()}tab='soirees';return render()}
   if(a==='qa'){const m={event:'attendance',expense:'expenses',member:'members',request:'soirees',meeting:'meetings',rep:'repertoire'}[id];if(!m)return;tab=m;if(id==='request')soTab='requests';if(id==='event')attSub='train';history.replaceState(null,'','#'+m);render();const bt=document.querySelector('[data-act="'+id+'"][data-id=""]');if(bt)bt.click();return}
   if(a==='userok'){if(await wr(()=>db.doc('users/'+id).update({active:true,pending:false})))toast('فُعّل الحساب — يمكن لصاحبه الدخول الآن. اربطه بعضوه من «الصلاحيات»');return}
@@ -2790,12 +2792,20 @@ function spEditModal(id){const u=S.users.find(x=>x.id===id);if(!u)return;
     merr('جارٍ الحفظ…');try{const r=await srv('spEdit',auth.token,id,un,c);if(!r||!r.ok)return merr((r&&r.msg)||'تعذّر الحفظ.');closeModal();toast('حُفظ');await pull(true);spCodeModal(r.name,r.code,u.mid,r.un)}catch(e){merr(e.message||'تعذّر الحفظ.')}}})}
 function spCodeModal(name,code,mid,un){const m=S.members.find(x=>x.id===mid),msg='السلام عليكم ورحمة الله \u{1F44B}\nتم تفعيل حسابك في فضاء الأعضاء.\nافتح الرابط:\n'+spaceLink()+'\nاختر اسمك: '+name+(un?'\nأو اسم المستخدم: '+un:'')+'\nالرمز: '+code;
   openModal({title:'رمز الدخول — '+name,label:'تم',html:`<div style="text-align:center;padding:8px 0"><div style="font-size:34px;letter-spacing:6px;font-weight:700" dir="ltr" class="num">${esc(code)}</div><p class="hint">سلّم هذا الرمز للعضو. لن يظهر لغير المدير بعد إغلاق هذه النافذة.</p><div class="rowact" style="justify-content:center"><button class="btn ghost" type="button" data-act="spcopymsg" data-id="${esc(btoa(unescape(encodeURIComponent(msg))))}">نسخ الرسالة</button>${m&&waNum(m.phone)?`<button class="btn" type="button" data-act="spwamsg" data-id="${esc(btoa(unescape(encodeURIComponent(msg))))}" data-ph="${esc(m.phone)}">إرسال بواتساب</button>`:''}</div></div>`,save:async()=>{closeModal()}})}
+/* ---- تفاصيل سهرتي: المكان وصاحب الحفل والفريق ---- */
+const mySoSub=x=>[fdate(x.date),x.time,x.venue,x.host?'صاحب الحفل: '+x.host:''].filter(Boolean).join(' · ');
+const mySoBtn=x=>x.id?`<div class="ms-note" style="display:flex;justify-content:center"><button class="btn ghost sm" data-act="mysoinfo" data-id="${esc(x.id)}" type="button">\u{1F465} التفاصيل ومن معي في السهرة</button></div>`:'';
+function mySoInfo(id){const x=((CM.mine||{}).soirees||[]).find(y=>y.id===id);if(!x)return;
+  const isM=t=>/منشط/.test(String(t.role||'').replace(/[ً-ٰٟـ]/g,'')),mcs=x.team.filter(isM),SNDL={none:'لا يوجد',host:'يوفّره صاحب الحفل',own:'جهاز الفرقة',rent:'جهاز مكترى'},
+  row=(k,v)=>v?`<div class="dgrid" style="margin:0 0 8px"><span>${k}</span><b>${esc(v)}</b></div>`:'';
+  openModal({title:x.title||'سهرة',label:'إغلاق',html:`${row('التاريخ',fdate(x.date)+(x.time?' · '+x.time:''))}${row('المكان',x.venue)}${row('صاحب الحفل',x.host)}${row('المنشّط',mcs.map(m=>m.name).join('، ')||'لم يُحدَّد بعد')}${row('جهاز الصوت',SNDL[x.snd]||'')}${row('مهندس الصوت',x.eng)}
+  <h4 style="margin:14px 0 6px">الأعضاء المشاركون (${x.team.length})</h4><div class="dlist">${x.team.map(m=>`<div class="drow" style="padding:10px 4px;display:flex;justify-content:space-between;gap:8px"><b>${esc(m.name)}${m.me?' (أنت)':''}</b><span class="chip ${isM(m)?'warn':''}">${esc(m.role||'عضو')}</span></div>`).join('')||'<small>لا قائمة بعد.</small>'}</div>`,save:()=>closeModal()})}
 function cmMine(){const el=$('#cm_mine');if(!el)return;
   if(!CM.mine){el.innerHTML='<div class="panel"><div class="empty"><b>جارٍ التحميل…</b></div></div>';return}
   const r=CM.mine;if(!r.linked){el.innerHTML='<div class="panel"><div class="empty"><b>حسابك غير مرتبط بعضو</b>اطلب من المدير ربط حسابك بعضويتك في الفرقة لتظهر هنا مهامك ومواعيدك.</div></div>';return}
   const td=r.today||today(),row=(t,sub,chip)=>`<div class="todo"><div class="tx"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${chip||''}</div>`;
   el.innerHTML=`<div class="hm-grid"><section class="panel"><header><h3>مهامي المفتوحة</h3></header>${r.tasks.length?r.tasks.map(k=>row(k.title,[k.due?'الموعد النهائي: '+fdate(k.due):'',k.note].filter(Boolean).join(' · '),k.due?`<span class="chip ${k.due<td?'bad':'warn'}">${k.due<td?'متأخرة':mpDays(k.due,td)}</span>`:'')).join(''):'<div class="empty" style="padding:18px"><b>لا مهام</b>لا مهام مفتوحة عليك.</div>'}</section>
-  <section class="panel"><header><h3>سهراتي القادمة</h3></header>${r.soirees.length?r.soirees.map(x=>row(x.title,[fdate(x.date),x.time,x.venue].filter(Boolean).join(' · '),`<span class="chip warn">${mpDays(x.date,td)}</span>`)).join(''):'<div class="empty" style="padding:18px"><b>لا سهرات</b>لا سهرات مؤكدة مسندة إليك.</div>'}</section></div>
+  <section class="panel"><header><h3>سهراتي القادمة</h3></header>${r.soirees.length?r.soirees.map(x=>row(x.title,mySoSub(x),`<span class="chip warn">${mpDays(x.date,td)}</span>`)+mySoBtn(x)).join(''):'<div class="empty" style="padding:18px"><b>لا سهرات</b>لا سهرات مؤكدة مسندة إليك.</div>'}</section></div>
   <section class="panel"><header><h3>الحصص القادمة</h3></header>${r.events.length?r.events.map(x=>row(x.title,[fdate(x.date),x.time,x.place].filter(Boolean).join(' · '),`<span class="chip">${mpDays(x.date,td)}</span>`)).join(''):'<div class="empty" style="padding:18px"><b>لا حصص</b>لا حصص مجدولة بعد.</div>'}</section>`}
 /* ---------- فضاء الأعضاء بنمط المسنجر ---------- */
 let MS={view:'chats',q:'',up:'',prof:null,pr:0,pph:undefined};
@@ -2815,7 +2825,7 @@ function msMine(kind){const el=$('#cm_mine');if(!el)return;
   const r=CM.mine;if(!r.linked){el.innerHTML='<div class="ms-note"><b>حسابك غير مرتبط بعضو</b><br>تواصل مع الإدارة.</div>';return}
   const td=r.today||today(),card=(t,sub,chip)=>`<div class="ms-card"><div style="min-width:0"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${chip||''}</div>`,sec=(h,a,e)=>`<div class="ms-sec">${h}</div>${a.length?a.join(''):`<div class="ms-note">${e}</div>`}`;
   el.innerHTML=kind==='tasks'?sec('مهامي المفتوحة',r.tasks.map(k=>card(k.title,[k.due?'الموعد النهائي: '+fdate(k.due):'',k.note].filter(Boolean).join(' · '),k.due?`<span class="chip ${k.due<td?'bad':'warn'}">${k.due<td?'متأخرة':mpDays(k.due,td)}</span>`:'')),'لا مهام مفتوحة عليك. جزاك الله خيرًا.')
-   :sec('سهراتي القادمة',r.soirees.map(x=>card(x.title,[fdate(x.date),x.time,x.venue].filter(Boolean).join(' · '),`<span class="chip warn">${mpDays(x.date,td)}</span>`)+(x.id?`<div class="ms-note" style="display:flex;gap:8px;justify-content:center"><button class="btn sm" data-act="rsvp" data-id="${esc(x.id)}" data-a="y" type="button">${x.rsvp==='y'?'✅ ':''}سأحضر</button><button class="btn ghost sm" data-act="rsvp" data-id="${esc(x.id)}" data-a="n" type="button">${x.rsvp==='n'?'❌ ':''}أعتذر</button></div>`:'')),'لا سهرات مؤكدة مسندة إليك.')+sec('الحصص القادمة',r.events.map(x=>card(x.title,[fdate(x.date),x.time,x.place].filter(Boolean).join(' · '),`<span class="chip">${mpDays(x.date,td)}</span>`)),'لا حصص مجدولة بعد.')}
+   :sec('سهراتي القادمة',r.soirees.map(x=>card(x.title,mySoSub(x),`<span class="chip warn">${mpDays(x.date,td)}</span>`)+mySoBtn(x)+(x.id?`<div class="ms-note" style="display:flex;gap:8px;justify-content:center"><button class="btn sm" data-act="rsvp" data-id="${esc(x.id)}" data-a="y" type="button">${x.rsvp==='y'?'✅ ':''}سأحضر</button><button class="btn ghost sm" data-act="rsvp" data-id="${esc(x.id)}" data-a="n" type="button">${x.rsvp==='n'?'❌ ':''}أعتذر</button></div>`:'')),'لا سهرات مؤكدة مسندة إليك.')+sec('الحصص القادمة',r.events.map(x=>card(x.title,[fdate(x.date),x.time,x.place].filter(Boolean).join(' · '),`<span class="chip">${mpDays(x.date,td)}</span>`)),'لا حصص مجدولة بعد.')}
 function msgrRender(){let el=$('#msgr');if(!el){el=document.createElement('div');el.id='msgr';document.body.appendChild(el)}
   if(!el.dataset.init){el.dataset.init='1';const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
     el.innerHTML=`<aside class="ms-side"><header class="ms-top"><div style="flex:1"><b id="ms_t"></b><small id="ms_s"></small></div><button class="btn sm" id="ms_newg" data-gr="new" hidden>+ مجموعة</button><button class="btn ghost sm" data-act="bell" aria-label="الإشعارات">🔕</button><button class="btn ghost sm" data-act="logout" aria-label="تسجيل الخروج">خروج</button></header><div class="ms-search" id="ms_sr"><input id="ms_q" type="search" placeholder="بحث في المحادثات…" aria-label="بحث"></div><div class="ms-body" id="ms_body"></div>

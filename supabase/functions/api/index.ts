@@ -657,8 +657,11 @@ async function mySpace(c: Ctx, token: any) {
   const a = await auth(c, token); if (!a || !a.user) return { ok: false };
   const mid = a.user.mid; if (!mid) return { ok: true, linked: false };
   const td = todayAlg();
+  const mems = await readCol(c, 'members'), mname = (id: any) => { const m = mems.find((x) => x.id === id); return m ? String(m.name || '') : ''; };
   let tasks = (await readCol(c, 'tasks')).filter((k) => k.owner === mid && !k.done).sort(cmpDue).map((k) => ({ title: k.title || '', due: k.due || '', note: k.note || '' }));
-  const so = (await readCol(c, 'soirees')).filter((x) => (x.st || 'done') === 'accepted' && x.planned && x.date >= td && x.plan && x.plan[mid]).sort((a, b) => String(a.date).localeCompare(String(b.date))).map((x) => ({ title: x.title || 'سهرة', date: x.date, time: x.time || '', venue: x.venue || '', id: x.id, rsvp: (x.rsvp && x.rsvp[mid]) || '' }));
+  const so = (await readCol(c, 'soirees')).filter((x) => (x.st || 'done') === 'accepted' && x.planned && x.date >= td && x.plan && x.plan[mid]).sort((a, b) => String(a.date).localeCompare(String(b.date))).map((x) => ({ title: x.title || 'سهرة', date: x.date, time: x.time || '', venue: x.venue || '', id: x.id, rsvp: (x.rsvp && x.rsvp[mid]) || '',
+    host: x.hn || '', snd: x.snd || '', eng: x.engM ? mname(x.engM) : String(x.engName || ''),
+    team: Object.keys(x.plan || {}).filter((k) => x.plan[k]).map((k) => { const m = mems.find((y) => y.id === k); return m ? { name: String(m.name || ''), role: String(m.role || ''), me: k === mid } : null; }).filter(Boolean) }));
   let evs = (await readCol(c, 'events')).filter((e) => e.date >= td).sort(cmpDate).slice(0, 10).map((e) => ({ title: e.title || '', date: e.date, time: e.time || '', place: e.place || '' }));
   const cp = await campSpace(c, mid, td);
   tasks = tasks.concat(cp.tk).sort(cmpDue); evs = evs.concat(cp.ev).sort(cmpDate).slice(0, 10);
