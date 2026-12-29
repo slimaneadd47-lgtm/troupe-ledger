@@ -924,3 +924,19 @@ body.win #view .wbody{padding-bottom:40px}
  .panel.attfloat{position:fixed;inset:10px 8px;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6);background:var(--surface);padding-top:44px}
  .attx{position:absolute;top:8px;inset-inline-start:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line,#2a3a55);background:transparent;color:inherit;font-size:18px}
 }
+/* v84 — شريط علوي واحد في الجوال */
+@media(max-width:700px){
+ .clockbar{flex-wrap:wrap!important;gap:6px!important;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px!important}
+ .clockbar .brand{gap:6px;flex:1 1 auto;min-width:0}
+ .clockbar .brand h1{max-width:84px;font-size:14px}
+ .clockbar .brand img{width:30px;height:30px}
+ .clockbar #brandbtn{display:none}
+ .clockbar .yearbox{gap:5px}
+ .clockbar .yearbox .btn,.clockbar #outbtn{height:32px;padding:0 8px;font-size:13px;min-width:0}
+ .clockbar .yearbox select{min-width:62px;height:32px;padding:2px 6px}
+ .clockbar .themebtn{width:32px;height:32px;flex:none;padding:0}
+ .clockbar .sync{display:none}
+ .clockbar .brand h1{max-width:70px}
+ .clockbar .brand img:not([hidden])+div h1{display:none}
+ .clockbar .brand{flex:1 1 0}
+}
