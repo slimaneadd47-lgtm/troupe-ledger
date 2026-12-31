@@ -956,3 +956,12 @@ body.win #view .wbody{padding-bottom:40px}
 .btn.sm{min-height:34px}
 .btn[disabled]{filter:grayscale(.6);transform:none}
 .btn *{color:inherit!important}
+/* v86 — اسم في سطر واحد */
+.atttbl tr{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.atttbl td{display:block;padding:0!important;border:0!important}
+.atttbl td:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.atttbl .nm{flex:1 1 auto;font-weight:700}
+.atttbl td.r{width:100%}
+.atttbl .seg{display:flex;width:100%}
+.atttbl .seg button{flex:1;padding:9px 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.btn.attx2{flex:none;min-height:30px!important;width:32px;padding:0!important;border-bottom-width:2px!important;border-radius:9px!important}
