@@ -943,3 +943,16 @@ body.win #view .wbody{padding-bottom:40px}
 /* أزرار ظاهرة دائمًا داخل البطاقات */
 .dbody .rowact{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .dbody .rowact .btn{flex:1 1 auto;min-height:40px;justify-content:center}
+/* v85 — أزرار منبثقة ثلاثية الأبعاد بكتابة داكنة واضحة */
+.btn{position:relative;font-weight:700!important;letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.45);
+ background:linear-gradient(180deg,#ffe08a 0%,#f0b93c 55%,#d99a1d 100%)!important;color:#2b1c00!important;
+ border:1px solid #b27a0e!important;border-bottom-width:4px!important;border-radius:12px!important;
+ box-shadow:0 6px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 4px rgba(120,70,0,.25);
+ transition:transform .08s,box-shadow .08s,filter .15s;min-height:38px}
+.btn:hover{filter:brightness(1.06)!important;transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);border-bottom-width:1px!important;margin-bottom:3px;box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 2px 5px rgba(120,70,0,.35)}
+.btn.ghost{background:linear-gradient(180deg,#fbf6ea 0%,#e6dcc3 60%,#cfc2a1 100%)!important;color:#33260a!important;border-color:#a89868!important}
+.btn.danger{background:linear-gradient(180deg,#ffd6cf 0%,#f59a8c 60%,#e0705f 100%)!important;color:#5c0c03!important;border-color:#b5483a!important}
+.btn.sm{min-height:34px}
+.btn[disabled]{filter:grayscale(.6);transform:none}
+.btn *{color:inherit!important}
