@@ -30,6 +30,10 @@ ok(await p.evaluate(() => !!document.querySelector('#tt details.drow summary') &
 await p.evaluate(() => { __tst.CM.mine = { linked: true, today: '2026-01-01', tasks: [], events: [], soirees: [{ id: 'z', title: 'حفل', date: '2026-01-02', venue: 'قاعة', host: 'السيد علي', snd: 'own', eng: 'مهندس', team: [{ name: 'أحمد', role: 'منشط', me: true }, { name: 'بلال', role: 'منشد' }] }] }; __tst.mySoInfo("z"); }); await p.waitForTimeout(200);
 ok(await p.evaluate(() => { const t = document.querySelector('#modal').innerText; return /السيد علي/.test(t) && /قاعة/.test(t) && /أحمد/.test(t) && /جهاز الفرقة/.test(t) && /مهندس/.test(t); }), 'تفاصيل سهرة العضو: المكان وصاحب الحفل والفريق والصوت');
 await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click());
+const ics = await p.evaluate(async () => { let txt = ''; const o = URL.createObjectURL; URL.createObjectURL = (bl) => { bl.text().then((t) => (window.__ics = t)); return 'blob:x'; }; HTMLAnchorElement.prototype.click = () => {}; __tst.CM.mine = { linked: true, today: '2026-01-01', tasks: [], events: [{ id: 'e1', title: 'تدريب', date: '2099-01-02', time: '20:00', place: 'دار' }], soirees: [{ id: 'z', title: 'حفل', date: '2099-01-03', venue: 'قاعة', host: 'علي', team: [] }] }; __tst.icsExport(); await new Promise((r) => setTimeout(r, 300)); URL.createObjectURL = o; return window.__ics || ''; });
+ok(/BEGIN:VCALENDAR/.test(ics) && /BEGIN:VEVENT/.test(ics) && /DTSTART/.test(ics) && /END:VCALENDAR/.test(ics), 'تصدير المواعيد إلى ملف تقويم .ics');
+ok(await p.evaluate(async () => { await __tst.loadLib('qr'); const q = qrcode(0, 'M'); q.addData('TL:abc'); q.make(); return q.createDataURL(4, 0).startsWith('data:image'); }), 'توليد رمز QR لبطاقة العضو');
+await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click());
 await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.dataset.act === 'logout')?.click()); await p.waitForTimeout(800);
 const diag = await p.$eval('#diag', (e) => e.style.display); ok(diag === 'none' || diag === '', 'لا لوحة خطأ بعد الخروج');
 ok(errs.length === 0, 'لا أخطاء بعد الخروج ' + errs.slice(0, 2).join(' | '));
