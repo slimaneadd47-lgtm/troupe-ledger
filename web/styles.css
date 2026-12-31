@@ -940,3 +940,6 @@ body.win #view .wbody{padding-bottom:40px}
  .clockbar .brand img:not([hidden])+div h1{display:none}
  .clockbar .brand{flex:1 1 0}
 }
+/* أزرار ظاهرة دائمًا داخل البطاقات */
+.dbody .rowact{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dbody .rowact .btn{flex:1 1 auto;min-height:40px;justify-content:center}

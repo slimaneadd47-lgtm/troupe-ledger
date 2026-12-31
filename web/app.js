@@ -752,7 +752,7 @@ async function creAct(a,id,b){const so=S.soirees.find(x=>x.id===id),up=p=>wr(()=
   if(a==='sopub'){const nv=!so.pub;if(await up({pub:nv})){toast(nv?'ستظهر في الجدول العام للاستمارة (إن كانت مقبولة وقادمة)':'أُزيلت من الجدول العام');re()}return}
   if(a==='soquote')return soQuote(id)}
 function viewItem(g,it){
-  const row=(k,v)=>v===''||v==null?'':`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:96px">${k}</b><span style="flex:1">${v}</span></div>`;
+  const row=(k,v)=>v===''||v==null?'':`<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:96px">${emo(k)}</b><span style="flex:1">${v}</span></div>`;
   let title='',body='',edit='';
   if(g==='soirees'){const so=S.soirees.find(x=>x.id===it);if(!so)return false;
     const pl=S.members.filter(m=>so.plan&&so.plan[m.id]).map(m=>esc(m.name)).join('، ');
@@ -2793,13 +2793,13 @@ function spEditModal(id){const u=S.users.find(x=>x.id===id);if(!u)return;
 function spCodeModal(name,code,mid,un){const m=S.members.find(x=>x.id===mid),msg='السلام عليكم ورحمة الله \u{1F44B}\nتم تفعيل حسابك في فضاء الأعضاء.\nافتح الرابط:\n'+spaceLink()+'\nاختر اسمك: '+name+(un?'\nأو اسم المستخدم: '+un:'')+'\nالرمز: '+code;
   openModal({title:'رمز الدخول — '+name,label:'تم',html:`<div style="text-align:center;padding:8px 0"><div style="font-size:34px;letter-spacing:6px;font-weight:700" dir="ltr" class="num">${esc(code)}</div><p class="hint">سلّم هذا الرمز للعضو. لن يظهر لغير المدير بعد إغلاق هذه النافذة.</p><div class="rowact" style="justify-content:center"><button class="btn ghost" type="button" data-act="spcopymsg" data-id="${esc(btoa(unescape(encodeURIComponent(msg))))}">نسخ الرسالة</button>${m&&waNum(m.phone)?`<button class="btn" type="button" data-act="spwamsg" data-id="${esc(btoa(unescape(encodeURIComponent(msg))))}" data-ph="${esc(m.phone)}">إرسال بواتساب</button>`:''}</div></div>`,save:async()=>{closeModal()}})}
 /* ---- تفاصيل سهرتي: المكان وصاحب الحفل والفريق ---- */
-const mySoSub=x=>[fdate(x.date),x.time,x.venue,x.host?'صاحب الحفل: '+x.host:''].filter(Boolean).join(' · ');
+const mySoSub=x=>['📅 '+fdate(x.date),x.time?'🕒 '+x.time:'',x.venue?'📍 '+x.venue:'',x.host?'👤 '+x.host:''].filter(Boolean).join(' · ');
 const mySoBtn=x=>x.id?`<div class="ms-note" style="display:flex;justify-content:center"><button class="btn ghost sm" data-act="mysoinfo" data-id="${esc(x.id)}" type="button">\u{1F465} التفاصيل ومن معي في السهرة</button></div>`:'';
 function mySoInfo(id){const x=((CM.mine||{}).soirees||[]).find(y=>y.id===id);if(!x)return;
   const isM=t=>/منشط/.test(String(t.role||'').replace(/[ً-ٰٟـ]/g,'')),mcs=x.team.filter(isM),SNDL={none:'لا يوجد',host:'يوفّره صاحب الحفل',own:'جهاز الفرقة',rent:'جهاز مكترى'},
-  row=(k,v)=>v?`<div class="dgrid" style="margin:0 0 8px"><span>${k}</span><b>${esc(v)}</b></div>`:'';
+  row=(k,v)=>v?`<div class="dgrid" style="margin:0 0 8px"><span>${emo(k)}</span><b>${esc(v)}</b></div>`:'';
   openModal({title:x.title||'سهرة',label:'إغلاق',html:`${row('التاريخ',fdate(x.date)+(x.time?' · '+x.time:''))}${row('المكان',x.venue)}${row('صاحب الحفل',x.host)}${row('المنشّط',mcs.map(m=>m.name).join('، ')||'لم يُحدَّد بعد')}${row('جهاز الصوت',SNDL[x.snd]||'')}${row('مهندس الصوت',x.eng)}
-  <h4 style="margin:14px 0 6px">الأعضاء المشاركون (${x.team.length})</h4><div class="dlist">${x.team.map(m=>`<div class="drow" style="padding:10px 4px;display:flex;justify-content:space-between;gap:8px"><b>${esc(m.name)}${m.me?' (أنت)':''}</b><span class="chip ${isM(m)?'warn':''}">${esc(m.role||'عضو')}</span></div>`).join('')||'<small>لا قائمة بعد.</small>'}</div>`,save:()=>closeModal()})}
+  <h4 style="margin:14px 0 6px">👥 الأعضاء المشاركون (${x.team.length})</h4><div class="dlist">${x.team.map(m=>`<div class="drow" style="padding:10px 4px;display:flex;justify-content:space-between;gap:8px"><b>${esc(m.name)}${m.me?' (أنت)':''}</b><span class="chip ${isM(m)?'warn':''}">${esc(m.role||'عضو')}</span></div>`).join('')||'<small>لا قائمة بعد.</small>'}</div>`,save:()=>closeModal()})}
 window.__tst={get CM(){return CM},mySoInfo};
 function cmMine(){const el=$('#cm_mine');if(!el)return;
   if(!CM.mine){el.innerHTML='<div class="panel"><div class="empty"><b>جارٍ التحميل…</b></div></div>';return}
@@ -3129,3 +3129,13 @@ function cardTables(root){
     t.replaceWith(list)});
 }
 try{let _ct;new MutationObserver(()=>{clearTimeout(_ct);_ct=setTimeout(()=>{try{cardTables()}catch(e){}},60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+
+/* ---- إيموجيات للتسميات والأزرار ---- */
+const EMO_L={'التاريخ':'📅','الوقت':'🕒','المكان':'📍','صاحب الحفل':'👤','صاحب السهرة':'👤','المنشّط':'🎤','المنشط':'🎤','جهاز الصوت':'🔊','مهندس الصوت':'🎚️','الصفة':'🏷️','الصنف':'📂','الوزن':'⚖️','النسبة المقترحة':'📊','المبلغ':'💰','الفئة':'📂','البيان':'📝','الحالة':'🔖','الهاتف':'📞','الملاحظات':'🗒️','ملاحظات':'🗒️','العنوان':'📌','النوع':'🏷️','المستخدمون':'👥','المسؤول':'👤','الموعد':'📅','التاريخ والوقت':'📅','هاتف':'📞','هاتفه':'📞','ملاحظة':'🗒️','التكلفة':'💰','المبلغ الإجمالي':'💰','العربون المدفوع':'💵','المتبقي':'🧾','الحاضرون':'✅','المسجَّلون':'📝','الأعضاء المخطَّطون':'👥','السهرة':'🎤','الوسيلة':'🚌'};
+const EMO_B={'تعديل':'✏️','حذف':'🗑️','حفظ':'💾','إغلاق':'✖️','البطاقة والسجل':'🪪','واتساب':'💬','فتح السهرة':'📂','الكل حاضر':'✅','إضافة':'➕','تصدير':'📤','استيراد':'📥','طباعة':'🖨️','إلغاء':'↩️','نسخ':'📋','مشاركة':'🔗'};
+const emo=k=>(EMO_L[k]?EMO_L[k]+' ':'')+k;
+function emojify(){
+  document.querySelectorAll('.dgrid>span').forEach(e=>{if(e.dataset.em)return;e.dataset.em=1;const t=e.textContent.trim();if(EMO_L[t])e.textContent=EMO_L[t]+' '+t});
+  document.querySelectorAll('.dbody .btn,.drow .btn,.modal .btn,#modal .btn,.rowact .btn,.attfloat .btn').forEach(b=>{if(b.dataset.em)return;b.dataset.em=1;const t=b.textContent.trim();if(EMO_B[t]&&!b.querySelector('svg,img'))b.textContent=EMO_B[t]+' '+t});
+}
+try{let _em;new MutationObserver(()=>{clearTimeout(_em);_em=setTimeout(()=>{try{emojify()}catch(e){}},80)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
