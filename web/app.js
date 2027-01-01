@@ -2032,7 +2032,7 @@ document.addEventListener('click',async ev=>{
   if(a==='plannone')return upd({plan:{},planAt:{}});
   if(a==='socancel'){if(b.dataset.arm!=='1'){b.dataset.arm='1';const t0=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=t0}},3000);return}return upd({st:'cancelled',cancelledAt:Date.now()},'أُلغيت السهرة')}
   if(a==='sodo'){const sx=S.soirees.find(x=>x.id===id);if(!sx)return;try{await db.doc('soirees/'+id).update({st:'done',doneAt:Date.now()})}catch(e){return toast('تعذّر الحفظ')}
-    soTab='execution';year=yearOf(sx.date)||year;render();toast('انتقلت إلى التنفيذ. قسّم الأجور الآن');return soireeModal(id)}
+    render();toast('نُفّذت السهرة ✅ وهي الآن في «التنفيذ»');return}
   if(a==='mpay'){const sx=S.soirees.find(x=>x.id===id);if(!sx)return;const mp={...(sx.mpaid||{})};mp[b.dataset.m]=!mp[b.dataset.m];try{await db.doc('soirees/'+id).update({mpaid:mp})}catch(e){toast('تعذّر الحفظ')}return}
   if(a==='hostpay'){const sx=S.soirees.find(x=>x.id===id);if(!sx)return;try{await db.doc('soirees/'+id).update({hostPaid:num(sx.hostPaid)>=num(sx.amount)?0:num(sx.amount)})}catch(e){toast('تعذّر الحفظ')}return}
   if(a==='mcardpdf'){const m=S.members.find(x=>x.id===id);if(!m)return;try{merr('جارٍ التجهيز…');await exportPdf('سجل العضو: '+m.name,memberSections(m),'سجل '+m.name+'.pdf');merr('')}catch(e){merr(e.message||'تعذّر التصدير.')}return}
