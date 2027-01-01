@@ -2282,7 +2282,7 @@ async function exportPdf(title,sections,fname,raw,opts){
   try{const ar='حفل بعد العرس 0123 ABC ';await Promise.all([...[400,500,600,700,800].map(w=>document.fonts.load(`${w} 16px "${o.font}"`,ar)),document.fonts.load('700 24px Amiri',ar),document.fonts.load('400 20px Amiri',ar)]);await document.fonts.ready}catch(e){}
   let [PW,PH]=FXP[o.paper]||FXP.a4;if(o.orient==='l')[PW,PH]=[PH,PW];
   const MX=44,TOP1=o.head==='none'?30:34,TOPN=o.head==='none'?40:72,BOT=o.pn||o.date?56:34,BW=PW-2*MX,fs=o.size==='s'?11.5:o.size==='l'?14:12.5;
-  const org=cfg().name||'',lg=cfg().logo,lgOk=!!o.logo&&/^data:image\//.test(lg||''),issued=stamp(Date.now());
+  const org=cfg().name||'';let lg=cfg().logo||'';if(o.logo&&lg&&!/^data:/.test(lg)){try{const rr=await fetch(lg,{cache:'force-cache'}),bb=await rr.blob();lg=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(bb)})}catch(e){lg=''}}const lgOk=!!o.logo&&/^data:image\//.test(lg||''),issued=stamp(Date.now());
   const ttl=org&&String(title).startsWith(org+' — ')?String(title).slice(org.length+3):String(title);
   const host=document.createElement('div');host.className='pdfx';
   host.style.cssText='position:fixed;left:-10000px;top:0;width:'+BW+'px;background:#fff;color:#13203F;box-sizing:border-box;direction:rtl;font-family:'+FF+';font-size:'+fs+'px;line-height:1.65';
