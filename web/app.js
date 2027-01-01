@@ -179,7 +179,7 @@ const memName=id=>{const m=S.members.find(x=>x.id===id);return m?m.name:'عضو 
 const activeMembers=()=>S.members.filter(m=>m.active!==false);
 const coreMembers=()=>S.members.filter(m=>m.active!==false&&m.cat!=='external');
 const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id).localeCompare(String(a.id));
-const toast=t=>{let e=$('#toast span');if(!e){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.setAttribute('aria-live','polite');document.body.appendChild(b)}b.innerHTML='<span></span>';e=b.firstChild}e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const toast=(t,act)=>{let e=$('#toast span');if(!e){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.setAttribute('aria-live','polite');document.body.appendChild(b)}b.innerHTML='<span></span>';e=b.firstChild}e.textContent=t;if(act){const u=document.createElement('button');u.type='button';u.className='tundo';u.textContent=act.label;u.onclick=()=>{e.classList.remove('on');act.fn()};e.appendChild(u)}e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),act?6500:2200)};
 
 /* ---------- حسابات ---------- */
 function soireeParts(s){if(s.amts){const net=r2(Object.values(s.amts).reduce((a,b)=>a+num(b),0));return{fund:r2(num(s.amount)-net),net}}const fund=r2(num(s.amount)*num(s.fundPct)/100);return{fund,net:r2(num(s.amount)-fund)}}
@@ -371,7 +371,7 @@ function launchRender(ords,cnt){
     const gs={};for(const x of ords){const g=TGRP[x[0]]||'g4';(gs[g]=gs[g]||[]).push(x)}
     body=Object.keys(TGN).filter(g=>gs[g]).map(g=>`<section class="lgrp"><h3>${TGN[g]}</h3><div class="tiles">${gs[g].map(tile).join('')}</div></section>`).join('')}
   const h=seg+body;
-  const h2=annBox()+todayBox()+h+monthLink();if(L.dataset.h!==h2){L.innerHTML=h2;L.dataset.h=h2}}
+  const h2=roleStrip()+annBox()+todayBox()+h+monthLink()+fontCtl();if(L.dataset.h!==h2){L.innerHTML=h2;L.dataset.h=h2}}
 
 const addBtn=(act,label,id='')=>perms.edit?`<button class="btn" data-act="${act}" data-id="${id}">${label}</button>`:'';
 const archBtn=()=>flag('arc')&&lvl(tab)>=1&&tab!=='archive'&&tab!=='settings'&&tab!=='whatsapp'&&tab!=='forms'?'<button class="btn ghost" data-act="archive">حفظ في الأرشيف</button>':'';
@@ -1966,6 +1966,7 @@ document.addEventListener('click',async ev=>{
   if(a==='selev'){selEv=id;attFloat=innerWidth<=700;return render()}
   if(a==='attclose'){attFloat=false;return render()}
   if(a==='mysoinfo'){return mySoInfo(id)}
+  if(a==='fs'){let z=1;try{z=parseFloat(localStorage.getItem(FS_KEY))||1}catch(e){}z=Math.min(1.3,Math.max(.85,Math.round((z+(id==='+'?.05:-.05))*100)/100));try{localStorage.setItem(FS_KEY,String(z))}catch(e){}applyFs();const L=$('#launch');if(L)delete L.dataset.h;return render()}
   if(a==='attscan')return attScan();
   if(a==='ics')return icsExport();
   if(a==='socontract')return soContract(id);
@@ -2044,7 +2045,8 @@ document.addEventListener('click',async ev=>{
   if(a==='cleardemo'){b.disabled=true;try{await clearDemo()}catch(e){toast('تعذّر الحذف')}return}
   if(a==='del'){ // تأكيد داخل الصفحة بدل confirm
     if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='حذف'}},3000);return}
-    try{await db.doc(b.dataset.c+'/'+id).delete();toast('تم الحذف')}catch(e){toast('تعذّر الحذف')}return}
+    const col=b.dataset.c,snap=(S[col]||[]).find(x=>x.id===id),ref=snap?JSON.parse(JSON.stringify(snap)):null;if(ref)delete ref.id;
+    try{await db.doc(col+'/'+id).delete();toast('تم الحذف',ref?{label:'↩️ تراجع',fn:async()=>{try{await db.doc(col+'/'+id).set(ref);toast('تمت الاستعادة')}catch(e){toast('تعذّرت الاستعادة')}}}:null)}catch(e){toast('تعذّر الحذف')}return}
   if(a==='delevent'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='حذف'}},3000);return}
     try{await db.batch([...S.att.filter(x=>x.eventId===id).map(x=>['delete','att/'+x.id]),['delete','events/'+id]]);toast('حُذفت الحصة')}catch(e){toast('تعذّر الحذف')}return}
   if(a==='att'){const d=attDrafts[selEv];if(!d)return;const mid=b.dataset.m,cur=d.map[mid]||{};d.map[mid]=cur.s===b.dataset.s?{}:{s:b.dataset.s,mins:cur.mins||0,reason:cur.reason||''};if(!d.map[mid].s)delete d.map[mid];return render()}
@@ -2841,8 +2843,19 @@ function soContract(id){const so=S.soirees.find(x=>x.id===id);if(!so)return;cons
     c.onpointerdown=e=>{dn=true;c._ink=true;const[x,y]=P(e);g.beginPath();g.moveTo(x,y);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dn)return;const[x,y]=P(e);g.lineTo(x,y);g.stroke()};c.onpointerup=()=>{dn=false};$('#ct_clr').onclick=()=>{g.clearRect(0,0,c.width,c.height);c._ink=false}},60)}
 
 window.__tst={get CM(){return CM},mySoInfo,icsExport,soContract,loadLib};
+/* ---- تحية وإجراءات سريعة حسب الدور + حجم الخط ---- */
+function roleStrip(){const u=curUser(),hr=new Date().getHours(),g=hr<12?'صباح الخير':hr<18?'مساء الخير':'مساء النور',q=[];
+  if(lvl('attendance')>=2)q.push(['attendance','✅ سجّل الحضور']);
+  if(lvl('soirees')>=2)q.push(['soirees','🎤 سهرة جديدة']);
+  if(lvl('expenses')>=2)q.push(['expenses','🧾 مصروف جديد']);
+  q.push(['community','📅 موعدي القادم'],['community','📌 مهامي']);
+  return `<div class="rolestrip"><div class="greet">👋 ${g}${u&&(u.name||u.username)?'، <b>'+esc(u.name||u.username)+'</b>':''}<small>${esc(roleLabel())}</small></div><div class="rq">${q.map(([id,l])=>`<button type="button" class="btn ghost sm" data-act="tab" data-id="${id}">${l}</button>`).join('')}</div></div>`}
+const FS_KEY='troupe_fs';
+function applyFs(){let z=1;try{z=parseFloat(localStorage.getItem(FS_KEY))||1}catch(e){}document.body.style.zoom=z===1?'':String(z)}
+function fontCtl(){let z=1;try{z=parseFloat(localStorage.getItem(FS_KEY))||1}catch(e){}return `<p class="fsctl"><span>🔠 حجم الخط</span><button type="button" class="btn ghost sm" data-act="fs" data-id="-">أ−</button><b>${Math.round(z*100)}٪</b><button type="button" class="btn ghost sm" data-act="fs" data-id="+">أ+</button></p>`}
+applyFs();
 function cmMine(){const el=$('#cm_mine');if(!el)return;
-  if(!CM.mine){el.innerHTML='<div class="panel"><div class="empty"><b>جارٍ التحميل…</b></div></div>';return}
+  if(!CM.mine){el.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel s2"></div>';return}
   const r=CM.mine;if(!r.linked){el.innerHTML='<div class="panel"><div class="empty"><b>حسابك غير مرتبط بعضو</b>اطلب من المدير ربط حسابك بعضويتك في الفرقة لتظهر هنا مهامك ومواعيدك.</div></div>';return}
   const td=r.today||today(),row=(t,sub,chip)=>`<div class="todo"><div class="tx"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${chip||''}</div>`;
   el.innerHTML=`<div class="hm-grid"><section class="panel"><header><h3>مهامي المفتوحة</h3></header>${r.tasks.length?r.tasks.map(k=>row(k.title,[k.due?'الموعد النهائي: '+fdate(k.due):'',k.note].filter(Boolean).join(' · '),k.due?`<span class="chip ${k.due<td?'bad':'warn'}">${k.due<td?'متأخرة':mpDays(k.due,td)}</span>`:'')).join(''):'<div class="empty" style="padding:18px"><b>لا مهام</b>لا مهام مفتوحة عليك.</div>'}</section>

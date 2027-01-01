@@ -965,3 +965,28 @@ body.win #view .wbody{padding-bottom:40px}
 .atttbl .seg{display:flex;width:100%}
 .atttbl .seg button{flex:1;padding:9px 4px;font-size:14px;font-weight:700;color:var(--ink)}
 .btn.attx2{flex:none;min-height:30px!important;width:32px;padding:0!important;border-bottom-width:2px!important;border-radius:9px!important}
+/* v87 — نظام تصميم موحّد: سلّم خطوط وألوان دلالية وحركة */
+:root{--fs-title:22px;--fs-h:17px;--fs-body:15px;--fs-small:13px;--r-card:18px;--ease:cubic-bezier(.2,.8,.2,1)}
+body{font-size:var(--fs-body);line-height:1.7}
+h2{font-size:var(--fs-title)}h3{font-size:var(--fs-h)}h4{font-size:16px}small,.hint{font-size:var(--fs-small)}
+.chip{font-weight:700}
+.chip.good,.good{color:var(--good)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+:root:not([data-theme="dark"]){--muted:#4B5868}
+.panel,.tile,.kpi{border-radius:var(--r-card)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.panel,.tile,.kpi,.todo,.drow{animation:fadeUp .35s var(--ease) both}
+@media(max-width:700px){#modal .modal,.modal{animation:sheetUp .28s var(--ease)}}
+.skel{height:110px;margin:10px 0;border-radius:var(--r-card);background:linear-gradient(90deg,var(--surface2) 25%,var(--surface) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.skel.s2{height:70px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.empty b::before{content:"🗂️";display:block;font-size:34px;margin-bottom:6px}
+input:invalid:not(:placeholder-shown),select:invalid,textarea:invalid:not(:placeholder-shown){border-color:var(--bad)!important;box-shadow:0 0 0 3px var(--bad-soft)}
+.tundo{margin-inline-start:12px;border:0;border-radius:10px;padding:5px 12px;background:#ffe08a;color:#2b1c00;font-weight:800;cursor:pointer}
+.rolestrip{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
+.rolestrip .greet{font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rolestrip .greet small{color:var(--muted);font-weight:500}
+.rolestrip .rq{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.rolestrip .rq .btn{flex:none;white-space:nowrap}
+.fsctl{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px;color:var(--muted);font-size:var(--fs-small)}
