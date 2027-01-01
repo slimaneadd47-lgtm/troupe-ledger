@@ -35,7 +35,7 @@ ok(/BEGIN:VCALENDAR/.test(ics) && /BEGIN:VEVENT/.test(ics) && /DTSTART/.test(ics
 ok(await p.evaluate(async () => { await __tst.loadLib('qr'); const q = qrcode(0, 'M'); q.addData('TL:abc'); q.make(); return q.createDataURL(4, 0).startsWith('data:image'); }), 'توليد رمز QR لبطاقة العضو');
 await p.evaluate(() => document.querySelector('[data-act="mclose"]')?.click());
 const lh = await p.evaluate(() => __tst.recSections([{ h: 'سهرات', cols: ['السهرة', 'الأعضاء المشاركون', 'المكان'], rows: [['حفل', 'أحمد، بلال، كريم، سمير', 'قاعة النور']] }]));
-ok(/<ul/.test(lh) && (lh.match(/<li/g) || []).length === 4 && !/أحمد، بلال/.test(lh), 'القوائم المتعددة تُصدَّر نقاطًا لا سطرًا متصلًا');
+ok(/●/.test(lh) && (lh.match(/●/g) || []).length === 4 && !/أحمد، بلال/.test(lh), 'القوائم المتعددة تُصدَّر نقاطًا لا سطرًا متصلًا');
 await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.dataset.act === 'logout')?.click()); await p.waitForTimeout(800);
 const diag = await p.$eval('#diag', (e) => e.style.display); ok(diag === 'none' || diag === '', 'لا لوحة خطأ بعد الخروج');
 ok(errs.length === 0, 'لا أخطاء بعد الخروج ' + errs.slice(0, 2).join(' | '));

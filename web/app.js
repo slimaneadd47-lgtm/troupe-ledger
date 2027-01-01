@@ -2215,7 +2215,7 @@ async function exportTemplate(t){
 const LISTCOL=/(الحاضرون|المشاركون|الأعضاء|المهام|المسؤولون|المحاور|الأدوات|الفريق|العتاد|المنشدون|الأناشيد|المدعوون|طريقة|المخطَّط|المخطط)/;
 function listify(v,col){if(typeof v!=='string'||v.includes('\n'))return v;const p=v.split('، ').map(x=>x.trim()).filter(Boolean);
   if((p.length>=3||(p.length>=2&&LISTCOL.test(col||'')))&&p.every(x=>x.length<=48&&!/[.:؟!]$/.test(x)))return p.join('\n');return v}
-const ulHtml=(a,cols)=>`<ul style="margin:3px 0 8px;padding-right:22px;${cols?'columns:'+cols+';column-gap:28px;':''}line-height:1.9">${a.map(x=>`<li style="break-inside:avoid">${esc(x)}</li>`).join('')}</ul>`;
+const ulHtml=(a,cols)=>`<div style="margin:3px 0 8px;padding-right:10px;${cols?'columns:'+cols+';column-gap:28px;':''}line-height:1.9">${a.map(x=>`<div style="break-inside:avoid"><span style="color:#2A78D6;font-weight:800">●</span>&nbsp;${esc(x)}</div>`).join('')}</div>`;
 const bulletsOf=v=>String(v).split('\n').map(x=>x.replace(/^\s*(?:[•\-–]|\d+[.)])\s*/,'').trim()).filter(Boolean);
 function recSections(secs){
   const lab='style="color:#6B7893;font-size:11.5px"',val='style="font-weight:600"',TG={'الفنان':'#c2410c','المجموعة':'#0e7490','الكل':'#6d28d9'};
@@ -2230,8 +2230,8 @@ function recSections(secs){
       const pairs=sc.cols.map((c,j)=>[c,listify(String(r[j]==null?'':r[j]),c)]).slice(1).filter(([,v])=>v.trim()&&v!=='—');
       const sh=pairs.filter(([,v])=>isShort(v)),lg=pairs.filter(([,v])=>!isShort(v));
       return `<div class="rec" style="padding:9px 14px;margin:0 0 7px;border:1px solid #DCE4F2;border-right:3px solid #2A78D6;border-radius:6px;background:#FAFCFF"><h3 style="margin:0 0 4px;font-size:14px">${esc(r[0]||'—')}</h3>`
-        +(sh.length?`<div>${sh.map(([c,v])=>`<span style="display:inline-block;width:32%;vertical-align:top;margin:0 0 4px"><span ${lab}>${esc(c)}</span><br><span ${val}>${esc(v)}</span></span>`).join('')}</div>`:'')
-        +lg.map(([c,v])=>v.includes('\n')?`<div style="margin:4px 0"><span ${lab}>${esc(c)}:</span>${ulHtml(bulletsOf(v),bulletsOf(v).length>=6?2:0)}</div>`:`<p style="margin:2px 0 4px"><span ${lab}>${esc(c)}:</span> ${esc(v)}</p>`).join('')+`</div>`}).join('')}).join('')}
+        +(sh.length?`<div>${sh.map(([c,v])=>`<span style="display:inline-block;width:32%;vertical-align:top;margin:0 0 4px"><span ${lab}>${esc(emoOf(c)?emoOf(c)+' '+c:c)}</span><br><span ${val}>${esc(v)}</span></span>`).join('')}</div>`:'')
+        +lg.map(([c,v])=>v.includes('\n')?`<div style="margin:4px 0"><span ${lab}>${esc(emoOf(c)?emoOf(c)+' '+c:c)}:</span>${ulHtml(bulletsOf(v),bulletsOf(v).length>=6?2:0)}</div>`:`<p style="margin:2px 0 4px"><span ${lab}>${esc(emoOf(c)?emoOf(c)+' '+c:c)}:</span> ${esc(v)}</p>`).join('')+`</div>`}).join('')}).join('')}
 /* ---------- خيارات الإصدار: الخطوط والألوان والتنسيق قبل التصدير ---------- */
 const FXT={blue:['أزرق مؤسسي','1B4F9C','2A78D6','EEF4FC'],green:['أخضر زمردي','0F6B4A','16A06E','E8F6EF'],purple:['بنفسجي','4B2E9E','6D4CD6','F0ECFB'],orange:['برتقالي دافئ','A8470F','E0661F','FDEEE3'],teal:['فيروزي','0B6477','0E9AB5','E6F5F8'],mono:['رمادي (مناسب للطباعة بالأبيض والأسود)','2B2B2B','5A5A5A','F0F0F0'],custom:['لون مخصّص…']};
 const FXF=[['Tajawal','Tajawal — عصري واضح'],['IBM Plex Sans Arabic','IBM Plex Sans Arabic — رسمي'],['Cairo','Cairo — عريض'],['Amiri','Amiri — نسخ تقليدي']];
@@ -2279,7 +2279,7 @@ async function exportPdf(title,sections,fname,raw,opts){
   const o=opts||await fxAsk('pdf',title);if(!o)return false;
   await loadLib('h2c');await loadLib('pdf');
   const FF=`"${o.font}","IBM Plex Sans Arabic",Tahoma,sans-serif`,cl=fxCols(o);
-  try{await Promise.all([document.fonts.load(`700 24px "${o.font}"`),document.fonts.load(`400 14px "${o.font}"`),document.fonts.load('700 24px Amiri'),document.fonts.load('400 20px Amiri')])}catch(e){}
+  try{const ar='حفل بعد العرس 0123 ABC ';await Promise.all([...[400,500,600,700,800].map(w=>document.fonts.load(`${w} 16px "${o.font}"`,ar)),document.fonts.load('700 24px Amiri',ar),document.fonts.load('400 20px Amiri',ar)]);await document.fonts.ready}catch(e){}
   let [PW,PH]=FXP[o.paper]||FXP.a4;if(o.orient==='l')[PW,PH]=[PH,PW];
   const MX=44,TOP1=o.head==='none'?30:34,TOPN=o.head==='none'?40:72,BOT=o.pn||o.date?56:34,BW=PW-2*MX,fs=o.size==='s'?11.5:o.size==='l'?14:12.5;
   const org=cfg().name||'',lg=cfg().logo,lgOk=!!o.logo&&/^data:image\//.test(lg||''),issued=stamp(Date.now());
@@ -2296,6 +2296,7 @@ async function exportPdf(title,sections,fname,raw,opts){
   host.innerHTML=`<style>${css}
 
 </style>`+head+(raw!=null?raw:recSections(sections))+note+sign;
+  host.querySelectorAll('h2,h3,th').forEach(e=>{const n=[...e.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(!n)return;const m=emoOf(n.textContent);if(m)n.textContent=m+' '+n.textContent.trimStart()});
   document.body.appendChild(host);
   try{const im=host.querySelector('#pdflogo');if(im&&im.decode)await im.decode()}catch(e){}
   let canvas,cuts=[],forced=[],H=0,SC=2;
@@ -2847,7 +2848,7 @@ function soContract(id){const so=S.soirees.find(x=>x.id===id);if(!so)return;cons
   setTimeout(()=>{const c=$('#ct_c');if(!c)return;const g=c.getContext('2d');g.lineWidth=3;g.lineCap='round';g.strokeStyle='#111';let dn=false;const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
     c.onpointerdown=e=>{dn=true;c._ink=true;const[x,y]=P(e);g.beginPath();g.moveTo(x,y);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dn)return;const[x,y]=P(e);g.lineTo(x,y);g.stroke()};c.onpointerup=()=>{dn=false};$('#ct_clr').onclick=()=>{g.clearRect(0,0,c.width,c.height);c._ink=false}},60)}
 
-window.__tst={get CM(){return CM},mySoInfo,icsExport,soContract,loadLib,get recSections(){return recSections},get listify(){return listify}};
+window.__tst={get CM(){return CM},mySoInfo,icsExport,soContract,loadLib,get recSections(){return recSections},get listify(){return listify},get exportPdf(){return exportPdf}};
 /* ---- تحية وإجراءات سريعة حسب الدور + حجم الخط ---- */
 function roleStrip(){const u=curUser(),hr=new Date().getHours(),g=hr<12?'صباح الخير':hr<18?'مساء الخير':'مساء النور',q=[];
   if(lvl('attendance')>=2)q.push(['attendance','✅ سجّل الحضور']);
@@ -3192,7 +3193,7 @@ try{let _ct;new MutationObserver(()=>{clearTimeout(_ct);_ct=setTimeout(()=>{try{
 const EMO_L={'التاريخ':'📅','الوقت':'🕒','المكان':'📍','صاحب الحفل':'👤','صاحب السهرة':'👤','المنشّط':'🎤','المنشط':'🎤','جهاز الصوت':'🔊','مهندس الصوت':'🎚️','الصفة':'🏷️','الصنف':'📂','الوزن':'⚖️','النسبة المقترحة':'📊','المبلغ':'💰','الفئة':'📂','البيان':'📝','الحالة':'🔖','الهاتف':'📞','الملاحظات':'🗒️','ملاحظات':'🗒️','العنوان':'📌','النوع':'🏷️','المستخدمون':'👥','المسؤول':'👤','الموعد':'📅','التاريخ والوقت':'📅','هاتف':'📞','هاتفه':'📞','ملاحظة':'🗒️','التكلفة':'💰','المبلغ الإجمالي':'💰','العربون المدفوع':'💵','المتبقي':'🧾','الحاضرون':'✅','المسجَّلون':'📝','الأعضاء المخطَّطون':'👥','السهرة':'🎤','الوسيلة':'🚌'};
 const EMO_B={'تعديل':'✏️','حذف':'🗑️','حفظ':'💾','إغلاق':'✖️','البطاقة والسجل':'🪪','واتساب':'💬','فتح السهرة':'📂','الكل حاضر':'✅','إضافة':'➕','تصدير':'📤','استيراد':'📥','طباعة':'🖨️','إلغاء':'↩️','نسخ':'📋','مشاركة':'🔗'};
 const emo=k=>(EMO_L[k]?EMO_L[k]+' ':'')+k;
-const EMO_K=[['حفظ','💾'],['تعديل','✏️'],['حذف','🗑️'],['إضافة','➕'],['جديد','🆕'],['إغلاق','✖️'],['إلغاء','↩️'],['تصدير','📤'],['استيراد','📥'],['طباعة','🖨️'],['نسخ','📋'],['مشاركة','🔗'],['بحث','🔍'],['واتساب','💬'],['البطاقة','🪪'],['الكل حاضر','✅'],['فتح','📂'],['تأكيد','✔️'],['استدعاء','📣'],['تذكير','⏰'],['رفع','⬆️'],['تنزيل','⬇️'],['خروج','🚪'],['رجوع','↩️'],['سهرة','🎤'],['سهرات','🎤'],['تدريب','🎼'],['تربص','⛺'],['حضور','📅'],['غياب','🚫'],['عضو','👤'],['أعضاء','👥'],['منصب','🏅'],['صلاح','🔐'],['مستخدم','👥'],['مصروف','🧾'],['مصاريف','🧾'],['إيراد','💵'],['صندوق','🏦'],['بنك','🏦'],['رصيد','💰'],['مبلغ','💰'],['تكلفة','💰'],['عربون','💵'],['منحة','🏅'],['تحليل','📊'],['إحصاء','📊'],['نسبة','📊'],['وزن','⚖️'],['محفوظ','🎵'],['نشيد','🎵'],['أناشيد','🎵'],['منشد','🎙️'],['منشط','🎤'],['عتاد','🧰'],['جهاز','🔊'],['صوت','🔊'],['رحلة','🚌'],['خرجة','🚌'],['سفر','🚌'],['حافلة','🚌'],['نقل','🚌'],['إعلان','📢'],['اجتماع','🤝'],['جلسة','🤝'],['استمارة','📋'],['أرشيف','🗄️'],['نسخة','💾'],['احتياط','💾'],['إعداد','⚙️'],['ملاحظ','🗒️'],['تاريخ','📅'],['موعد','📅'],['وقت','🕒'],['ساعة','🕒'],['مكان','📍'],['عنوان','📌'],['هاتف','📞'],['بريد','✉️'],['اسم','🏷️'],['صفة','🏷️'],['صنف','📂'],['فئة','📂'],['نوع','🏷️'],['حالة','🔖'],['بيان','📝'],['وصف','📝'],['مهمة','✅'],['مهام','✅'],['محادثة','💬'],['رسالة','✉️'],['إشعار','🔔'],['سجل','📜'],['تقرير','📑'],['ملخص','📑'],['لوحة الشرف','🏆'],['شرف','🏆'],['صورة','🖼️'],['شعار','🖼️'],['رمز','🔑'],['كلمة السر','🔑'],['كود','🔑'],['مسؤول','👤'],['صاحب','👤'],['مدة','⏳'],['عدد','🔢'],['رقم','🔢'],['ملف','📄'],['رابط','🔗']];
+const EMO_K=[['حفل','🎉'],['حفظ','💾'],['تعديل','✏️'],['حذف','🗑️'],['إضافة','➕'],['جديد','🆕'],['إغلاق','✖️'],['إلغاء','↩️'],['تصدير','📤'],['استيراد','📥'],['طباعة','🖨️'],['نسخ','📋'],['مشاركة','🔗'],['بحث','🔍'],['واتساب','💬'],['البطاقة','🪪'],['الكل حاضر','✅'],['فتح','📂'],['تأكيد','✔️'],['استدعاء','📣'],['تذكير','⏰'],['رفع','⬆️'],['تنزيل','⬇️'],['خروج','🚪'],['رجوع','↩️'],['سهرة','🎤'],['سهرات','🎤'],['تدريب','🎼'],['تربص','⛺'],['حضور','📅'],['غياب','🚫'],['عضو','👤'],['أعضاء','👥'],['منصب','🏅'],['صلاح','🔐'],['مستخدم','👥'],['مصروف','🧾'],['مصاريف','🧾'],['إيراد','💵'],['صندوق','🏦'],['بنك','🏦'],['رصيد','💰'],['مبلغ','💰'],['ثمن','💰'],['مستحق','💰'],['موزع','👥'],['الباقي','🏦'],['تكلفة','💰'],['عربون','💵'],['منحة','🏅'],['تحليل','📊'],['إحصاء','📊'],['نسبة','📊'],['وزن','⚖️'],['محفوظ','🎵'],['نشيد','🎵'],['أناشيد','🎵'],['منشد','🎙️'],['منشط','🎤'],['عتاد','🧰'],['جهاز','🔊'],['صوت','🔊'],['رحلة','🚌'],['خرجة','🚌'],['سفر','🚌'],['حافلة','🚌'],['نقل','🚌'],['إعلان','📢'],['اجتماع','🤝'],['جلسة','🤝'],['استمارة','📋'],['أرشيف','🗄️'],['نسخة','💾'],['احتياط','💾'],['إعداد','⚙️'],['ملاحظ','🗒️'],['تاريخ','📅'],['موعد','📅'],['وقت','🕒'],['ساعة','🕒'],['مكان','📍'],['عنوان','📌'],['هاتف','📞'],['بريد','✉️'],['اسم','🏷️'],['صفة','🏷️'],['صنف','📂'],['فئة','📂'],['نوع','🏷️'],['حالة','🔖'],['بيان','📝'],['وصف','📝'],['مهمة','✅'],['مهام','✅'],['محادثة','💬'],['رسالة','✉️'],['إشعار','🔔'],['سجل','📜'],['تقرير','📑'],['ملخص','📑'],['لوحة الشرف','🏆'],['شرف','🏆'],['صورة','🖼️'],['شعار','🖼️'],['رمز','🔑'],['كلمة السر','🔑'],['كود','🔑'],['مسؤول','👤'],['صاحب','👤'],['مدة','⏳'],['عدد','🔢'],['رقم','🔢'],['ملف','📄'],['رابط','🔗']];
 const EMO_RE=/\p{Extended_Pictographic}/u;
 function emoOf(t){t=(t||'').trim();if(!t||t.length>40||EMO_RE.test(t))return '';for(const[k,e]of EMO_K)if(t.includes(k))return e;return ''}
 function emojify(){
