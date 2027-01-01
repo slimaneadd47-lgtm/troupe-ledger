@@ -1138,7 +1138,7 @@ function campDocHtml(c){
     h+=`<h2 ${H2}>اليوم ${i+1} — ${esc(cDayLbl(c,i))}</h2><table ${TB}><thead><tr><th style="width:22%;${th.slice(7,-1)}">الوقت</th><th ${th}>الفقرة</th><th ${th}>النوع</th></tr></thead><tbody>${d.map(x=>`<tr><td ${td}><b>${esc(x.time||'—')}</b>${x.end?' ← '+esc(x.end):''}</td><td ${td}><b>${esc(x.title)}</b>${x.note?'<br><span style="color:#56637F">'+esc(x.note)+'</span>':''}</td><td ${td}>${esc((CAMP_T[x.type]||CAMP_T.other)[0])}</td></tr>`).join('')}</tbody></table>`}
   const sg=c.songs||[];if(sg.length)h+=`<h2 ${H2}>الأناشيد المقترحة للتدريب</h2><table ${TB}><thead><tr><th ${th}>النشيد</th><th ${th}>اليوم</th><th ${th}>ملاحظة</th></tr></thead><tbody>${sg.map(x=>`<tr><td ${td}><b>${esc(x.title)}</b></td><td ${td}>${x.d===''||x.d==null?'عام':'اليوم '+(+x.d+1)}</td><td ${td}>${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`;
   const tk=c.tasks||[];if(tk.length)h+=`<h2 ${H2}>المهام والمسؤولون</h2><table ${TB}><thead><tr><th ${th}>المهمة</th><th ${th}>المسؤول</th><th ${th}>الموعد</th><th ${th}>ملاحظة</th></tr></thead><tbody>${[...tk].sort((a,b)=>(cMem(a.mid)||'~').localeCompare(cMem(b.mid)||'~','ar')).map(k=>`<tr><td ${td}><b>${esc(k.title)}</b></td><td ${td}>${esc(cMem(k.mid)||'بلا مسؤول')}</td><td ${td}>${k.d===''||k.d==null?'—':'اليوم '+(+k.d+1)}${k.time?' · '+esc(k.time):''}</td><td ${td}>${esc(k.note||'')}</td></tr>`).join('')}</tbody></table>`;
-  if(pp.length)h+=`<h2 ${H2}>المشاركون (${pp.length})</h2><p style="margin:0">${esc(pp.join('، '))}</p>`;
+  if(pp.length)h+=`<h2 ${H2}>المشاركون (${pp.length})</h2>${ulHtml(pp,pp.length>=6?2:0)}`;
   return h}
 async function campAct(a,id,b){
   const c=campGet(id),arm=()=>{if(b.dataset.arm!=='1'){b.dataset.arm='1';const o=b.textContent;b.textContent='اضغط للتأكيد';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=o}},3000);return false}return true};
@@ -2190,7 +2190,7 @@ const XW=(()=>{
 async function exportXlsx(title,sections,fname,fx0){
   const fx=fx0||await fxAsk('xlsx',title);if(!fx)return;
   const org=cfg().name||'الفرقة',stp=stamp(Date.now());
-  const sheets=sections.map(sc=>({name:sc.h,title:title,sub:sc.h+' · '+sc.rows.length+' سجل · أُصدر في '+stp,cols:sc.cols.map(h=>({h:String(h),center:/^(الحالة|النوع|الفئة|الصنف|الصفة)/.test(String(h))})),rows:sc.rows,freezeCol:true}));
+  const sheets=sections.map(sc=>({name:sc.h,title:title,sub:sc.h+' · '+sc.rows.length+' سجل · أُصدر في '+stp,cols:sc.cols.map(h=>({h:String(h),center:/^(الحالة|النوع|الفئة|الصنف|الصفة)/.test(String(h))})),rows:sc.rows.map(r=>r.map((v,j)=>{const x=listify(v,String(sc.cols[j]||''));return typeof x==='string'&&x.includes('\n')?bulletsOf(x).map(y=>'• '+y).join('\n'):x})),freezeCol:true}));
   const u8=XW.build(sheets,{org,title,fx:{...fx,xc:fxHex(fxCols(fx))}});await saveFile(fname,u8.buffer)}
 const IMPHELP={
  repertoire:{'العنوان':{req:1,fmt:'اسم النشيد (لا يتكرر)'},'المدة (دقائق)':{t:'num',fmt:'رقم بالدقائق، مثل 4'},'المستوى':{list:['جديد','تدريب','جاهز للأداء'],fmt:'جديد / تدريب / جاهز للأداء'},'النوع':{list:['بالإيقاع','بدون إيقاع'],fmt:'بالإيقاع / بدون إيقاع'},'الرابط':{fmt:'رابط كامل يبدأ بـ https://'},'الكلمات':{fmt:'اختياري. # عنوان مقطع · «ف:» للفرد · «ج:» للجماعة · * بين الشطرين'}},
@@ -2212,6 +2212,11 @@ async function exportTemplate(t){
     cols:meta.map(m=>({h:m.c,req:m.req,list:m.list,t:m.t||(m.list?'text':'text'),center:!!(m.list||m.t),w:m.j>=base?13:Math.min(34,Math.max(14,String(m.c).length*1.6+4))})),rows:[]},
    {name:'تعليمات',title:'كيف تملأ القالب؟ — '+nm,sub:'اقرأ الخطوات ثم راجع جدول الأعمدة',notes:[steps],cols:[{h:'العمود',w:26},{h:'مطلوب؟',w:12,center:1},{h:'الصيغة المقبولة',w:54},{h:'مثال',w:34}],rows:info,filter:false,freeze:false,tab:'2A78D6'}];
   const u8=XW.build(sheets,{org,title:'قالب '+nm,fx:{...FX,xc:fxHex(fxCols(FX)),note:'',xorient:'a'}});await saveFile('قالب '+nm+'.xlsx',u8.buffer)}
+const LISTCOL=/(الحاضرون|المشاركون|الأعضاء|المهام|المسؤولون|المحاور|الأدوات|الفريق|العتاد|المنشدون|الأناشيد|المدعوون|طريقة|المخطَّط|المخطط)/;
+function listify(v,col){if(typeof v!=='string'||v.includes('\n'))return v;const p=v.split('، ').map(x=>x.trim()).filter(Boolean);
+  if((p.length>=3||(p.length>=2&&LISTCOL.test(col||'')))&&p.every(x=>x.length<=48&&!/[.:؟!]$/.test(x)))return p.join('\n');return v}
+const ulHtml=(a,cols)=>`<ul style="margin:3px 0 8px;padding-right:22px;${cols?'columns:'+cols+';column-gap:28px;':''}line-height:1.9">${a.map(x=>`<li style="break-inside:avoid">${esc(x)}</li>`).join('')}</ul>`;
+const bulletsOf=v=>String(v).split('\n').map(x=>x.replace(/^\s*(?:[•\-–]|\d+[.)])\s*/,'').trim()).filter(Boolean);
 function recSections(secs){
   const lab='style="color:#6B7893;font-size:11.5px"',val='style="font-weight:600"',TG={'الفنان':'#c2410c','المجموعة':'#0e7490','الكل':'#6d28d9'};
   return secs.map(sc=>{
@@ -2222,11 +2227,11 @@ function recSections(secs){
     if(!sc.rows.length)return head+`<p style="color:#6B7893">لا بيانات.</p>`;
     const isShort=v=>v.length<=34&&!v.includes('\n');
     return head+`<p style="margin:0 0 6px;color:#6B7893;font-size:11.5px">${sc.rows.length} سجل</p>`+sc.rows.map(r=>{
-      const pairs=sc.cols.map((c,j)=>[c,String(r[j]==null?'':r[j])]).slice(1).filter(([,v])=>v.trim()&&v!=='—');
+      const pairs=sc.cols.map((c,j)=>[c,listify(String(r[j]==null?'':r[j]),c)]).slice(1).filter(([,v])=>v.trim()&&v!=='—');
       const sh=pairs.filter(([,v])=>isShort(v)),lg=pairs.filter(([,v])=>!isShort(v));
       return `<div class="rec" style="padding:9px 14px;margin:0 0 7px;border:1px solid #DCE4F2;border-right:3px solid #2A78D6;border-radius:6px;background:#FAFCFF"><h3 style="margin:0 0 4px;font-size:14px">${esc(r[0]||'—')}</h3>`
         +(sh.length?`<div>${sh.map(([c,v])=>`<span style="display:inline-block;width:32%;vertical-align:top;margin:0 0 4px"><span ${lab}>${esc(c)}</span><br><span ${val}>${esc(v)}</span></span>`).join('')}</div>`:'')
-        +lg.map(([c,v])=>`<p style="margin:2px 0 4px"><span ${lab}>${esc(c)}:</span> ${esc(v).replace(/\n/g,'<br>')}</p>`).join('')+`</div>`}).join('')}).join('')}
+        +lg.map(([c,v])=>v.includes('\n')?`<div style="margin:4px 0"><span ${lab}>${esc(c)}:</span>${ulHtml(bulletsOf(v),bulletsOf(v).length>=6?2:0)}</div>`:`<p style="margin:2px 0 4px"><span ${lab}>${esc(c)}:</span> ${esc(v)}</p>`).join('')+`</div>`}).join('')}).join('')}
 /* ---------- خيارات الإصدار: الخطوط والألوان والتنسيق قبل التصدير ---------- */
 const FXT={blue:['أزرق مؤسسي','1B4F9C','2A78D6','EEF4FC'],green:['أخضر زمردي','0F6B4A','16A06E','E8F6EF'],purple:['بنفسجي','4B2E9E','6D4CD6','F0ECFB'],orange:['برتقالي دافئ','A8470F','E0661F','FDEEE3'],teal:['فيروزي','0B6477','0E9AB5','E6F5F8'],mono:['رمادي (مناسب للطباعة بالأبيض والأسود)','2B2B2B','5A5A5A','F0F0F0'],custom:['لون مخصّص…']};
 const FXF=[['Tajawal','Tajawal — عصري واضح'],['IBM Plex Sans Arabic','IBM Plex Sans Arabic — رسمي'],['Cairo','Cairo — عريض'],['Amiri','Amiri — نسخ تقليدي']];
@@ -2329,7 +2334,7 @@ function meetingsDocHtml(from,to){
     const at=Object.keys(m.att||{}).filter(k=>m.att[k]).map(memName),items=(m.items||[]).filter(i=>i.t||i.n||i.d),tk=S.tasks.filter(k=>k.mid===m.id);
     const meta=[fdate(m.date),rngT(m.time,m.tend),durTxt(m.time,m.tend),m.place].filter(Boolean).join(' · ');
     return `<h2 ${H2}>${esc(m.title||MKT[mkOf(m)])}${mkOf(m)==='assoc'?' <small>(جلسة جمعية)</small>':''}</h2><p ${M}>${esc(meta)}</p>`
-     +(at.length?`<h3 ${H3}>الحاضرون (${at.length})</h3><p ${P}>${esc(at.join('، '))}</p>`:'')
+     +(at.length?`<h3 ${H3}>الحاضرون (${at.length})</h3>${ulHtml(at,at.length>=6?2:0)}`:'')
      +(items.length?`<h3 ${H3}>محاور الجلسة</h3>`+items.map((i,x)=>`<h3 ${H3}>${x+1}. ${esc(i.t||'محور')}</h3>`+(i.n?`<p ${P}><b>المجريات:</b> ${nl(i.n)}</p>`:'')+(i.d?`<p ${P}><b>القرار:</b> ${nl(i.d)}</p>`:'')).join(''):'')
      +((m.rev||[]).length?`<h3 ${H3}>مراجعة قرارات الجلسة السابقة</h3>`+m.rev.map(i=>`<p ${P}><b>${esc(i.t||'قرار')}</b> — ${RVS[i.s]||'ملاحظة'}<br>القرار الأصلي: ${nl(i.d)}${i.n?`<br>${i.s==='mod'?'القرار المعدَّل':'ملاحظة'}: ${nl(i.n)}`:''}</p>`).join(''):'')
      +(m.proc?`<h3 ${H3}>مجريات الجلسة</h3><p ${P}>${nl(m.proc)}</p>`:'')
@@ -2842,7 +2847,7 @@ function soContract(id){const so=S.soirees.find(x=>x.id===id);if(!so)return;cons
   setTimeout(()=>{const c=$('#ct_c');if(!c)return;const g=c.getContext('2d');g.lineWidth=3;g.lineCap='round';g.strokeStyle='#111';let dn=false;const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
     c.onpointerdown=e=>{dn=true;c._ink=true;const[x,y]=P(e);g.beginPath();g.moveTo(x,y);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dn)return;const[x,y]=P(e);g.lineTo(x,y);g.stroke()};c.onpointerup=()=>{dn=false};$('#ct_clr').onclick=()=>{g.clearRect(0,0,c.width,c.height);c._ink=false}},60)}
 
-window.__tst={get CM(){return CM},mySoInfo,icsExport,soContract,loadLib};
+window.__tst={get CM(){return CM},mySoInfo,icsExport,soContract,loadLib,get recSections(){return recSections},get listify(){return listify}};
 /* ---- تحية وإجراءات سريعة حسب الدور + حجم الخط ---- */
 function roleStrip(){const u=curUser(),hr=new Date().getHours(),g=hr<12?'صباح الخير':hr<18?'مساء الخير':'مساء النور',q=[];
   if(lvl('attendance')>=2)q.push(['attendance','✅ سجّل الحضور']);
@@ -3116,7 +3121,7 @@ function formsDocHtml(list){
     return `${i?'<div class="pb"></div>':''}<h2 ${H2}>${esc(hreqTitle(r))}${r.hon?' — '+esc(r.hon):''}</h2><p style="margin:0 0 4px;color:#56637F">الحالة: ${esc(st)} · وردت ${esc(stamp(r.createdAt))}</p>`
      +`<h3 ${H3}>بيانات الحفل</h3>`+ln('المناسبة',hreqTitle(r))+ln('المحتفى به',r.hon)+ln('تاريخ الحفل',fdate(r.date))+ln('التوقيت (تحدده الفرقة)',r.ftime||'لم يُحدَّد بعد')+ln('المكان',r.venue)+ln('نوع الحفل',STYLE[r.style])
      +`<h3 ${H3}>مرسل الطلب (المنسق)</h3>`+ln('الاسم',r.name)+ln('الهاتف',r.phone)+ln('علاقته بالمحتفى به',r.rel)+ln('من رابط',r.hostName)
-     +`<h3 ${H3}>معلومات إضافية</h3>`+ln('عرف الجمعية عبر',how)+(r.msg?`<p ${P}><span ${K}>استفسار أو ملاحظة:</span> ${esc(r.msg).replace(/\n/g,'<br>')}</p>`:'')+`<p ${P}><span ${K}>الشروط التنظيمية:</span> <b>قرأها ووافق عليها</b></p>`
+     +`<h3 ${H3}>معلومات إضافية</h3>`+(how?`<p ${P}><span ${K}>عرف الجمعية عبر:</span></p>${ulHtml(how.split('، '))}`:'')+(r.msg?`<p ${P}><span ${K}>استفسار أو ملاحظة:</span> ${esc(r.msg).replace(/\n/g,'<br>')}</p>`:'')+`<p ${P}><span ${K}>الشروط التنظيمية:</span> <b>قرأها ووافق عليها</b></p>`
      +(r.reply?`<h3 ${H3}>ردّ الفرقة</h3><p ${P}>${esc(r.reply).replace(/\n/g,'<br>')}</p>`:'')}).join('')}
 async function formsPdf(l,nm){await exportPdf((cfg().name||'الفرقة')+' — '+nm,[],nm+'.pdf',formsDocHtml(l))}
 let waRq='';
