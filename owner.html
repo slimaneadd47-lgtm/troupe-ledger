@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>أدوات المالك — دفتر الفرقة</title>
+<script src="config.js"></script>
+<style>
+body{font-family:Tahoma,'Segoe UI',sans-serif;background:#F3F6FC;color:#13203F;margin:0;padding:16px}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+section{background:#fff;border:1px solid #D5DEF0;border-radius:10px;padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input[type=password],input[type=file]{width:100%;box-sizing:border-box;padding:8px;border:1px solid #D5DEF0;border-radius:6px;font-size:15px}
+button{background:#2A78D6;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:15px;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:default}
+pre{background:#13203F;color:#E8EDF9;padding:12px;border-radius:8px;white-space:pre-wrap;direction:ltr;text-align:left;font-size:13px;min-height:60px;max-height:320px;overflow:auto}
+.hint{color:#56637F;font-size:13.5px;line-height:1.7}
+.warn{color:#8A5700}
+</style>
+</head>
+<body>
+<main>
+<h1>أدوات المالك</h1>
+<section>
+  <label for="key">مفتاح المالك (OWNER_KEY)</label>
+  <input id="key" type="password" autocomplete="off">
+  <p class="hint">تجده في لوحة Supabase ← Table Editor ← جدول <b>app_secrets</b> ← الصف OWNER_KEY. لا يُحفظ في المتصفح.</p>
+</section>
+<section>
+  <h2>١. استيراد بيانات Google Sheets</h2>
+  <p class="hint">ارفع ملف JSON الناتج عن دالة <b>exportAllData</b>. يُستبدل كل قسم موجود في المنصة الجديدة بمحتوى الملف، ثم تُقارن الأعداد.</p>
+  <input id="file" type="file" accept=".json,application/json">
+  <label><input id="rep" type="checkbox" checked> استبدال محتوى كل قسم (مُوصى به عند النقل الأول)</label>
+  <button id="imp">بدء الاستيراد</button>
+</section>
+<section>
+  <h2>٢. نسخة احتياطية</h2>
+  <p class="hint">تنزّل كل بيانات المنصة كملف JSON. احتفظ بنسخة منه كل أسبوع خارج Supabase، فالخطة المجانية لا تتضمن نسخًا احتياطية.</p>
+  <button id="bak">تنزيل نسخة احتياطية</button>
+</section>
+<pre id="log">جاهز.</pre>
+</main>
+<script>
+const $=id=>document.getElementById(id), log=m=>{$('log').textContent+='\n'+m;$('log').scrollTop=1e9};
+async function api(fn,...args){
+  const r=await fetch(TROUPE.apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));
+  return j}
+const key=()=>$('key').value.trim();
+function chunks(list,maxBytes){
+  const out=[];let cur=[],size=0;
+  for(const d of list){const n=JSON.stringify(d).length;if(cur.length&&size+n>maxBytes){out.push(cur);cur=[];size=0}cur.push(d);size+=n}
+  if(cur.length)out.push(cur);return out}
+$('imp').onclick=async()=>{
+  if(!key())return alert('أدخل مفتاح المالك');
+  const f=$('file').files[0];if(!f)return alert('اختر الملف');
+  $('imp').disabled=true;$('log').textContent='قراءة الملف…';
+  try{
+    const data=JSON.parse(await f.text());const replace=$('rep').checked;const rows=[];
+    for(const col of Object.keys(data)){
+      const list=(data[col]||[]).filter(d=>d&&d.id);
+      if(!/^[a-z]{2,20}$/.test(col)){log('تخطّي قسم غير معروف: '+col);continue}
+      let first=true,imported=0,total=0;
+      if(!list.length&&replace){const r=await api('importAll',key(),col,[],true);total=r.total}
+      for(const part of chunks(list,900000)){
+        const r=await api('importAll',key(),col,part,replace&&first);first=false;imported+=r.imported;total=r.total}
+      rows.push([col,list.length,total]);
+      log((list.length===total?'✓ ':'✗ ')+col+': في الملف '+list.length+' ← في المنصة '+total)}
+    const bad=rows.filter(r=>r[1]!==r[2]);
+    log(bad.length?'\nتنبيه: أقسام لا تتطابق أعدادها: '+bad.map(r=>r[0]).join('، '):'\nتم الاستيراد وتطابقت كل الأعداد.')
+  }catch(e){log('خطأ: '+e.message)}
+  $('imp').disabled=false};
+$('bak').onclick=async()=>{
+  if(!key())return alert('أدخل مفتاح المالك');
+  try{const r=await api('exportAll',key());
+    const blob=new Blob([JSON.stringify(r.data)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='troupe-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+    log('نُزّلت النسخة الاحتياطية ('+Object.keys(r.data).length+' قسمًا).')}
+  catch(e){log('خطأ: '+e.message)}};
+</script>
+</body>
+</html>
